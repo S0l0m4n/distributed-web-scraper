@@ -6,7 +6,7 @@ import psycopg
 import requests
 from dotenv import load_dotenv
 
-URL = "https://en.wikibooks.org/wiki/Cookbook:Pancakes"
+URL = "https://en.wikibooks.org/wiki/Cookbook:Pancake"
 # Wikimedia asks bots to identify themselves with a contact.
 USER_AGENT = "OnRampScraperBot/0.1 (student assignment; contact: S0l0m4n on GitHub)"
 
