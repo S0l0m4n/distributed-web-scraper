@@ -23,6 +23,11 @@ CREATE TABLE IF NOT EXISTS jobs (
     finished_at TIMESTAMPTZ,
     last_error  TEXT
 );
+
+-- Step 4 columns. ADD COLUMN IF NOT EXISTS upgrades an existing jobs table
+-- in place, so no need to drop it.
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS lease_until TIMESTAMPTZ;           -- owner must finish by then
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS attempts    INTEGER NOT NULL DEFAULT 0;  -- times claimed
 """
 
 

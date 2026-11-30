@@ -16,6 +16,7 @@ services:
     environment:
       POSTGRES_HOST: db      # inside Compose, the database is reached by service name
       POSTGRES_PORT: 5432    # the container port, whatever the laptop port is
+      DEBUG_JOB_DELAY: ${DEBUG_JOB_DELAY:-0}  # test only: pause N s per job so a kill lands mid-job
     depends_on:
       - db
     restart: on-failure      # if it crashes (e.g. database not ready yet), start it again
