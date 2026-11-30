@@ -1,4 +1,4 @@
-"""Shared database code: connection settings and table creation."""
+"""Shared database code: connection settings, table creation, saving a page."""
 import os
 
 import psycopg
@@ -7,7 +7,7 @@ from dotenv import load_dotenv
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS pages (
     id          SERIAL PRIMARY KEY,
-    url         TEXT NOT NULL,
+    url         TEXT NOT NULL UNIQUE,            -- one row per URL
     status_code INTEGER NOT NULL,
     fetched_at  TIMESTAMPTZ NOT NULL,
     html        TEXT NOT NULL
@@ -46,3 +46,20 @@ def connect():
 def create_tables(conn):
     conn.execute(SCHEMA)
 
+
+# Insert the page, or if this URL is already stored, overwrite it with the new
+# fetch. Saving the same page twice leaves one row, as if saved once.
+SAVE_PAGE = """
+INSERT INTO pages (url, status_code, fetched_at, html)
+VALUES (%s, %s, %s, %s)
+ON CONFLICT (url) DO UPDATE
+SET status_code = EXCLUDED.status_code,
+    fetched_at  = EXCLUDED.fetched_at,
+    html        = EXCLUDED.html
+RETURNING id;
+"""
+
+
+def save_page(conn, url, status_code, fetched_at, html):
+    """Upsert one page. Returns its pages.id."""
+    return conn.execute(SAVE_PAGE, (url, status_code, fetched_at, html)).fetchone()[0]

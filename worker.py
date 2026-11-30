@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 
 import requests
 
-from db import connect, create_tables
+from db import connect, create_tables, save_page
 from fetch_one import USER_AGENT
 
 # A name for this worker, e.g. "stickerbrush-12345" (computer name + process id).
@@ -55,11 +55,7 @@ def main():
 
             # Save the page and mark the job done together: both or neither.
             with conn.transaction():
-                conn.execute(
-                    "INSERT INTO pages (url, status_code, fetched_at, html) "
-                    "VALUES (%s, %s, %s, %s)",
-                    (url, resp.status_code, datetime.now(timezone.utc), resp.text),
-                )
+                save_page(conn, url, resp.status_code, datetime.now(timezone.utc), resp.text)
                 conn.execute(
                     "UPDATE jobs SET status = 'done', finished_at = now() WHERE id = %s",
                     (job_id,),

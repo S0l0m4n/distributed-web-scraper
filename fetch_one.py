@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 
 import requests
 
-from db import connect, create_tables
+from db import connect, create_tables, save_page
 
 URL = "https://en.wikibooks.org/wiki/Cookbook:Pancake"
 # Wikimedia asks bots to identify themselves with a contact.
@@ -17,11 +17,7 @@ def main():
 
     with connect() as conn:
         create_tables(conn)
-        row_id = conn.execute(
-            "INSERT INTO pages (url, status_code, fetched_at, html) "
-            "VALUES (%s, %s, %s, %s) RETURNING id",
-            (URL, resp.status_code, fetched_at, resp.text),
-        ).fetchone()[0]
+        row_id = save_page(conn, URL, resp.status_code, fetched_at, resp.text)
 
     print(f"Saved as pages.id = {row_id}")
 
