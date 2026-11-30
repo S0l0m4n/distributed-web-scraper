@@ -1,4 +1,4 @@
-"""Step 2: take jobs from the jobs table one at a time until none are left."""
+"""Worker: take jobs from the jobs table one at a time, forever. Stop with Ctrl+C."""
 import os
 import socket
 import time
@@ -11,6 +11,7 @@ from fetch_one import USER_AGENT
 
 # A name for this worker, e.g. "stickerbrush-12345" (computer name + process id).
 WORKER_ID = f"{socket.gethostname()}-{os.getpid()}"
+IDLE_SLEEP = 2  # seconds to wait when no job is queued
 
 # Take the oldest queued job and mark it as ours, in one statement.
 # FOR UPDATE locks the chosen row; SKIP LOCKED makes other workers pass over
@@ -37,8 +38,8 @@ def main():
         while True:
             job = conn.execute(CLAIM, (WORKER_ID,)).fetchone()
             if job is None:
-                print(f"[{WORKER_ID}] no queued jobs left, stopping")
-                break
+                time.sleep(IDLE_SLEEP)  # nothing to do: wait, then ask again
+                continue
             job_id, url = job
             print(f"[{WORKER_ID}] job {job_id}: {url}")
 
