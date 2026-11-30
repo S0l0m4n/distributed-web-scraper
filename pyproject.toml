@@ -1,0 +1,12 @@
+# Settings for the development tools.
+
+[tool.pytest.ini_options]
+pythonpath = ["."]      # so tests can `import scraper` when run from the repo root
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]  # style errors, likely bugs (undefined names, unused imports), import order

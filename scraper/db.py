@@ -26,13 +26,16 @@ CREATE TABLE IF NOT EXISTS jobs (
 
 -- Step 4 columns. ADD COLUMN IF NOT EXISTS upgrades an existing jobs table
 -- in place, so no need to drop it.
-ALTER TABLE jobs ADD COLUMN IF NOT EXISTS lease_until TIMESTAMPTZ;           -- owner must finish by then
-ALTER TABLE jobs ADD COLUMN IF NOT EXISTS attempts    INTEGER NOT NULL DEFAULT 0;  -- times claimed
+-- lease_until: the owner must finish by then. attempts: times claimed.
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS lease_until TIMESTAMPTZ;
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS attempts    INTEGER NOT NULL DEFAULT 0;
 """
 
 
-def connect():
+def connect(dbname=None):
     """Open a connection using the settings in .env.
+
+    dbname: use this database instead of POSTGRES_DB (the tests use this).
 
     autocommit=True: each statement commits on its own, unless we group
     statements with `with conn.transaction():` (all-or-nothing).
@@ -41,7 +44,7 @@ def connect():
     return psycopg.connect(
         host=os.environ["POSTGRES_HOST"],
         port=os.environ["POSTGRES_PORT"],
-        dbname=os.environ["POSTGRES_DB"],
+        dbname=dbname or os.environ["POSTGRES_DB"],
         user=os.environ["POSTGRES_USER"],
         password=os.environ["POSTGRES_PASSWORD"],
         autocommit=True,
