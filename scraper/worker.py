@@ -1,4 +1,7 @@
-"""Worker: take jobs from the jobs table one at a time, forever. Stop with Ctrl+C."""
+"""Worker: take jobs from the jobs table one at a time, forever. Stop with Ctrl+C.
+
+Run from the repo root: python -m scraper.worker
+"""
 import os
 import socket
 import time
@@ -6,11 +9,12 @@ from datetime import datetime, timezone
 
 import requests
 
-from db import connect, create_tables, save_page
-from fetch_one import USER_AGENT
+from scraper.db import connect, create_tables, save_page
 
 # A name for this worker, e.g. "stickerbrush-12345" (computer name + process id).
 WORKER_ID = f"{socket.gethostname()}-{os.getpid()}"
+# Wikimedia asks bots to identify themselves with a contact.
+USER_AGENT = "OnRampScraperBot/0.1 (student assignment; contact: S0l0m4n on GitHub)"
 IDLE_SLEEP = 2  # seconds to wait when no job is queued
 
 # Take the oldest queued job and mark it as ours, in one statement.

@@ -19,6 +19,7 @@ services:
     depends_on:
       - db
     restart: on-failure      # if it crashes (e.g. database not ready yet), start it again
+    init: true               # tiny init as PID 1, so the stop signal reaches Python and it exits at once
 
 volumes:
   pgdata:

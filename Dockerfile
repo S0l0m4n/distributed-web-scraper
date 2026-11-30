@@ -8,10 +8,10 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY *.py .
+COPY scraper/ scraper/
 
 # Print output straight away instead of buffering it,
 # so `docker compose logs` shows lines as they happen.
 ENV PYTHONUNBUFFERED=1
 
-CMD ["python", "worker.py"]
+CMD ["python", "-m", "scraper.worker"]

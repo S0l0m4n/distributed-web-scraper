@@ -1,8 +1,10 @@
-"""Step 2: put some URLs into the jobs table as 'queued'.
+"""Put some URLs into the jobs table as 'queued'.
+
+Run from the repo root: python -m scraper.seed
 
 Safe to run again: a URL already in jobs is left alone (ON CONFLICT DO NOTHING).
 """
-from db import connect, create_tables
+from scraper.db import connect, create_tables
 
 BASE = "https://en.wikibooks.org/wiki/"
 PAGES = [
