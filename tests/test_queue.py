@@ -8,8 +8,15 @@ from scraper.queue import LostJob, claim, finish
 
 
 def add_jobs(conn, *urls):
+    """Queue the URLs as depth-0 jobs of a new scrape."""
+    scrape_id = conn.execute(
+        "INSERT INTO scrapes (site, max_pages, max_depth) VALUES ('test', 10, 1) RETURNING id"
+    ).fetchone()[0]
     for url in urls:
-        conn.execute("INSERT INTO jobs (url) VALUES (%s)", (url,))
+        conn.execute(
+            "INSERT INTO jobs (scrape_id, site, host, url, depth) VALUES (%s, 'test', 'x', %s, 0)",
+            (scrape_id, url),
+        )
 
 
 def expire_leases(conn):

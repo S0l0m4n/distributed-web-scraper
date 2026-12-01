@@ -13,22 +13,33 @@ CREATE TABLE IF NOT EXISTS pages (
     html        TEXT NOT NULL
 );
 
--- The to-do list shared by all workers. One row = one URL to fetch.
+-- One scrape run of one site. Its limits are copied from sites.yaml at start,
+-- so editing the file doesn't change a scrape that's already running.
+CREATE TABLE IF NOT EXISTS scrapes (
+    id          SERIAL PRIMARY KEY,
+    site        TEXT NOT NULL,                   -- a name from sites.yaml
+    max_pages   INTEGER NOT NULL,
+    max_depth   INTEGER NOT NULL,
+    started_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- The to-do list shared by all workers. One row = one URL to fetch in one scrape.
 CREATE TABLE IF NOT EXISTS jobs (
     id          SERIAL PRIMARY KEY,
-    url         TEXT NOT NULL UNIQUE,            -- same URL can't be queued twice
+    scrape_id   INTEGER NOT NULL REFERENCES scrapes (id),
+    site        TEXT NOT NULL,                   -- copied from the scrape, saves a join
+    host        TEXT NOT NULL,                   -- e.g. en.wikibooks.org (rate limit, 6c)
+    url         TEXT NOT NULL,                   -- normalized (scraper/urls.py)
+    depth       INTEGER NOT NULL,                -- 0 = start URL
     status      TEXT NOT NULL DEFAULT 'queued',  -- queued / running / done / failed
     worker_id   TEXT,                            -- who took it
     claimed_at  TIMESTAMPTZ,
     finished_at TIMESTAMPTZ,
-    last_error  TEXT
+    last_error  TEXT,
+    lease_until TIMESTAMPTZ,                     -- the owner must finish by then
+    attempts    INTEGER NOT NULL DEFAULT 0,      -- times claimed
+    UNIQUE (scrape_id, url)                      -- the "seen" set: a URL once per scrape
 );
-
--- Step 4 columns. ADD COLUMN IF NOT EXISTS upgrades an existing jobs table
--- in place, so no need to drop it.
--- lease_until: the owner must finish by then. attempts: times claimed.
-ALTER TABLE jobs ADD COLUMN IF NOT EXISTS lease_until TIMESTAMPTZ;
-ALTER TABLE jobs ADD COLUMN IF NOT EXISTS attempts    INTEGER NOT NULL DEFAULT 0;
 """
 
 

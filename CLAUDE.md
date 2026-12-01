@@ -20,8 +20,8 @@ Phase 1 working by **Thu 3 Dec 2026**. Video (≤10 min) and report submitted **
 If late, cut in this order: autoscaler → site B size → UI polish.
 
 ## Layout
-- `scraper/` — our Python package. Run modules from the repo root: `python -m scraper.worker`, `python -m scraper.seed`.
-  - `db.py` connection + table creation + `save_page()` upsert; `queue.py` claim/finish (leases); `worker.py` the loop.
+- `scraper/` — our Python package. Run modules from the repo root: `python -m scraper.worker`, `python -m scraper.start wikibooks --max-pages 20`.
+  - `db.py` connection + table creation + `save_page()` upsert; `queue.py` claim/finish (leases); `worker.py` the loop; `urls.py` normalization; `config.py` reads `sites.yaml`; `start.py` starts a scrape.
 - `tests/` — pytest, against database `recipes_test` (wiped every test; created once with `CREATE DATABASE recipes_test;`).
 - `.github/workflows/ci.yml` — on push: ruff, pytest (Postgres service), docker build.
 - `docker-compose.yml` — `db` (postgres:16) and `worker` (scaled with `--scale`).
@@ -30,7 +30,7 @@ If late, cut in this order: autoscaler → site B size → UI polish.
 ## Common commands
 ```bash
 docker compose up -d --build --scale worker=2      # always give --scale, or it drops to 1
-python -m scraper.seed
+python -m scraper.start wikibooks --max-pages 20   # start a scrape (sites in sites.yaml)
 docker compose logs -f worker
 ruff check . && pytest -v
 ```

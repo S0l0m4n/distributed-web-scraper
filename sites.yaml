@@ -1,0 +1,24 @@
+# One entry per site we scrape. Read by `python -m scraper.start` (and later by
+# the workers and the API). Changing a limit here affects new scrapes only: a
+# scrape copies its limits when it starts.
+#
+#   start_urls: where a scrape begins (depth 0)
+#   max_pages:  most jobs one scrape may create, list pages included
+#   max_depth:  how many content links away from the list pages a job may be
+#               (pagination links keep their depth: see docs/concept_sketch.md, 5)
+#
+# URL patterns (follow / pagination / exclude) come in step 6a-3, rates in 6c.
+
+wikibooks:
+  start_urls:
+    - https://en.wikibooks.org/wiki/Category:Recipes
+  max_pages: 600
+  max_depth: 1   # list pages 0, recipes 1; links on recipe pages aren't followed
+
+life-and-lemons:
+  # Don't scrape until robots.txt checks (6b) and the shared rate limit (6c) exist.
+  # Start URL and patterns to be confirmed before its first scrape.
+  start_urls:
+    - https://life-and-lemons.com/
+  max_pages: 200
+  max_depth: 2
