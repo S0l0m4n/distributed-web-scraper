@@ -2,7 +2,7 @@
 
 * **Author:** Sam (S0l0m4n)
 * **Date:** 2026-11-30
-* **Status:** Draft v4 for Goldfish review (lighter path: one review, then build)
+* **Status:** v5, updated during the build (1 Dec). Where we're heading, not a to-do list
 * **Due:** Phase 1 working by 3 Dec 2026, video recorded and submitted 4 Dec 2026
 * **Change from v1:** Redis and Dramatiq are removed. Postgres is now the queue, the rate limiter, the "seen" set and the store.
 * **Changes from v2 (Q&A on 27–28 Nov):**
@@ -20,6 +20,13 @@
   1. The `robots_cache` table is removed. Each worker caches robots.txt in memory for 1 hour, and the fetch books a rate-limit slot (4.3, 4.6, 7, 10). Tables: 12 → 11.
   2. Minimal logging: plain-text Python `logging` to stdout, read with `docker compose logs`. Dated copies of each site's robots.txt in `docs/compliance/` (2, 4.15, 6, 10).
   3. Section 6 wording: what a *version* is, "tables extracted from the page" instead of "Tables", and why `position` is in the link key (6, 7).
+* **Changes from v4 (during the build, 1 Dec):**
+  1. Wikibooks: its pagination links point to `/w/index.php`, which robots.txt disallows, so a per-site rule rewrites them to the allowed `/wiki/` form. `max_depth` is 1, not 2 (2, 5).
+  2. URL normalization has no global trailing-slash rule (5).
+  3. No `sites` table: `sites.yaml` is the only site configuration. Tables: 11 → 10 (7).
+  4. Incremental re-scrape detects change with the content hash first. `ETag`/`Last-Modified` are added if time allows (5).
+  5. Life & Lemons is configured only after checking it has enough real recipes (2).
+  6. The day-by-day plan moved to `docs/day_plan.md`.
 
 ---
 
@@ -40,13 +47,16 @@ A system that visits recipe web pages, saves exactly what each page returned, st
 Compliance rules that apply to every site:
 - Check robots.txt before every request.
 - Save a dated copy of each site's robots.txt (and the terms page checked) in `docs/compliance/`, for the report's compliance section.
-- Send a descriptive User-Agent with a contact email, for example `RecipeScraperCoursework/1.0 (+mailto:you@example.com)`.
+- Send a descriptive User-Agent with a contact address: `OnRampScraperBot/0.1 (+https://github.com/S0l0m4n/distributed-web-scraper)`.
+- Wikibooks' category "next page" links point to `/w/index.php?title=Category:Recipes&pagefrom=…`, and its robots.txt disallows `/w/` for all bots. The same listing is served at `/wiki/Category:Recipes?pagefrom=…`, which robots.txt allows, so a per-site rule rewrites the link before it's queued. This keeps to robots.txt's rules as written. The report and the email to the instructor say so openly. It costs about 20 list-page requests at 1 per second.
 - Never log in to anything. Mealie's demo is not used unless its recipes are public without a login.
 - The exported data stays private: it goes to the instructor, not into a public repo. Life & Lemons allows copies for private use only.
 - Credit Wikibooks (CC BY-SA) and TheMealDB in the README and the report.
 - The benchmark and the failure demos use only the local test server, never a real site.
 
-**Open item:** get the instructor's "site B is optional" in writing, and quote it in the report.
+**Open items:**
+- Get the instructor's "site B is optional" in writing, and quote it in the report.
+- Life & Lemons: check (robots.txt and sitemap, no scraping) that it has enough real recipes (~130+) for 100 valid documents. If not, pick another site A before the cleaning step.
 
 **Per-site limits** (defaults in `sites.yaml`; an admin can override `max_pages` when starting a scrape):
 
@@ -54,10 +64,12 @@ Compliance rules that apply to every site:
 |---|---|---|---|---|
 | A — Life & Lemons | 200 | 2 | 1 request every 2.5 s | ~8 min |
 | B — local JavaScript site | 150 | 2 | 5 requests per second | ~1 min, slower with the browser |
-| C — Wikibooks | 600 | 2 | 1 request per second | ~10 min |
+| C — Wikibooks | 600 | 1 | 1 request per second | ~10 min |
 | Benchmark (test server) | 600 | 2 | high, not the bottleneck | depends on worker count |
 
 `max_pages` counts every job in the scrape, list pages included. It's a chosen limit, not a system limit: raising it to 4,000 would scrape all of Wikibooks, just more slowly. At any moment only as many jobs run as there are workers. The rest wait as `queued`.
+
+Wikibooks uses `max_depth` 1. Its recipe pages link to ingredient and technique pages (`Cookbook:Flour`), which are also `Cookbook:` URLs. At depth 2 those links would fill `max_pages` before the later category pages are reached. At depth 1, every list page is at depth 0 (pagination keeps its depth), every recipe is at depth 1, and links found on recipe pages aren't followed. A 600-page scrape is then about 3 list pages and 597 recipes.
 
 ---
 
@@ -164,7 +176,7 @@ Each entry covers what it is, why the project needs it, the embedded comparison 
 - **Finishing a job:** in the same transaction as the data writes, the job is set to `done` (or `skipped`, or `removed`). The statement only matches if this worker still owns the job, so a slow worker whose lease ran out can't overwrite the result of the worker that took over.
 - **Retrying:** for a temporary failure (429, 503, timeout, connection error), the job goes back to `queued`, with `attempts + 1`, the error text, and `run_after = now() + delay`.
 - **Dead-letter queue:** after N attempts (for example 5), the job is set to `dead` instead. See section 4.7.
-- **One active scrape per site:** `POST /scrapes` is refused with a clear message while that site already has a running scrape. Two overlapping scrapes of one site would fetch every page twice. scrapes of *different* sites can run at the same time. Their jobs share the table, and workers take whichever is due.
+- **One active scrape per site:** `POST /scrapes` is refused with a clear message while that site already has a running scrape. Two overlapping scrapes of one site would fetch every page twice. Scrapes of *different* sites can run at the same time. Their jobs share the table, and workers take whichever is due.
 - **When a scrape is finished:** when it has no `queued` or `running` jobs left. The worker that finishes a job checks this in the same transaction. If it was the last one, it sets the scrape to `finished` and records `finished_at`.
 - **One job at a time per container:** each worker runs a simple loop (claim, process, finish) on its main thread. A small background thread only renews the lease and the heartbeat. The brief says threads or processes inside one container don't count as distributed workers, so scaling happens only by adding containers, which also keeps the benchmark honest.
 - **Idle workers poll:** when no job is due, a worker sleeps about 0.5 seconds and asks again. That's about 16 small queries per second at 8 workers, which is negligible.
@@ -316,17 +328,17 @@ flowchart TD
 
 Points worth noticing:
 - **The lease is renewed in the background** while the job runs, up to the 2-minute maximum.
-- **List pages are not documents.** A Wikibooks category page ("recipes 201–400") is a job: its raw HTML is stored and its links are followed, which is how pagination gets scrapeed. But only URLs matching the site's `document_urls` pattern are cleaned into documents and indexed for search.
-- **scrape limits:** a link becomes a child job only if it's on the same domain, matches the site's allowed URL patterns, stays within `max_depth`, and the scrape hasn't reached `max_pages`. All of this is checked inside the same transaction that inserts the child jobs.
-- **Pagination links keep their depth.** If every link added 1, the Wikibooks category chain (page 1 → 2 → … → 20) would hit `max_depth = 2` at page 3. So `sites.yaml` marks pagination links by pattern (for example `Category:Recipes?pagefrom=…`). Those keep the depth of the page they were found on, and only content links add 1. Depth then means "steps away from the list pages", which stops the scraper wandering from recipe to recipe.
+- **List pages are not documents.** A Wikibooks category page ("recipes 201–400") is a job: its raw HTML is stored and its links are followed, which is how pagination gets scraped. But only URLs matching the site's `document_urls` pattern are cleaned into documents and indexed for search.
+- **Scrape limits:** a link becomes a child job only if it's on the same domain, matches the site's allowed URL patterns, stays within `max_depth`, and the scrape hasn't reached `max_pages`. All of this is checked inside the same transaction that inserts the child jobs.
+- **Pagination links keep their depth.** If every link added 1, the Wikibooks category chain (page 1 → 2 → … → 20) would hit `max_depth = 2` at page 3. So `sites.yaml` marks pagination links by pattern (for example `Category:Recipes?pagefrom=…`). Those keep the depth of the page they were found on, and only content links add 1. Depth then means "steps away from the list pages", which stops the scraper wandering from recipe to recipe. Wikibooks uses `max_depth` 1, so links found on recipe pages aren't followed at all (section 2).
 - **Sitemaps are optional.** A site's `sitemap.xml` can be added as an extra start URL (useful for WordPress sites like Life & Lemons), but link-following alone is enough, and keeps all sites working the same way.
 - **No duplicate jobs, even when pages are heavily cross-linked:**
   1. **The database refuses them.** `(scrape_id, url)` is unique and child jobs use `ON CONFLICT DO NOTHING`, so if 50 recipes link to "Pancakes", one job is created. This holds even when two workers insert the same URL at the same instant. It also stops loops (A → B → A) and stops cross-linking from inflating `max_pages`.
-  2. **URL normalization** runs before a URL is inserted, so the same page has one spelling. It lower-cases the host, removes `#fragments`, removes tracking parameters (`utm_*`, `fbclid`, …), sorts the remaining query parameters, and applies one trailing-slash rule. Per-site exclusion patterns skip variants by design: WordPress `?replytocom=`, `/print/`, `?amp` and `/feed/` URLs.
+  2. **URL normalization** runs before a URL is inserted, so the same page has one spelling. It lower-cases the host, removes `#fragments`, removes tracking parameters (`utm_*`, `fbclid`, …), sorts the remaining query parameters, and turns an empty path into `/`. Trailing slashes are otherwise left alone: WordPress URLs end in `/` and MediaWiki URLs don't, so adding or removing one would point at a different page. A per-site rule rewrites Wikibooks' `/w/index.php?title=…&pagefrom=…` pagination links to `/wiki/…?pagefrom=…` (section 2). Per-site exclusion patterns skip variants by design: WordPress `?replytocom=`, `/print/`, `?amp` and `/feed/` URLs.
   3. **Redirects:** the fetcher follows them and stores the page under its *final* normalized URL (for example Wikibooks `Cookbook:Pancake` → `Cookbook:Pancakes`), and `pages.url` is unique. So both jobs update one page.
   4. **A duplicate check after each site's first real scrape** lists URLs that share a content hash. Any variant we missed becomes a new normalization rule and a new unit test. Pages with identical content are logged, not merged automatically.
 - **The hash covers the cleaned content, not the raw HTML.** Raw HTML on a site like Life & Lemons changes on every request (ads, timestamps, security tokens). Hashing it would create a "new version" every scrape. Hashing the cleaned blocks means only real content changes count.
-- **Full vs incremental scrape:** a *full* scrape starts from the site's start URLs and follows links. An *incremental* scrape inserts a job for every page already known for that site, sending `ETag`/`Last-Modified` so unchanged pages come back as 304 with no body. When a site doesn't support those headers, the content hash catches "no change" instead.
+- **Full vs incremental scrape:** a *full* scrape starts from the site's start URLs and follows links. An *incremental* scrape inserts a job for every page already known for that site, sending `ETag`/`Last-Modified` so unchanged pages come back as 304 with no body. When a site doesn't support those headers, the content hash catches "no change" instead. Build order: the content hash first, since it works on every site. `ETag`/`Last-Modified` are added if time allows.
 
 ---
 
@@ -340,7 +352,7 @@ A job may run more than once, for example if a worker is killed after fetching b
 | version_no | When | What happened | content_hash |
 |---|---|---|---|
 | 1 | 27 Nov, scrape 6 | first time we saw it | `a1f3…` |
-| — | 30 Nov, scrape 9 | re-scrapeed, nothing changed, so **no new row** | (same `a1f3…`) |
+| — | 30 Nov, scrape 9 | re-scraped, nothing changed, so **no new row** | (same `a1f3…`) |
 | 2 | 2 Dec, scrape 12 | the test copy was edited: 60 → 45 min | `7c90…` |
 
 *Embedded comparison:* firmware releases. Each release stays archived, and a new one is cut only when the content changes.
@@ -408,9 +420,6 @@ Postgres itself crashing is not one of the brief's scenarios. If it happens, the
 
 ```mermaid
 erDiagram
-    sites ||--o{ scrapes : has
-    sites ||--o{ pages : has
-    sites ||--|| domain_slots : "rate limit"
     scrapes ||--o{ jobs : "queue + seen set + DLQ"
     scrapes ||--o{ fetches : produces
     pages ||--o{ fetches : "fetched as"
@@ -421,19 +430,18 @@ erDiagram
 
 | Table | One row is… | Main columns |
 |---|---|---|
-| `sites` | a configured site | name (unique), host, fetcher type, rate_per_sec, max_pages, max_depth, config (JSONB: start URLs, URL patterns, selectors), all copied from `sites.yaml` |
-| `scrapes` | one scrape run; its `id` is the `scrape_id` stamped on every job, fetch and version it produces | site, mode (full / incremental), status (running / finished), max_pages, started_at, finished_at |
+| `scrapes` | one scrape run; its `id` is the `scrape_id` stamped on every job, fetch and version it produces | site, mode (full / incremental), status (running / finished), max_pages, max_depth (copied from `sites.yaml` at start, so editing the file doesn't change a running scrape), started_at, finished_at |
 | `jobs` | one URL in one scrape: the queue, the "seen" set and the DLQ in one table | scrape, site, host, url (unique per scrape), depth, status (queued / running / done / skipped / removed / dead), attempts, run_after, lease_until, worker_id, last_error, retried_at. Partial index `jobs_ready` on queued jobs |
 | `domain_slots` | one domain's rate limit | host (unique), interval_sec, next_slot_at |
 | `workers` | one worker container | worker_id (container hostname), started_at, last_heartbeat |
 | `pages` | one normalized URL we know about | url (unique), site, status (active / removed), etag, last_modified, latest_version_id, last_checked_at |
 | `fetches` | one raw fetch | scrape, page (unique together), status code, headers (JSONB), raw HTML, fetched_at, fetcher used, rejection_reason (set if schema validation failed) |
-| `document_versions` | one cleaned version of a page | page, version number, title, blocks (JSONB), site_fields (JSONB, the common recipe schema of 4.10), content_hash, scrape, scrapeed_at, search_vector (tsvector, GIN-indexed). Unique `(page, content_hash)` and `(page, version number)` |
+| `document_versions` | one cleaned version of a page | page, version number, title, blocks (JSONB), site_fields (JSONB, the common recipe schema of 4.10), content_hash, scrape, scraped_at, search_vector (tsvector, GIN-indexed). Unique `(page, content_hash)` and `(page, version number)` |
 | `doc_tables` | one table extracted from the page (an HTML `<table>`, such as nutrition) | version, position, caption, header (JSONB), rows (JSONB) |
 | `links` | one link on a page | source version, target URL (normalized), link text, position. Unique `(version, target URL, position)` |
 | `users` | a login | username, password hash, role |
 
-That's 11 tables, plus Alembic's own `alembic_version`. There's no separate DLQ table (a dead job is a `jobs` row with `status = 'dead'`, which already carries the URL, last error and attempt count) and no separate rejections table (`fetches.rejection_reason`).
+That's 10 tables, plus Alembic's own `alembic_version`. There's no `sites` table: sites are configured only in `sites.yaml`, which every worker reads at start-up, and `scrapes`, `jobs` and `pages` store the site's name. There's no separate DLQ table (a dead job is a `jobs` row with `status = 'dead'`, which already carries the URL, last error and attempt count) and no separate rejections table (`fetches.rejection_reason`).
 
 How versioning works (see the definition of a version in section 6): the "document" the brief describes is a `pages` row together with its versions. "Current" is the version referenced by `latest_version_id`. A change adds a version row, and old rows are never updated or deleted. A disappeared page has `status = removed`, and all its versions stay.
 
@@ -518,26 +526,7 @@ Containers: `postgres`, `migrate`, `api`, `ui`, `worker` (×N), `testserver`, an
 
 ---
 
-## 12. Day-by-day plan
-
-About 4 hours a day until 1 Dec, then full days on 2 and 3 Dec.
-
-| Day | Goal | Done when |
-|---|---|---|
-| Fri 27 Nov | Brief agreed. Repo, Compose with postgres, migrate and an empty worker. CI skeleton | `docker compose up` starts. CI is green |
-| Sat 28 | **First:** `queue.py` (claim, lease, finish, retry, dead) with tests, and a kill-and-recover test with 2 workers. Then URL normalization, robots, rate limiter, HTTP fetcher, raw storage | A worker killed mid-job gets its job redone, with no duplicates. Wikibooks pages stored raw |
-| Sun 29 | Cleaning into blocks, tables, links, site fields. Pydantic. Versioning and the end-of-job transaction. Site configs for A and C | 100+ cleaned documents from A and C |
-| Mon 30 | Backoff, Retry-After, DLQ. Test server fault modes. Site B pages seeded from TheMealDB. Playwright fetcher | Every failure scenario reproducible by hand |
-| Tue 1 Dec | FastAPI: auth, roles, every endpoint, full-text search, OpenAPI docs | Every endpoint works in `/docs` |
-| Wed 2 (full) | Streamlit UI. Benchmark runs and chart. Incremental re-scrape with a page edit. Sample export. README | All four views work. Chart produced |
-| Thu 3 (full) | Rehearse every video scenario, fix what breaks. Report with diagrams (reuse those above). Autoscaler only if everything else is done | Report written. Full demo runs from a clean checkout |
-| Fri 4 | Record and narrate the video (≤10 min). Submit by close of business | Submitted |
-
-**Biggest schedule risks:** bugs in our own queue code (that's why it's first, with tests, and with Procrastinate as the fallback), Playwright inside Docker eating time, and the report being squeezed. The cuts, in order, if late: autoscaler → site B grows beyond 20 pages → UI polish.
-
----
-
-## 13. Open questions for the review
+## 12. Open questions for the review
 
 1. Is a home-made Postgres queue (about 150–200 lines) the right risk for the 25-point section, or should we start with Procrastinate?
 2. Is a 30-second lease renewed every 10 seconds, with a 2-minute maximum job time, right? Shorter makes the kill demo faster, but a worker paused by a slow browser render could lose its lease and have its job taken over.
