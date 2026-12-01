@@ -14,8 +14,8 @@ from scraper.queue import LostJob, claim, finish
 
 # A name for this worker, e.g. "stickerbrush-12345" (computer name + process id).
 WORKER_ID = f"{socket.gethostname()}-{os.getpid()}"
-# Wikimedia asks bots to identify themselves with a contact.
-USER_AGENT = "OnRampScraperBot/0.1 (student assignment; contact: S0l0m4n on GitHub)"
+# Sites ask bots to identify themselves with a contact address (the brief requires it).
+USER_AGENT = "OnRampScraperBot/0.1 (+https://github.com/S0l0m4n/distributed-web-scraper)"
 IDLE_SLEEP = 2  # seconds to wait when no job is claimable
 # Test only: pause this many seconds after fetching, so a worker can be killed mid-job.
 DEBUG_JOB_DELAY = float(os.environ.get("DEBUG_JOB_DELAY", "0"))
