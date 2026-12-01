@@ -1,0 +1,48 @@
+# CLAUDE.md — Distributed Web Scraper (Phase 1)
+
+## Who I am
+Sam (`S0l0m4n`). Embedded C background (microcontrollers), some Python. Not a full-stack engineer.
+- Explain every new tool or concept in plain words when it first appears: what it is, why we need it. Embedded comparisons help.
+- Be blunt and concise. No flattery.
+
+## How we work
+- Build the bare minimum, one small step at a time, like a tutorial.
+- Before each step: a few lines on what we're adding and why, then wait for my go.
+- After each step: I run it, we check it works, I commit. **You don't commit** unless I ask. Separate changes get separate commits (e.g. a bug fix gets its own).
+- Only test what the step builds. Nothing extra.
+- The concept sketch (`docs/concept_sketch.md`) is where we're heading, not a to-do list. Say when we deviate from it.
+- Progress = `git log`. No progress file.
+- DB examples: always `-U pancakes -d recipes`, e.g.
+  `docker compose exec db psql -U pancakes -d recipes -c "SELECT id, status, worker_id, attempts, last_error FROM jobs ORDER BY id;"`
+
+## Deadline
+Phase 1 working by **Thu 3 Dec 2026**. Video (≤10 min) and report submitted **Fri 4 Dec**.
+If late, cut in this order: autoscaler → site B size → UI polish.
+
+## Layout
+- `scraper/` — our Python package. Run modules from the repo root: `python -m scraper.worker`, `python -m scraper.seed`.
+  - `db.py` connection + table creation + `save_page()` upsert; `queue.py` claim/finish (leases); `worker.py` the loop.
+- `tests/` — pytest, against database `recipes_test` (wiped every test; created once with `CREATE DATABASE recipes_test;`).
+- `.github/workflows/ci.yml` — on push: ruff, pytest (Postgres service), docker build.
+- `docker-compose.yml` — `db` (postgres:16) and `worker` (scaled with `--scale`).
+- `.env` (git-ignored) holds DB settings; laptop scripts use `POSTGRES_HOST=localhost`, containers use `db`.
+
+## Common commands
+```bash
+docker compose up -d --build --scale worker=2      # always give --scale, or it drops to 1
+python -m scraper.seed
+docker compose logs -f worker
+ruff check . && pytest -v
+```
+
+## Decisions (differ from the concept sketch; the report must explain them)
+- Package is `scraper/`, not `crawler/`; worker is `scraper/worker.py`.
+- `requests`, not `httpx`. No async: parallelism comes from containers (the brief says threads/processes inside one container don't count), and per-site rate limits are the bottleneck anyway.
+- Plain SQL through psycopg. No SQLAlchemy/Alembic for now.
+- Python 3.12, `python:3.12-slim` image (not Alpine: Playwright needs glibc).
+
+## Gotchas
+- If Sam has a file open in his editor while you change it, his editor may save the old version back. Ask him to reload.
+- `docker compose up -d worker` without `--scale` scales back to 1.
+- `CREATE TABLE IF NOT EXISTS` doesn't change an existing table: use `ALTER TABLE … ADD COLUMN IF NOT EXISTS`, or drop it.
+- Sam's connection is slow (~0.4 MB/s): first image pulls take minutes.
