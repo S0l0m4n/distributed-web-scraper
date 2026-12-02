@@ -1,19 +1,30 @@
-# One entry per site we scrape. Read by `python -m scraper.start` (and later by
-# the workers and the API). Changing a limit here affects new scrapes only: a
-# scrape copies its limits when it starts.
+# One entry per site we scrape. Read by `python -m scraper.start` and by every
+# worker at start-up. Changing a limit here affects new scrapes only: a scrape
+# copies its limits when it starts. Pattern changes take effect when workers restart.
 #
-#   start_urls: where a scrape begins (depth 0)
+#   start_urls: where a scrape begins (depth 0). Their hosts are the only hosts
+#               a scrape may follow links to (the domain limit).
 #   max_pages:  most jobs one scrape may create, list pages included
 #   max_depth:  how many content links away from the list pages a job may be
-#               (pagination links keep their depth: see docs/concept_sketch.md, 5)
+#   follow:     regex patterns for content links to queue (depth + 1)
+#   pagination: regex patterns for "next page" links (keep the parent's depth)
+#   exclude:    regex patterns never queued, even if they match the above
 #
-# URL patterns (follow / pagination / exclude) come in step 6a-3, rates in 6c.
+# Patterns are matched against normalized URLs (scraper/urls.py). A link that
+# matches neither follow nor pagination is ignored. A site with no patterns
+# follows no links.
 
 wikibooks:
   start_urls:
     - https://en.wikibooks.org/wiki/Category:Recipes
   max_pages: 600
   max_depth: 1   # list pages 0, recipes 1; links on recipe pages aren't followed
+  follow:
+    - '^https://en\.wikibooks\.org/wiki/Cookbook:[^?]+$'   # recipe pages, no query string
+  pagination:
+    - '^https://en\.wikibooks\.org/wiki/Category:Recipes\?pagefrom='
+  exclude:   # Cookbook navigation pages linked at the top of every category page
+    - '^https://en\.wikibooks\.org/wiki/Cookbook:(Table_of_Contents|Recipes|Ingredients|Equipment|Cooking_Techniques|Requested_Recipes)$'
 
 life-and-lemons:
   # Don't scrape until robots.txt checks (6b) and the shared rate limit (6c) exist.

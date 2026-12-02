@@ -9,8 +9,10 @@ from datetime import datetime, timezone
 
 import requests
 
+from scraper.config import load_sites
 from scraper.db import connect, create_tables, save_page
-from scraper.queue import LostJob, claim, finish
+from scraper.links import extract_links, link_kind
+from scraper.queue import LostJob, claim, finish, queue_links
 
 # A name for this worker, e.g. "stickerbrush-12345" (computer name + process id).
 WORKER_ID = f"{socket.gethostname()}-{os.getpid()}"
@@ -21,8 +23,19 @@ IDLE_SLEEP = 2  # seconds to wait when no job is claimable
 DEBUG_JOB_DELAY = float(os.environ.get("DEBUG_JOB_DELAY", "0"))
 
 
+def links_to_queue(resp, site):
+    """The (url, kind) pairs worth queueing from this response, or [] if none."""
+    if site is None or resp.status_code != 200 or "html" not in resp.headers.get(
+        "Content-Type", ""
+    ):
+        return []
+    found = extract_links(resp.text, resp.url)  # resp.url: after redirects
+    return [(u, kind) for u in found if (kind := link_kind(u, site))]
+
+
 def main():
     print(f"[{WORKER_ID}] started")
+    sites = load_sites()
     with connect() as conn:
         create_tables(conn)
         while True:
@@ -30,8 +43,8 @@ def main():
             if job is None:
                 time.sleep(IDLE_SLEEP)  # nothing to do: wait, then ask again
                 continue
-            job_id, url, attempts = job
-            print(f"[{WORKER_ID}] job {job_id} (attempt {attempts}): {url}")
+            job_id, url = job.id, job.url
+            print(f"[{WORKER_ID}] job {job_id} (attempt {job.attempts}, depth {job.depth}): {url}")
 
             try:
                 try:
@@ -45,12 +58,16 @@ def main():
                     print(f"[{WORKER_ID}] job {job_id}: debug pause {DEBUG_JOB_DELAY:g} s")
                     time.sleep(DEBUG_JOB_DELAY)
 
-                # Save the page and mark the job done together: both or neither.
-                # If finish() raises LostJob, the page save is rolled back too.
+                links = links_to_queue(resp, sites.get(job.site))
+
+                # Save the page, queue its links and mark the job done together: all or
+                # nothing. If finish() raises LostJob, the save and the links roll back too.
                 with conn.transaction():
                     save_page(conn, url, resp.status_code, datetime.now(timezone.utc), resp.text)
+                    added = queue_links(conn, job, links)
                     finish(conn, job_id, WORKER_ID, "done")
-                print(f"[{WORKER_ID}] job {job_id}: {resp.status_code}, saved")
+                print(f"[{WORKER_ID}] job {job_id}: {resp.status_code}, saved, "
+                      f"{added} new jobs from {len(links)} links")
             except LostJob:
                 print(f"[{WORKER_ID}] job {job_id}: lease expired and job taken over, "
                       "result discarded")
