@@ -118,3 +118,7 @@ def test_the_content_hash_changes_with_the_content_only():
     recipe = doc.recipe.model_copy(update={"ingredients": ["5 avocados"]})
     edited = doc.model_copy(update={"recipe": recipe})
     assert edited.content_hash != doc.content_hash
+
+    moved = doc.links[0].model_copy(update={"url": "https://en.wikibooks.org/wiki/Elsewhere"})
+    relinked = doc.model_copy(update={"links": [moved, *doc.links[1:]]})
+    assert relinked.content_hash != doc.content_hash  # a link pointing elsewhere is a change

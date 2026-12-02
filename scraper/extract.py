@@ -13,7 +13,7 @@ import re
 
 from bs4 import BeautifulSoup
 
-from scraper.clean import clean
+from scraper.clean import clean, content_links
 from scraper.schema import Document
 
 # Label/value table rows we understand, by lower-case label.
@@ -23,7 +23,7 @@ EXTRA_LABELS = {"difficulty"}
 
 
 def make_document(html, url, site_name, site, scraped_at):
-    """Clean the page, find its recipe fields and check the result.
+    """Clean the page, find its recipe fields and links, and check the result.
 
     site_name: the site's name in sites.yaml; site: its settings.
     Returns a Document. Raises pydantic.ValidationError, naming each failing field,
@@ -38,8 +38,9 @@ def make_document(html, url, site_name, site, scraped_at):
     if not title:  # the page's first top-level heading
         title = next((b["text"] for b in blocks
                       if b["type"] == "heading" and b["level"] == 1), "")
+    links = [{"url": u, "text": t} for u, t in content_links(html, url, site)]
     return Document(url=url, site=site_name, title=title, blocks=blocks,
-                    recipe=recipe, scraped_at=scraped_at)
+                    recipe=recipe, links=links, scraped_at=scraped_at)
 
 
 # --- 1. embedded recipe data (JSON-LD) ---

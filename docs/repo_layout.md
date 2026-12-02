@@ -17,14 +17,14 @@ distributed-web-scraper/
 │   └── repo_layout.md      # this file
 ├── scraper/                # our Python package; run modules from the repo root with `python -m scraper.<module>`
 │   ├── __init__.py         # empty; marks scraper/ as a package
-│   ├── clean.py            # clean(): page HTML to content blocks (heading, paragraph, list, table, image), clutter removed
+│   ├── clean.py            # clean(): page HTML to content blocks (heading, paragraph, list, table, image), clutter removed; content_links(): (url, text) in page order
 │   ├── config.py           # USER_AGENT for every request; load_sites() reads sites.yaml into a dict
 │   ├── db.py               # connect() from .env settings, table definitions (pages, scrapes, jobs, domain_slots), save_page() upsert
 │   ├── extract.py          # make_document(): clean + recipe fields (embedded JSON-LD, else the blocks) + validation; ISO and plain-text times to minutes
 │   ├── links.py            # extract_links() from HTML (BeautifulSoup + lxml); link_kind(): content, pagination or skip
 │   ├── queue.py            # claim() (30 s leases, per-host rate limit), finish() and retry() (LostJob if taken over; dead after 5 attempts); queue_links() within depth/page limits
 │   ├── retries.py          # outcome() of a status code (done / removed / retry / dead); retry_delay(): backoff or Retry-After
-│   ├── schema.py           # Pydantic models: Document (with content_hash), Recipe, the five block types
+│   ├── schema.py           # Pydantic models: Document (with content_hash), Recipe, Link, the five block types
 │   ├── robots.py           # allowed(url): robots.txt check, rules cached per host for 1 hour per worker
 │   ├── start.py            # `python -m scraper.start <site> [--max-pages N]`: creates a scrape, queues its start URLs, sets the host's rate limit
 │   ├── urls.py             # normalize(): one spelling per URL, plus the Wikibooks pagination-link rewrite

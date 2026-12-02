@@ -1,7 +1,7 @@
 """Tests for cleaning HTML into content blocks (scraper/clean.py). No database needed."""
 from pathlib import Path
 
-from scraper.clean import clean
+from scraper.clean import clean, content_links
 from scraper.config import load_sites
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -100,3 +100,30 @@ def test_small_page_nested_lists_empty_blocks_and_relative_images():
 def test_page_without_the_content_area_gives_no_blocks():
     html = "<html><body><p>Something else</p></body></html>"
     assert clean(html, "https://example.com/", {"content": ".mw-parser-output"}) == []
+
+
+def test_wikibooks_recipe_links_in_page_order_with_their_text():
+    html = (FIXTURES / "wikibooks_recipe.html").read_text(encoding="utf-8")
+    links = content_links(html, RECIPE_URL, load_sites()["wikibooks"])
+    wiki = "https://en.wikibooks.org/wiki/"
+    avocado = links.index((wiki + "Cookbook:Avocado", "avocados"))
+    pico = links.index((wiki + "Cookbook:Pico_de_Gallo", "pico de gallo"))
+    assert avocado < pico  # the order of the ingredients list
+    # Linked twice, in the intro and in the ingredients: both kept.
+    assert links.count((wiki + "Cookbook:Garlic", "garlic")) == 2
+    urls = [url for url, _ in links]
+    assert wiki + "Cookbook:Equipment" not in urls       # the navigation line
+    assert not any("section=" in url for url in urls)   # the section edit links
+    assert len(links) == 29
+
+
+def test_links_skip_jumps_within_the_page_and_unusable_targets():
+    html = """<body>
+      <nav><a href="/">Home</a></nav>
+      <p><a href="#method">Skip to method</a> <a href="mailto:me@example.com">Mail</a>
+         <a href="/recipes/salsa">salsa</a> and more <a href="/recipes/salsa">Salsa</a></p>
+    </body>"""
+    assert content_links(html, "https://example.com/recipes/nachos", {}) == [
+        ("https://example.com/recipes/salsa", "salsa"),
+        ("https://example.com/recipes/salsa", "Salsa"),
+    ]

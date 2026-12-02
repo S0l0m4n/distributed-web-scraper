@@ -69,6 +69,12 @@ class Recipe(Strict):
     extra: dict[str, str] = {}                     # anything only one site has
 
 
+class Link(Strict):
+    """One link in the content area: where it goes, and the words you click on."""
+    url: Text
+    text: str  # may be empty: an image link without alt text
+
+
 class Document(Strict):
     """One page's cleaned content. Its id and version number are given when it's
     saved, by the database."""
@@ -77,15 +83,17 @@ class Document(Strict):
     title: Text
     blocks: list[Block] = Field(min_length=1)
     recipe: Recipe
+    links: list[Link]  # in page order, repeats kept
     scraped_at: datetime
 
     @computed_field
     @property
     def content_hash(self) -> str:
-        """SHA-256 of the content: title, blocks and recipe fields. Not the URL or the
-        scrape time, so the same content always gives the same hash."""
+        """SHA-256 of the content: title, blocks, recipe fields and links. Not the URL
+        or the scrape time, so the same content always gives the same hash."""
         content = {"title": self.title,
                    "blocks": [b.model_dump() for b in self.blocks],
-                   "recipe": self.recipe.model_dump()}
+                   "recipe": self.recipe.model_dump(),
+                   "links": [link.model_dump() for link in self.links]}
         text = json.dumps(content, sort_keys=True, ensure_ascii=False)
         return hashlib.sha256(text.encode("utf-8")).hexdigest()

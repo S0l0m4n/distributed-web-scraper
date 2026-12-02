@@ -15,6 +15,8 @@ from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup, NavigableString, Tag
 
+from scraper.urls import normalize
+
 # Never content, on any site. Per-site additions come from `remove` in sites.yaml.
 ALWAYS_REMOVE = [
     "script", "style", "noscript", "template", "link", "meta", "iframe", "svg",
@@ -35,9 +37,37 @@ def clean(html, base_url, site):
         remove:  CSS selectors for clutter inside it, removed before reading.
     Returns [] if the page has no content area.
     """
-    soup = BeautifulSoup(html, "lxml")
     blocks = []
-    for root in soup.select(site.get("content", "body")):
+    for root in content_area(html, site):
+        walk(root, base_url, blocks)
+    return blocks
+
+
+def content_links(html, base_url, site):
+    """Every link in the content area, as (url, text) pairs in page order.
+
+    Repeats are kept: a page may link to the same target twice, with different text.
+    URLs are normalized (scraper/urls.py); unusable ones (mailto:, javascript:) and
+    jumps within the page ("#Ingredients") are left out. Menu and sidebar links are
+    left out the same way clean() leaves them out of the blocks.
+    """
+    links = []
+    for root in content_area(html, site):
+        for a in root.find_all("a", href=True):
+            if a["href"].startswith("#"):
+                continue
+            url = normalize(a["href"], base_url)
+            if url:
+                links.append((url, text_of(a)))
+    return links
+
+
+def content_area(html, site):
+    """The elements matching the site's `content` selector, in page order, with
+    clutter removed from inside them."""
+    soup = BeautifulSoup(html, "lxml")
+    roots = soup.select(site.get("content", "body"))
+    for root in roots:
         # Clutter is removed inside the content area only: a selector like "header"
         # must not delete a page title that sits in the page's <header>.
         for selector in ALWAYS_REMOVE + site.get("remove", []):
@@ -45,8 +75,7 @@ def clean(html, base_url, site):
                 el.decompose()
         for br in root.find_all("br"):
             br.replace_with(" ")  # a line break separates words
-        walk(root, base_url, blocks)
-    return blocks
+    return roots
 
 
 def walk(el, base_url, blocks):

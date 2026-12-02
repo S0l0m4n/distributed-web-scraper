@@ -38,6 +38,7 @@ wikibooks:
     - 'p:has(> a[href="/wiki/Cookbook:Equipment"]):has(> a[href="/wiki/Cookbook:Cooking_Techniques"])'
     - 'sup.reference'       # footnote markers such as "[note 1]"
     - '.mw-cite-backlink'   # the "↑" before each footnote
+    - '.mw-editsection'     # the "[ edit | edit source ]" links beside each heading
 
 life-and-lemons:
   # Start URL and patterns to be confirmed before its first scrape.
