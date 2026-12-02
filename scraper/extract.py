@@ -43,6 +43,13 @@ def make_document(html, url, site_name, site, scraped_at):
                     recipe=recipe, links=links, scraped_at=scraped_at)
 
 
+def rejection_reason(error):
+    """A pydantic.ValidationError as one line, e.g.
+    "recipe.ingredients: List should have at least 1 item after validation, not 0"."""
+    return "; ".join(f"{'.'.join(str(part) for part in e['loc'])}: {e['msg']}"
+                     for e in error.errors())
+
+
 # --- 1. embedded recipe data (JSON-LD) ---
 
 def jsonld_recipe(html):

@@ -43,5 +43,11 @@ def link_kind(url, site):
     return None
 
 
+def is_document(url, site):
+    """Is this URL a document (cleaned, versioned, searchable)? Per the site's
+    `documents` patterns in sites.yaml. List pages, and sites without the key, aren't."""
+    return matches(url, site.get("documents"))
+
+
 def matches(url, patterns):
     return any(re.search(p, url) for p in patterns or [])

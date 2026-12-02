@@ -9,13 +9,16 @@ import traceback
 from datetime import datetime, timezone
 
 import requests
+from pydantic import ValidationError
 
 from scraper.config import USER_AGENT, load_sites
-from scraper.db import connect, create_tables, save_page
-from scraper.links import extract_links, link_kind
+from scraper.db import connect, create_tables
+from scraper.extract import make_document, rejection_reason
+from scraper.links import extract_links, is_document, link_kind
 from scraper.queue import LostJob, claim, finish, queue_links, retry, seconds_until_free
 from scraper.retries import outcome, retry_delay
 from scraper.robots import RobotsUnavailable, allowed
+from scraper.store import reject, save_fetch, save_version
 
 # A name for this worker, e.g. "stickerbrush-12345" (computer name + process id).
 WORKER_ID = f"{socket.gethostname()}-{os.getpid()}"
@@ -33,6 +36,19 @@ def links_to_queue(resp, site):
         return []
     found = extract_links(resp.text, resp.url)  # resp.url: after redirects
     return [(u, kind) for u in found if (kind := link_kind(u, site))]
+
+
+def document_or_reason(resp, url, site_name, site, fetched_at):
+    """(Document, None) if the page is a valid document; (None, reason) if it is a
+    document URL that failed validation; (None, None) if it isn't a document."""
+    if site is None or not is_document(url, site) or "html" not in resp.headers.get(
+        "Content-Type", ""
+    ):
+        return None, None
+    try:
+        return make_document(resp.text, url, site_name, site, fetched_at), None
+    except ValidationError as e:
+        return None, rejection_reason(e)
 
 
 def idle_wait(conn):
@@ -94,15 +110,29 @@ def main():
                     print(f"[{WORKER_ID}] job {job_id}: HTTP {resp.status_code}, {result}")
                     continue
 
-                links = links_to_queue(resp, sites.get(job.site))
+                site = sites.get(job.site)
+                links = links_to_queue(resp, site)
+                fetched_at = datetime.now(timezone.utc)
+                # Clean and check before the transaction: no locks held while parsing.
+                doc, reason = document_or_reason(resp, url, job.site, site, fetched_at)
 
-                # Save the page, queue its links and mark the job done together: all or
-                # nothing. If finish() raises LostJob, the save and the links roll back too.
+                # Save the raw page and the document, queue the links and mark the job
+                # done together: all or nothing. If finish() raises LostJob, all of it
+                # rolls back.
                 with conn.transaction():
-                    save_page(conn, url, resp.status_code, datetime.now(timezone.utc), resp.text)
+                    page_id, fetch_id = save_fetch(conn, url, job.site, job.scrape_id,
+                                                   resp.status_code, fetched_at, resp.text)
+                    if doc is not None:
+                        version = save_version(conn, page_id, fetch_id, doc)
+                        result = f"version {version}" if version else "unchanged"
+                    elif reason is not None:
+                        reject(conn, fetch_id, reason)
+                        result = f"rejected: {reason}"
+                    else:
+                        result = "not a document"
                     added = queue_links(conn, job, links)
                     finish(conn, job_id, WORKER_ID, "done")
-                print(f"[{WORKER_ID}] job {job_id}: {resp.status_code}, saved, "
+                print(f"[{WORKER_ID}] job {job_id}: {resp.status_code}, saved, {result}, "
                       f"{added} new jobs from {len(links)} links")
             except LostJob:
                 print(f"[{WORKER_ID}] job {job_id}: lease expired and job taken over, "

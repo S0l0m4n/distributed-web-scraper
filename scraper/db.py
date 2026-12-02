@@ -1,16 +1,18 @@
-"""Shared database code: connection settings, table creation, saving a page."""
+"""Shared database code: connection settings and table creation.
+Saving pages and documents: scraper/store.py."""
 import os
 
 import psycopg
 from dotenv import load_dotenv
 
 SCHEMA = """
+-- One URL we know about, across all scrapes. Its raw fetches and cleaned
+-- versions hang off it (tables below).
 CREATE TABLE IF NOT EXISTS pages (
-    id          SERIAL PRIMARY KEY,
-    url         TEXT NOT NULL UNIQUE,            -- one row per URL
-    status_code INTEGER NOT NULL,
-    fetched_at  TIMESTAMPTZ NOT NULL,
-    html        TEXT NOT NULL
+    id            SERIAL PRIMARY KEY,
+    url           TEXT NOT NULL UNIQUE,          -- one row per URL
+    site          TEXT NOT NULL,                 -- a name from sites.yaml
+    first_seen_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 -- One scrape run of one site. Its limits are copied from sites.yaml at start,
@@ -51,6 +53,56 @@ CREATE TABLE IF NOT EXISTS domain_slots (
     interval_s   DOUBLE PRECISION NOT NULL,         -- seconds between requests (sites.yaml)
     next_slot_at TIMESTAMPTZ NOT NULL DEFAULT now() -- the next request may go out from then
 );
+
+-- One page in one scrape: exactly what the site returned. A repeat of the job in
+-- the same scrape overwrites it; the next scrape adds a new row.
+CREATE TABLE IF NOT EXISTS fetches (
+    id          SERIAL PRIMARY KEY,
+    page_id     INTEGER NOT NULL REFERENCES pages (id),
+    scrape_id   INTEGER NOT NULL REFERENCES scrapes (id),
+    status_code INTEGER NOT NULL,
+    fetched_at  TIMESTAMPTZ NOT NULL,
+    html        TEXT NOT NULL,
+    rejected    TEXT,                            -- why the document failed validation
+    UNIQUE (page_id, scrape_id)
+);
+
+-- One cleaned version of a page (scraper/schema.py Document). A new version is
+-- added only when the content hash changes; old versions are never changed.
+-- JSONB: a JSON value that SQL can still look inside.
+CREATE TABLE IF NOT EXISTS document_versions (
+    id           SERIAL PRIMARY KEY,
+    page_id      INTEGER NOT NULL REFERENCES pages (id),
+    version      INTEGER NOT NULL,               -- 1, 2, 3 ... per page
+    content_hash TEXT NOT NULL,
+    title        TEXT NOT NULL,
+    blocks       JSONB NOT NULL,                 -- the content blocks, in page order
+    recipe       JSONB NOT NULL,                 -- the recipe fields
+    fetch_id     INTEGER NOT NULL REFERENCES fetches (id),  -- the raw HTML it came from
+    created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+    UNIQUE (page_id, version)
+);
+
+-- The tables of one version, as rows and columns. Also inside blocks, but here
+-- SQL can reach them directly (e.g. every table with a "Weight" column).
+CREATE TABLE IF NOT EXISTS doc_tables (
+    id         SERIAL PRIMARY KEY,
+    version_id INTEGER NOT NULL REFERENCES document_versions (id),
+    position   INTEGER NOT NULL,                 -- 0 = the page's first table
+    header     JSONB,                            -- column names, or NULL if none
+    rows       JSONB NOT NULL,                   -- list of rows, each a list of cell texts
+    UNIQUE (version_id, position)
+);
+
+-- The links in one version's content area.
+CREATE TABLE IF NOT EXISTS doc_links (
+    id         SERIAL PRIMARY KEY,
+    version_id INTEGER NOT NULL REFERENCES document_versions (id),
+    position   INTEGER NOT NULL,                 -- 0 = the first link on the page
+    url        TEXT NOT NULL,
+    text       TEXT NOT NULL,                    -- the words you click on
+    UNIQUE (version_id, position)
+);
 """
 
 
@@ -75,21 +127,3 @@ def connect(dbname=None):
 
 def create_tables(conn):
     conn.execute(SCHEMA)
-
-
-# Insert the page, or if this URL is already stored, overwrite it with the new
-# fetch. Saving the same page twice leaves one row, as if saved once.
-SAVE_PAGE = """
-INSERT INTO pages (url, status_code, fetched_at, html)
-VALUES (%s, %s, %s, %s)
-ON CONFLICT (url) DO UPDATE
-SET status_code = EXCLUDED.status_code,
-    fetched_at  = EXCLUDED.fetched_at,
-    html        = EXCLUDED.html
-RETURNING id;
-"""
-
-
-def save_page(conn, url, status_code, fetched_at, html):
-    """Upsert one page. Returns its pages.id."""
-    return conn.execute(SAVE_PAGE, (url, status_code, fetched_at, html)).fetchone()[0]

@@ -11,6 +11,8 @@
 #   exclude:    regex patterns never queued, even if they match the above
 #   request_interval: seconds between requests to the site's host, across all
 #               workers (default 1). Applied to the host when a scrape starts.
+#   documents:  regex patterns for URLs that are documents: cleaned, checked and
+#               versioned (scraper/extract.py). Other pages are stored raw only.
 #   content:    CSS selector for a page's main content area (default "body"); a comma
 #               list ("#title, .text") takes every match, in page order (scraper/clean.py)
 #   remove:     CSS selectors for clutter inside the content area. Scripts, styles,
@@ -32,6 +34,8 @@ wikibooks:
     - '^https://en\.wikibooks\.org/wiki/Category:Recipes\?pagefrom='
   exclude:   # Cookbook navigation pages linked at the top of every category page
     - '^https://en\.wikibooks\.org/wiki/Cookbook:(Table_of_Contents|Recipes|Ingredients|Equipment|Cooking_Techniques|Requested_Recipes)$'
+  documents:   # recipe pages; Category:Recipes list pages are not documents
+    - '^https://en\.wikibooks\.org/wiki/Cookbook:[^?]+$'
   content: '#firstHeading, .mw-parser-output'   # the page title, then the article
   remove:
     # The "Cookbook | Recipes | Ingredients | Equipment | Techniques ..." line on every page

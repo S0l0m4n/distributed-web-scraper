@@ -1,11 +1,9 @@
-"""Tests for the job queue (scraper/queue.py) and page saving (scraper/db.py)."""
-from datetime import datetime, timezone
+"""Tests for the job queue (scraper/queue.py)."""
 from types import SimpleNamespace
 from urllib.parse import urlsplit
 
 import pytest
 
-from scraper.db import save_page
 from scraper.queue import (
     MAX_ATTEMPTS,
     LostJob,
@@ -165,16 +163,6 @@ def test_a_throttled_host_is_paused_for_every_worker(conn):
 
     assert claim(conn, "w2") is None  # a/2 is ready, but host a is paused
     assert 59 < seconds_until_free(conn) <= 60
-
-
-def test_saving_the_same_page_twice_keeps_one_row(conn):
-    now = datetime.now(timezone.utc)
-    id1 = save_page(conn, "http://a", 200, now, "<p>old</p>")
-    id2 = save_page(conn, "http://a", 200, now, "<p>new</p>")
-
-    assert id1 == id2
-    rows = conn.execute("SELECT html FROM pages").fetchall()
-    assert rows == [("<p>new</p>",)]  # one row, holding the latest fetch
 
 
 # --- rate limit: one request per interval per host, across all workers ---

@@ -1,0 +1,107 @@
+"""Tests for saving fetches and document versions (scraper/store.py), against the
+test database."""
+from datetime import datetime, timezone
+
+import pytest
+from pydantic import ValidationError
+
+from scraper.extract import make_document, rejection_reason
+from scraper.store import reject, save_fetch, save_version
+
+URL = "https://example.com/soup"
+NOW = datetime(2026, 12, 2, 14, 0, tzinfo=timezone.utc)
+SOUP = """<html><body><h1>Soup</h1>
+  <h2>Ingredients</h2><ul><li><a href="/salt">Salt</a></li><li>Water</li></ul>
+  <h2>Method</h2>
+  <table><tr><th>Step</th><th>Minutes</th></tr><tr><td>Boil</td><td>10</td></tr></table>
+  <p>Add more <a href="/salt">salt</a> to taste.</p>
+</body></html>"""
+
+
+def new_scrape(conn):
+    return conn.execute(
+        "INSERT INTO scrapes (site, max_pages, max_depth) VALUES ('demo', 10, 1) RETURNING id"
+    ).fetchone()[0]
+
+
+def document(html=SOUP):
+    return make_document(html, URL, "demo", {}, NOW)
+
+
+def versions(conn):
+    return conn.execute(
+        "SELECT version, title, content_hash FROM document_versions ORDER BY version"
+    ).fetchall()
+
+
+def test_a_repeat_in_the_same_scrape_overwrites_the_fetch_and_a_new_scrape_adds_one(conn):
+    first, second = new_scrape(conn), new_scrape(conn)
+    page1, fetch1 = save_fetch(conn, URL, "demo", first, 503, NOW, "<p>old</p>")
+    page2, fetch2 = save_fetch(conn, URL, "demo", first, 200, NOW, "<p>new</p>")  # job ran twice
+    assert (page2, fetch2) == (page1, fetch1)  # same page, same fetch: overwritten
+
+    page3, fetch3 = save_fetch(conn, URL, "demo", second, 200, NOW, "<p>newer</p>")
+    assert page3 == page1 and fetch3 != fetch1  # same page, new fetch for the new scrape
+    assert conn.execute(
+        "SELECT scrape_id, status_code, html FROM fetches ORDER BY id"
+    ).fetchall() == [(first, 200, "<p>new</p>"), (second, 200, "<p>newer</p>")]
+
+
+def test_the_first_document_is_version_1_with_its_tables_and_links(conn):
+    page_id, fetch_id = save_fetch(conn, URL, "demo", new_scrape(conn), 200, NOW, SOUP)
+    doc = document()
+    assert save_version(conn, page_id, fetch_id, doc) == 1
+    assert versions(conn) == [(1, "Soup", doc.content_hash)]
+
+    assert conn.execute("SELECT position, header, rows FROM doc_tables").fetchall() == [
+        (0, ["Step", "Minutes"], [["Boil", "10"]])]  # JSONB comes back as Python lists
+    assert conn.execute("SELECT position, url, text FROM doc_links ORDER BY position").fetchall() \
+        == [(0, "https://example.com/salt", "Salt"), (1, "https://example.com/salt", "salt")]
+    fetch_of_version = conn.execute("SELECT fetch_id FROM document_versions").fetchone()[0]
+    assert fetch_of_version == fetch_id  # the raw HTML this version came from
+
+
+def test_the_same_content_again_makes_no_new_version(conn):
+    page_id, fetch1 = save_fetch(conn, URL, "demo", new_scrape(conn), 200, NOW, SOUP)
+    assert save_version(conn, page_id, fetch1, document()) == 1
+
+    _, fetch2 = save_fetch(conn, URL, "demo", new_scrape(conn), 200, NOW, SOUP)  # re-scrape
+    assert save_version(conn, page_id, fetch2, document()) is None
+    assert [v[0] for v in versions(conn)] == [1]
+    assert conn.execute("SELECT count(*) FROM doc_links").fetchone()[0] == 2  # not doubled
+
+
+def test_changed_content_makes_version_2_and_keeps_version_1(conn):
+    page_id, fetch1 = save_fetch(conn, URL, "demo", new_scrape(conn), 200, NOW, SOUP)
+    old = document()
+    save_version(conn, page_id, fetch1, old)
+
+    edited_html = SOUP.replace("<li>Water</li>", "<li>Stock</li>")
+    _, fetch2 = save_fetch(conn, URL, "demo", new_scrape(conn), 200, NOW, edited_html)
+    new = document(edited_html)
+    assert save_version(conn, page_id, fetch2, new) == 2
+
+    assert versions(conn) == [(1, "Soup", old.content_hash), (2, "Soup", new.content_hash)]
+    ingredients = conn.execute(
+        "SELECT recipe->'ingredients' FROM document_versions ORDER BY version").fetchall()
+    assert ingredients == [(["Salt", "Water"],), (["Salt", "Stock"],)]  # version 1 untouched
+
+
+def test_a_rejected_document_keeps_its_reason_on_the_fetch_and_has_no_version(conn):
+    html = "<html><body><h1>Pancake</h1><p>Flat cakes.</p></body></html>"
+    _, fetch_id = save_fetch(conn, URL, "demo", new_scrape(conn), 200, NOW, html)
+    with pytest.raises(ValidationError) as e:
+        document(html)
+    reject(conn, fetch_id, rejection_reason(e.value))
+
+    reason = conn.execute("SELECT rejected FROM fetches").fetchone()[0]
+    assert reason.startswith("recipe.ingredients: List should have at least 1 item")
+    assert versions(conn) == []
+
+
+def test_content_that_changes_back_is_compared_with_the_latest_version(conn):
+    edited_html = SOUP.replace("<li>Water</li>", "<li>Stock</li>")
+    for html in (SOUP, edited_html, SOUP):  # A, then B, then A again
+        page_id, fetch_id = save_fetch(conn, URL, "demo", new_scrape(conn), 200, NOW, html)
+        save_version(conn, page_id, fetch_id, document(html))
+    assert [v[0] for v in versions(conn)] == [1, 2, 3]  # A differs from the latest, B

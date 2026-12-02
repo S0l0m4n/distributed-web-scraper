@@ -2,7 +2,7 @@
 from pathlib import Path
 
 from scraper.config import load_sites
-from scraper.links import extract_links, link_kind
+from scraper.links import extract_links, is_document, link_kind
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -57,3 +57,12 @@ def test_real_wikibooks_category_page_yields_recipes_and_one_next_page():
     assert all(u.startswith("https://en.wikibooks.org/wiki/Cookbook:") for u in content)
     assert "https://en.wikibooks.org/wiki/Cookbook:1-2-3-4_Cake" in content
     assert "https://en.wikibooks.org/wiki/Cookbook:Table_of_Contents" not in content
+
+
+def test_only_recipe_pages_are_documents():
+    wikibooks = load_sites()["wikibooks"]
+    assert is_document("https://en.wikibooks.org/wiki/Cookbook:Guacamole_I", wikibooks)
+    assert not is_document("https://en.wikibooks.org/wiki/Category:Recipes", wikibooks)
+    assert not is_document(
+        "https://en.wikibooks.org/wiki/Category:Recipes?pagefrom=Baked", wikibooks)
+    assert not is_document("https://example.com/recipe/soup/", DEMO)  # no documents key
