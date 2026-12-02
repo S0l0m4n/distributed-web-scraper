@@ -5,6 +5,7 @@ Run from the repo root: python -m scraper.worker
 import os
 import socket
 import time
+import traceback
 from datetime import datetime, timezone
 
 import requests
@@ -12,7 +13,8 @@ import requests
 from scraper.config import USER_AGENT, load_sites
 from scraper.db import connect, create_tables, save_page
 from scraper.links import extract_links, link_kind
-from scraper.queue import LostJob, claim, finish, queue_links, seconds_until_free
+from scraper.queue import LostJob, claim, finish, queue_links, retry, seconds_until_free
+from scraper.retries import outcome, retry_delay
 from scraper.robots import RobotsUnavailable, allowed
 
 # A name for this worker, e.g. "stickerbrush-12345" (computer name + process id).
@@ -42,6 +44,15 @@ def idle_wait(conn):
     return min(IDLE_SLEEP, max(MIN_SLEEP, wait))
 
 
+def retry_later(conn, job, error, retry_after=None, pause_host=False):
+    """This attempt failed: put the job back with a wait, or dead if it was the last."""
+    delay = retry_delay(job.attempts, retry_after)
+    if retry(conn, job, WORKER_ID, error, delay, pause_host) == "dead":
+        print(f"[{WORKER_ID}] job {job.id}: {error}; dead after {job.attempts} attempts")
+    else:
+        print(f"[{WORKER_ID}] job {job.id}: {error}; retry in {delay:.0f} s")
+
+
 def main():
     print(f"[{WORKER_ID}] started")
     sites = load_sites()
@@ -63,13 +74,25 @@ def main():
                         continue
                     resp = requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=10)
                 except (requests.RequestException, RobotsUnavailable) as e:
-                    finish(conn, job_id, WORKER_ID, "failed", str(e))
-                    print(f"[{WORKER_ID}] job {job_id}: failed: {e}")
+                    # Timeout, connection error, robots.txt unreadable: temporary.
+                    retry_later(conn, job, str(e))
                     continue
 
                 if DEBUG_JOB_DELAY:
                     print(f"[{WORKER_ID}] job {job_id}: debug pause {DEBUG_JOB_DELAY:g} s")
                     time.sleep(DEBUG_JOB_DELAY)
+
+                result = outcome(resp.status_code)
+                if result == "retry":
+                    # 429 and 503 mean "slow down": the whole host waits, not just this job.
+                    retry_later(conn, job, f"HTTP {resp.status_code}",
+                                retry_after=resp.headers.get("Retry-After"),
+                                pause_host=resp.status_code in (429, 503))
+                    continue
+                if result in ("removed", "dead"):  # gone (404/410), or retrying won't help
+                    finish(conn, job_id, WORKER_ID, result, f"HTTP {resp.status_code}")
+                    print(f"[{WORKER_ID}] job {job_id}: HTTP {resp.status_code}, {result}")
+                    continue
 
                 links = links_to_queue(resp, sites.get(job.site))
 
@@ -84,6 +107,16 @@ def main():
             except LostJob:
                 print(f"[{WORKER_ID}] job {job_id}: lease expired and job taken over, "
                       "result discarded")
+            except Exception as e:
+                # A bug in our code on an odd page: count it as a failed attempt, so the
+                # page ends dead after MAX_ATTEMPTS instead of crashing workers forever.
+                # (If the database itself is gone, retry_later fails too and the worker
+                # exits; Docker restarts it.)
+                traceback.print_exc()
+                try:
+                    retry_later(conn, job, f"{type(e).__name__}: {e}")
+                except LostJob:
+                    pass  # another worker has it now
             # No pause here: claim() only hands out a job whose host is free (domain_slots).
 
 

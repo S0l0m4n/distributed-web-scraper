@@ -76,10 +76,10 @@ Robot Policy, the rules that apply to us (general rules and "Website rules"):
 | Identify the bot | User-Agent with name, version and a contact URL | `scraper/config.py` |
 | Honor robots.txt | Checked before every request; blocked URLs are `skipped` | `scraper/robots.py` (6b-1) |
 | gzip | `requests` sends `Accept-Encoding: gzip, deflate` by default | — |
-| 429 + Retry-After | Wait the given delay before retrying | step 7 (not built yet) |
+| 429 + Retry-After | Wait the given delay before retrying | step 7 |
 | `/wiki/Title` URLs | Recipe pages: yes. Category pagination: **no**, see below | `sites.yaml`, `scraper/urls.py` |
 | No browser emulation | Plain HTTP requests; no cookies kept, no JavaScript | `scraper/worker.py` |
-| < 10 concurrent, < 20 req/s | About 1 request per second per worker; one shared limit per host | step 6c (not built yet) |
+| < 10 concurrent, < 20 req/s | About 1 request per second per worker; one shared limit per host | step 6c |
 | Attribution (CC BY-SA) | Every stored page keeps its source URL; report, exports and UI credit Wikibooks under CC BY-SA 4.0 with a link | `pages.url`; steps 10, 12 |
 
 **Deviation: category pagination uses a query parameter.** The category lists recipes
