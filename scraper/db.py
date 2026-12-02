@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS jobs (
     host        TEXT NOT NULL,                   -- e.g. en.wikibooks.org (rate limit, 6c)
     url         TEXT NOT NULL,                   -- normalized (scraper/urls.py)
     depth       INTEGER NOT NULL,                -- 0 = start URL
-    status      TEXT NOT NULL DEFAULT 'queued',  -- queued / running / done / failed
+    status      TEXT NOT NULL DEFAULT 'queued',  -- queued / running / done / failed / skipped
     worker_id   TEXT,                            -- who took it
     claimed_at  TIMESTAMPTZ,
     finished_at TIMESTAMPTZ,

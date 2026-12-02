@@ -9,15 +9,14 @@ from datetime import datetime, timezone
 
 import requests
 
-from scraper.config import load_sites
+from scraper.config import USER_AGENT, load_sites
 from scraper.db import connect, create_tables, save_page
 from scraper.links import extract_links, link_kind
 from scraper.queue import LostJob, claim, finish, queue_links
+from scraper.robots import RobotsUnavailable, allowed
 
 # A name for this worker, e.g. "stickerbrush-12345" (computer name + process id).
 WORKER_ID = f"{socket.gethostname()}-{os.getpid()}"
-# Sites ask bots to identify themselves with a contact address (the brief requires it).
-USER_AGENT = "OnRampScraperBot/0.1 (+https://github.com/S0l0m4n/distributed-web-scraper)"
 IDLE_SLEEP = 2  # seconds to wait when no job is claimable
 # Test only: pause this many seconds after fetching, so a worker can be killed mid-job.
 DEBUG_JOB_DELAY = float(os.environ.get("DEBUG_JOB_DELAY", "0"))
@@ -48,8 +47,12 @@ def main():
 
             try:
                 try:
+                    if not allowed(url):  # robots.txt says no: never request the page
+                        finish(conn, job_id, WORKER_ID, "skipped", "blocked by robots.txt")
+                        print(f"[{WORKER_ID}] job {job_id}: skipped, blocked by robots.txt")
+                        continue
                     resp = requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=10)
-                except requests.RequestException as e:
+                except (requests.RequestException, RobotsUnavailable) as e:
                     finish(conn, job_id, WORKER_ID, "failed", str(e))
                     print(f"[{WORKER_ID}] job {job_id}: failed: {e}")
                     continue
