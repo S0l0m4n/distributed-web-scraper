@@ -32,3 +32,24 @@ benchmark were still to be built.
 for sites with an `ETag`) for each known page. A 304 means unchanged: no download, no
 cleaning, no new version. A 200 goes through the content hash as now, because a new
 `Last-Modified` date doesn't prove the cleaned content changed.
+
+## Decision: where a Life & Lemons scrape starts
+
+The site has XML sitemaps (Yoast SEO, 374 posts), but our workers read links from HTML pages
+only. The scrape therefore starts at the HTML recipe category,
+`https://life-and-lemons.com/category/recipes/` (6 posts per page, about 44 pages), and follows
+its `page/N/` pagination links. Posts sit at the site root (`/watermelon-feta-salad/`), so the
+document pattern is "one path segment". Site pages in the menu and footer (about, contact,
+legal disclaimer, …) are excluded by name. Recipe fields come from the JSON-LD each recipe page
+embeds for search engines; no site-specific extraction code was needed.
+
+**Alternative not taken:** reading the sitemap would list every post directly, without the 44
+list pages, but needs a second link extractor for XML.
+
+## Not built: duplicate-content check
+
+Life & Lemons republishes some recipes under a numbered URL (`…-ricotta-7/`,
+`…-beetroot-pasta-3/`). Each URL becomes its own document, so near-identical recipes appear more
+than once in search. A check could compare content hashes (or ingredient lists) across pages of a
+site and mark later copies as duplicates. Not built for lack of time; it doesn't affect
+correctness of scraping, versioning or change detection.

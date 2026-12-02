@@ -127,3 +127,34 @@ def test_links_skip_jumps_within_the_page_and_unusable_targets():
         ("https://example.com/recipes/salsa", "salsa"),
         ("https://example.com/recipes/salsa", "Salsa"),
     ]
+
+
+def test_life_and_lemons_settings_keep_the_post_and_drop_the_recipe_card_clutter():
+    # Hand-written in the shape of a Life & Lemons post: their pages may not be copied
+    # into this repo (docs/compliance/terms.md).
+    html = """<html><body>
+      <nav><ul><li>Recipes</li></ul></nav>
+      <article><section class="entry-body">
+        <h1 class="entry-title">Lemon Pasta</h1>
+        <div class="entry-content">
+          <p>A quick weeknight pasta.</p>
+          <div class="recipe-card-image"><figure><img src="/img/lemon-pasta.jpg" alt="Lemon Pasta">
+            <figcaption><div><a class="btn-pinit-link no-print">Pin</a></div>
+              <div><a class="btn-print-link no-print">Print</a></div></figcaption></figure></div>
+          <div class="recipe-card-details"><div class="detail-item">
+            <span class="detail-item-label">Servings</span><p class="detail-item-value">4</p>
+          </div></div>
+          <h3>Ingredients</h3><ul><li>200 g spaghetti</li><li>1 lemon</li></ul>
+        </div>
+      </section></article>
+      <aside><p>Subscribe!</p></aside>
+    </body></html>"""
+    url = "https://life-and-lemons.com/lemon-pasta/"
+    assert clean(html, url, load_sites()["life-and-lemons"]) == [
+        {"type": "heading", "level": 1, "text": "Lemon Pasta"},
+        {"type": "paragraph", "text": "A quick weeknight pasta."},
+        {"type": "image", "alt": "Lemon Pasta",
+         "src": "https://life-and-lemons.com/img/lemon-pasta.jpg"},  # its "Pin Print" caption: gone
+        {"type": "heading", "level": 3, "text": "Ingredients"},
+        {"type": "list", "ordered": False, "items": ["200 g spaghetti", "1 lemon"]},
+    ]

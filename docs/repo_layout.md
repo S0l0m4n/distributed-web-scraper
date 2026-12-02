@@ -47,7 +47,7 @@ distributed-web-scraper/
 │   ├── test_clean.py       # cleaning the saved Wikibooks recipe and small hand-written pages
 │   ├── test_extract.py     # recipe fields from the saved Wikibooks recipe and hand-written pages (JSON-LD, tables),
 │   │                       # rejection, content hash
-│   ├── test_links.py       # link extraction and classification (saved Wikibooks page); which URLs are documents
+│   ├── test_links.py       # link extraction and classification: Wikibooks (saved page), Life & Lemons; documents
 │   ├── test_queue.py       # claiming, lease expiry and reclaim, finishing only while owner, retries and dead jobs,
 │   │                       # per-host rate limit, queue_links limits, incremental scrapes
 │   ├── test_retries.py     # status-code outcomes, backoff doubling and cap, Retry-After in seconds or as a date

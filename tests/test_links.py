@@ -66,3 +66,17 @@ def test_only_recipe_pages_are_documents():
     assert not is_document(
         "https://en.wikibooks.org/wiki/Category:Recipes?pagefrom=Baked", wikibooks)
     assert not is_document("https://example.com/recipe/soup/", DEMO)  # no documents key
+
+
+def test_life_and_lemons_posts_list_pages_and_site_pages():
+    site = load_sites()["life-and-lemons"]
+    post = "https://life-and-lemons.com/watermelon-feta-salad/"
+    assert link_kind(post, site) == "content" and is_document(post, site)
+    page = "https://life-and-lemons.com/category/recipes/page/2/"
+    assert link_kind(page, site) == "pagination" and not is_document(page, site)
+    for url in ["https://life-and-lemons.com/category/recipes/page/1/",  # the start URL again
+                "https://life-and-lemons.com/category/recipes/breakfast/",
+                "https://life-and-lemons.com/",
+                "https://life-and-lemons.com/about/",
+                "https://www.instagram.com/life_and_lemons_foodblog/"]:
+        assert link_kind(url, site) is None, url

@@ -45,9 +45,21 @@ wikibooks:
     - '.mw-editsection'     # the "[ edit | edit source ]" links beside each heading
 
 life-and-lemons:
-  # Start URL and patterns to be confirmed before its first scrape.
-  start_urls:
-    - https://life-and-lemons.com/
+  start_urls:   # the recipe category: 6 posts per list page, about 44 list pages
+    - https://life-and-lemons.com/category/recipes/
   max_pages: 200
-  max_depth: 2
+  max_depth: 1   # list pages 0, recipes 1; links on recipe pages aren't followed
   request_interval: 2.0   # a small blog: slower than Wikibooks
+  follow:   # posts sit at the site root
+    - '^https://life-and-lemons\.com/[a-z0-9-]+/$'
+  pagination:
+    - '^https://life-and-lemons\.com/category/recipes/page/[0-9]+/$'
+  exclude:   # site pages in the menu and footer ("food-philosphy" is the site's own spelling)
+    - '^https://life-and-lemons\.com/(about|food-philosophy|food-philosphy|work-with-me|contact|privacy-policy|legal-disclaimer|social-media-appearances)/$'
+    - '^https://life-and-lemons\.com/category/recipes/page/1/$'   # the start URL again
+  documents:   # posts; lifestyle posts without a recipe are rejected (no ingredients)
+    - '^https://life-and-lemons\.com/[a-z0-9-]+/$'
+  content: 'h1.entry-title, .entry-content'   # the post title, then the post
+  remove:
+    - '.recipe-card-details'          # servings/prep grid: bare numbers, labels lost (JSON-LD has them)
+    - '.no-print'                     # the recipe card's Pin and Print buttons

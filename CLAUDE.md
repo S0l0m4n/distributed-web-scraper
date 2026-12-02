@@ -17,7 +17,7 @@ Sam (`S0l0m4n`). Embedded C background (microcontrollers), some Python. Not a fu
   `docker compose exec db psql -U pancakes -d recipes -c "SELECT id, status, worker_id, attempts, last_error FROM jobs ORDER BY id;"`
 
 ## Deadline
-Phase 1 working by **Thu 3 Dec 2026**. Video (≤10 min) and report submitted **Fri 4 Dec**.
+Phase 1 working and report submitted by end of **Fri 4 Dec 2026**. No video in Phase 1.
 If late, cut in this order: autoscaler → site B size → UI polish.
 
 ## Layout
