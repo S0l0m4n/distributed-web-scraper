@@ -105,9 +105,18 @@ def main():
                                 retry_after=resp.headers.get("Retry-After"),
                                 pause_host=resp.status_code in (429, 503))
                     continue
-                if result in ("removed", "dead"):  # gone (404/410), or retrying won't help
-                    finish(conn, job_id, WORKER_ID, result, f"HTTP {resp.status_code}")
-                    print(f"[{WORKER_ID}] job {job_id}: HTTP {resp.status_code}, {result}")
+                if result == "removed":  # 404/410: the page is gone
+                    # Keep the fetch and mark the page removed (its versions stay),
+                    # together with finishing the job.
+                    with conn.transaction():
+                        save_fetch(conn, url, job.site, job.scrape_id, resp.status_code,
+                                   datetime.now(timezone.utc), resp.text)
+                        finish(conn, job_id, WORKER_ID, "removed", f"HTTP {resp.status_code}")
+                    print(f"[{WORKER_ID}] job {job_id}: HTTP {resp.status_code}, page removed")
+                    continue
+                if result == "dead":  # another 4xx: retrying won't help
+                    finish(conn, job_id, WORKER_ID, "dead", f"HTTP {resp.status_code}")
+                    print(f"[{WORKER_ID}] job {job_id}: HTTP {resp.status_code}, dead")
                     continue
 
                 site = sites.get(job.site)

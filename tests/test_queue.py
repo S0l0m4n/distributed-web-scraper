@@ -238,6 +238,13 @@ def test_nothing_is_queued_beyond_max_pages(conn):
     assert count == 3
 
 
+def test_an_incremental_scrape_queues_no_links(conn):
+    sid = new_scrape(conn)
+    conn.execute("UPDATE scrapes SET kind = 'incremental' WHERE id = %s", (sid,))
+    assert queue_links(conn, parent(sid, 0), [("https://x.com/a", "content")]) == 0
+    assert queued(conn) == []  # only the start job
+
+
 def test_a_url_already_in_the_scrape_is_not_queued_again(conn):
     sid = new_scrape(conn)
     links = [("https://x.com/a", "content")]

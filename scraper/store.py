@@ -5,11 +5,16 @@ finishes its job, so either everything is saved or nothing is.
 """
 from psycopg.types.json import Jsonb
 
-# The page's row, created the first time we see its URL. "DO UPDATE" changes
-# nothing, but unlike "DO NOTHING" it still returns the existing row's id.
+from scraper.retries import outcome
+
+# The page's row, created the first time we see its URL, and whether it's gone.
+# gone (404/410): removed_at keeps the first time it was found gone. Otherwise the
+# page works (again), so removed_at is cleared. Its versions are never touched.
 SAVE_PAGE = """
-INSERT INTO pages (url, site) VALUES (%s, %s)
-ON CONFLICT (url) DO UPDATE SET url = EXCLUDED.url
+INSERT INTO pages (url, site, removed_at)
+VALUES (%(url)s, %(site)s, CASE WHEN %(gone)s THEN now() END)
+ON CONFLICT (url) DO UPDATE
+SET removed_at = CASE WHEN %(gone)s THEN COALESCE(pages.removed_at, now()) END
 RETURNING id;
 """
 
@@ -39,8 +44,12 @@ RETURNING id;
 
 
 def save_fetch(conn, url, site, scrape_id, status_code, fetched_at, html):
-    """Store what the site returned for url in this scrape. Returns (page_id, fetch_id)."""
-    page_id = conn.execute(SAVE_PAGE, (url, site)).fetchone()[0]
+    """Store what the site returned for url in this scrape. Returns (page_id, fetch_id).
+
+    A 404 or 410 marks the page removed; any other status marks it active.
+    """
+    gone = outcome(status_code) == "removed"
+    page_id = conn.execute(SAVE_PAGE, {"url": url, "site": site, "gone": gone}).fetchone()[0]
     fetch_id = conn.execute(
         SAVE_FETCH, (page_id, scrape_id, status_code, fetched_at, html)
     ).fetchone()[0]

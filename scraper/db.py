@@ -12,8 +12,10 @@ CREATE TABLE IF NOT EXISTS pages (
     id            SERIAL PRIMARY KEY,
     url           TEXT NOT NULL UNIQUE,          -- one row per URL
     site          TEXT NOT NULL,                 -- a name from sites.yaml
-    first_seen_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    first_seen_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    removed_at    TIMESTAMPTZ                    -- first found gone (404/410); NULL = active
 );
+ALTER TABLE pages ADD COLUMN IF NOT EXISTS removed_at TIMESTAMPTZ;
 
 -- One scrape run of one site. Its limits are copied from sites.yaml at start,
 -- so editing the file doesn't change a scrape that's already running.
@@ -22,8 +24,10 @@ CREATE TABLE IF NOT EXISTS scrapes (
     site        TEXT NOT NULL,                   -- a name from sites.yaml
     max_pages   INTEGER NOT NULL,
     max_depth   INTEGER NOT NULL,
-    started_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+    started_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+    kind        TEXT NOT NULL DEFAULT 'full'     -- full, or incremental: known pages only
 );
+ALTER TABLE scrapes ADD COLUMN IF NOT EXISTS kind TEXT NOT NULL DEFAULT 'full';
 
 -- The to-do list shared by all workers. One row = one URL to fetch in one scrape.
 CREATE TABLE IF NOT EXISTS jobs (

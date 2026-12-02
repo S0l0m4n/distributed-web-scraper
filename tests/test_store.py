@@ -105,3 +105,34 @@ def test_content_that_changes_back_is_compared_with_the_latest_version(conn):
         page_id, fetch_id = save_fetch(conn, URL, "demo", new_scrape(conn), 200, NOW, html)
         save_version(conn, page_id, fetch_id, document(html))
     assert [v[0] for v in versions(conn)] == [1, 2, 3]  # A differs from the latest, B
+
+
+# --- removed pages: marked, never deleted ---
+
+def removed_at(conn):
+    return conn.execute("SELECT removed_at FROM pages WHERE url = %s", (URL,)).fetchone()[0]
+
+
+def test_a_page_that_returns_404_is_marked_removed_and_keeps_its_versions(conn):
+    page_id, fetch_id = save_fetch(conn, URL, "demo", new_scrape(conn), 200, NOW, SOUP)
+    save_version(conn, page_id, fetch_id, document())
+    assert removed_at(conn) is None  # active
+
+    save_fetch(conn, URL, "demo", new_scrape(conn), 404, NOW, "<p>Not found</p>")
+    assert removed_at(conn) is not None
+    assert [v[0] for v in versions(conn)] == [1]  # the version is kept
+    assert conn.execute("SELECT status_code FROM fetches ORDER BY id").fetchall() == [
+        (200,), (404,)]  # the 404 response is kept too
+
+
+def test_a_second_404_keeps_the_first_removed_time(conn):
+    save_fetch(conn, URL, "demo", new_scrape(conn), 410, NOW, "<p>Gone</p>")
+    first = removed_at(conn)
+    save_fetch(conn, URL, "demo", new_scrape(conn), 404, NOW, "<p>Not found</p>")
+    assert removed_at(conn) == first
+
+
+def test_a_removed_page_that_works_again_is_active_again(conn):
+    save_fetch(conn, URL, "demo", new_scrape(conn), 404, NOW, "<p>Not found</p>")
+    save_fetch(conn, URL, "demo", new_scrape(conn), 200, NOW, SOUP)
+    assert removed_at(conn) is None

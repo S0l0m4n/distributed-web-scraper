@@ -1,4 +1,6 @@
 """Tests for starting a scrape (scraper/start.py)."""
+import pytest
+
 from scraper.start import start_scrape
 
 SITES = {
@@ -44,3 +46,30 @@ def test_start_sets_the_hosts_request_interval(conn):
     slower = {"demo": {**SITES["demo"], "request_interval": 2.5}}
     start_scrape(conn, "demo", slower)  # the next scrape picks up an edited sites.yaml
     assert slots() == [("example.com", 2.5)]
+
+
+def add_page(conn, url, site="demo", removed=False):
+    conn.execute(
+        "INSERT INTO pages (url, site, removed_at) VALUES (%s, %s, CASE WHEN %s THEN now() END)",
+        (url, site, removed),
+    )
+
+
+def test_incremental_scrape_queues_every_known_page_of_the_site(conn):
+    add_page(conn, "https://example.com/list")
+    add_page(conn, "https://example.com/soup", removed=True)  # re-checked: it may be back
+    add_page(conn, "https://other.com/x", site="other")       # another site: not queued
+
+    scrape_id = start_scrape(conn, "demo", SITES, incremental=True)
+
+    assert conn.execute(
+        "SELECT kind, max_pages FROM scrapes WHERE id = %s", (scrape_id,)
+    ).fetchone() == ("incremental", 2)
+    assert conn.execute("SELECT url, depth FROM jobs ORDER BY id").fetchall() == [
+        ("https://example.com/list", 0), ("https://example.com/soup", 0)]
+
+
+def test_incremental_scrape_needs_known_pages(conn):
+    with pytest.raises(ValueError, match="run a full scrape first"):
+        start_scrape(conn, "demo", SITES, incremental=True)
+    assert conn.execute("SELECT count(*) FROM scrapes").fetchone()[0] == 0  # nothing created

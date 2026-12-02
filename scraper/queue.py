@@ -176,12 +176,16 @@ def queue_links(conn, job, links):
     Limits: a pagination link keeps the parent's depth, a content link adds 1, and
     nothing deeper than max_depth is queued; nothing at all once the scrape has
     max_pages jobs. A URL already in the scrape is skipped by the database.
+    An incremental scrape queues nothing.
     """
     # Lock this scrape's row until our transaction ends: a second worker queueing
     # links for the same scrape waits here, so the count below can't go stale.
-    max_pages, max_depth = conn.execute(
-        "SELECT max_pages, max_depth FROM scrapes WHERE id = %s FOR UPDATE", (job.scrape_id,)
+    max_pages, max_depth, kind = conn.execute(
+        "SELECT max_pages, max_depth, kind FROM scrapes WHERE id = %s FOR UPDATE",
+        (job.scrape_id,),
     ).fetchone()
+    if kind == "incremental":
+        return 0  # re-checks known pages only; new pages are found by full scrapes
     count = conn.execute(
         "SELECT count(*) FROM jobs WHERE scrape_id = %s", (job.scrape_id,)
     ).fetchone()[0]
