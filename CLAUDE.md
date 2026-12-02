@@ -20,8 +20,7 @@ Phase 1 working by **Thu 3 Dec 2026**. Video (≤10 min) and report submitted **
 If late, cut in this order: autoscaler → site B size → UI polish.
 
 ## Layout
-- `scraper/` — our Python package. Run modules from the repo root: `python -m scraper.worker`, `python -m scraper.start wikibooks --max-pages 20`.
-  - `db.py` connection + table creation + `save_page()` upsert; `queue.py` claim/finish/retry (leases, per-host rate limit in `domain_slots`, dead after 5 attempts); `worker.py` the loop; `urls.py` normalization; `links.py` finds and classifies links; `robots.py` robots.txt check; `config.py` reads `sites.yaml`; `start.py` starts a scrape.
+- `scraper/` — our Python package. Run modules from the repo root: `python -m scraper.worker`, `python -m scraper.start wikibooks --max-pages 20`. What each file does: `docs/repo_layout.md`.
 - `tests/` — pytest, against database `recipes_test` (wiped every test; created once with `CREATE DATABASE recipes_test;`).
 - `.github/workflows/ci.yml` — on push: ruff, pytest (Postgres service), docker build.
 - `docker-compose.yml` — `db` (postgres:16) and `worker` (scaled with `--scale`).
