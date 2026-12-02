@@ -9,8 +9,9 @@ distributed-web-scraper/
 │   └── workflows/
 │       └── ci.yml          # CI on every push: ruff, pytest (with a Postgres service), worker image build
 ├── docs/
-│   ├── compliance/         # dated copies of each site's robots.txt, for the report (tests read them too)
+│   ├── compliance/         # what each site allows: robots.txt copies (tests read them) and terms
 │   │   ├── life-and-lemons_robots_2026-12-02.txt
+│   │   ├── terms.md        # each site's terms: quoted clauses and what we do about them
 │   │   └── wikibooks_robots_2026-12-02.txt
 │   ├── concept_sketch.md   # the design: where the build is heading and why
 │   └── repo_layout.md      # this file
