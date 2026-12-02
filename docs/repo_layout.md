@@ -20,7 +20,7 @@ distributed-web-scraper/
 │   ├── config.py           # USER_AGENT for every request; load_sites() reads sites.yaml into a dict
 │   ├── db.py               # connect() from .env settings, table definitions (pages, scrapes, jobs, domain_slots), save_page() upsert
 │   ├── links.py            # extract_links() from HTML (BeautifulSoup + lxml); link_kind(): content, pagination or skip
-│   ├── queue.py            # claim() (30 s leases, per-host rate limit) and finish() (LostJob if taken over); queue_links() within depth/page limits
+│   ├── queue.py            # claim() (30 s leases, per-host rate limit), finish() and retry() (LostJob if taken over; dead after 5 attempts); queue_links() within depth/page limits
 │   ├── robots.py           # allowed(url): robots.txt check, rules cached per host for 1 hour per worker
 │   ├── start.py            # `python -m scraper.start <site> [--max-pages N]`: creates a scrape, queues its start URLs, sets the host's rate limit
 │   ├── urls.py             # normalize(): one spelling per URL, plus the Wikibooks pagination-link rewrite
@@ -30,7 +30,7 @@ distributed-web-scraper/
 │   ├── fixtures/
 │   │   └── wikibooks_category_recipes.html  # Category:Recipes as saved on 1 Dec 2026 (CC BY-SA)
 │   ├── test_links.py       # link extraction and classification, incl. the saved Wikibooks page
-│   ├── test_queue.py       # claiming, lease expiry and reclaim, finishing only while owner, per-host rate limit, page upsert, queue_links limits
+│   ├── test_queue.py       # claiming, lease expiry and reclaim, finishing only while owner, retries and dead jobs, per-host rate limit, page upsert, queue_links limits
 │   ├── test_robots.py      # robots.txt rules of both sites, 1-hour cache, missing file, server error
 │   ├── test_start.py       # starting a scrape: scrape row, start jobs, max_pages override, host request interval
 │   └── test_urls.py        # URL normalization rules

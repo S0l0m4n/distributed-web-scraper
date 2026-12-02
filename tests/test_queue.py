@@ -6,7 +6,15 @@ from urllib.parse import urlsplit
 import pytest
 
 from scraper.db import save_page
-from scraper.queue import LostJob, claim, finish, queue_links, seconds_until_free
+from scraper.queue import (
+    MAX_ATTEMPTS,
+    LostJob,
+    claim,
+    finish,
+    queue_links,
+    retry,
+    seconds_until_free,
+)
 from scraper.start import start_scrape
 
 
@@ -90,6 +98,73 @@ def test_worker_that_lost_its_job_cannot_finish_it(conn):
         "SELECT status, worker_id FROM jobs WHERE id = %s", (job_id,)
     ).fetchone()
     assert (status, worker) == ("done", "w2")
+
+
+# --- retries and the dead-letter queue ---
+
+def job_row(conn, job_id):
+    return conn.execute(
+        "SELECT status, attempts, last_error FROM jobs WHERE id = %s", (job_id,)
+    ).fetchone()
+
+
+def on_last_attempt(conn):
+    """Pretend the job has failed MAX_ATTEMPTS - 1 times: the next claim is its last."""
+    conn.execute("UPDATE jobs SET attempts = %s", (MAX_ATTEMPTS - 1,))
+
+
+def test_a_retried_job_waits_until_its_retry_time(conn):
+    add_jobs(conn, "http://a")
+    job = claim(conn, "w1")
+    assert retry(conn, job, "w1", "HTTP 503", 60) == "queued"
+    assert claim(conn, "w1") is None  # not before 60 s from now
+
+    conn.execute("UPDATE jobs SET run_after = now()")  # pretend 60 s passed
+    again = claim(conn, "w2")
+    assert (again.id, again.attempts) == (job.id, 2)
+
+
+def test_a_retry_on_the_last_attempt_makes_the_job_dead(conn):
+    add_jobs(conn, "http://a")
+    on_last_attempt(conn)
+    job = claim(conn, "w1")
+    assert retry(conn, job, "w1", "HTTP 503", 60) == "dead"
+    assert job_row(conn, job.id) == ("dead", MAX_ATTEMPTS, "HTTP 503")
+    assert claim(conn, "w1") is None
+
+
+def test_a_worker_lost_on_the_last_attempt_makes_the_job_dead(conn):
+    add_jobs(conn, "http://a")
+    on_last_attempt(conn)
+    job = claim(conn, "w1")
+    expire_leases(conn)  # w1 died
+
+    assert claim(conn, "w2") is None  # not taken over for a 6th attempt
+    assert job_row(conn, job.id) == (
+        "dead", MAX_ATTEMPTS, "worker lost (lease expired), no attempts left")
+
+
+def test_a_worker_that_lost_its_job_cannot_retry_it(conn):
+    add_jobs(conn, "http://a")
+    job = claim(conn, "w1")
+    expire_leases(conn)
+    claim(conn, "w2")  # w2 takes over
+
+    with pytest.raises(LostJob):
+        retry(conn, job, "w1", "timeout", 60)  # too late for w1
+    status, worker = conn.execute(
+        "SELECT status, worker_id FROM jobs WHERE id = %s", (job.id,)
+    ).fetchone()
+    assert (status, worker) == ("running", "w2")
+
+
+def test_a_throttled_host_is_paused_for_every_worker(conn):
+    add_jobs(conn, "http://a/1", "http://a/2")  # host a, no rate limit
+    job = claim(conn, "w1")
+    retry(conn, job, "w1", "HTTP 429", 60, pause_host=True)
+
+    assert claim(conn, "w2") is None  # a/2 is ready, but host a is paused
+    assert 59 < seconds_until_free(conn) <= 60
 
 
 def test_saving_the_same_page_twice_keeps_one_row(conn):

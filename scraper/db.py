@@ -31,15 +31,18 @@ CREATE TABLE IF NOT EXISTS jobs (
     host        TEXT NOT NULL,                   -- e.g. en.wikibooks.org (rate limit below)
     url         TEXT NOT NULL,                   -- normalized (scraper/urls.py)
     depth       INTEGER NOT NULL,                -- 0 = start URL
-    status      TEXT NOT NULL DEFAULT 'queued',  -- queued / running / done / failed / skipped
+    status      TEXT NOT NULL DEFAULT 'queued',  -- queued running done skipped removed dead
     worker_id   TEXT,                            -- who took it
     claimed_at  TIMESTAMPTZ,
     finished_at TIMESTAMPTZ,
     last_error  TEXT,
     lease_until TIMESTAMPTZ,                     -- the owner must finish by then
     attempts    INTEGER NOT NULL DEFAULT 0,      -- times claimed
+    run_after   TIMESTAMPTZ,                     -- retry: not claimable before (NULL = now)
     UNIQUE (scrape_id, url)                      -- the "seen" set: a URL once per scrape
 );
+-- NOTE: Using CREATE TABLE IF NOT EXISTS leaves an existing jobs table as it was.
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS run_after TIMESTAMPTZ;
 
 -- Rate limit shared by all workers: at most one request per interval_s to each host.
 -- A job is claimable only when its host's row is here and next_slot_at has passed.

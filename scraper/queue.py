@@ -1,4 +1,4 @@
-"""The job queue: claiming and finishing jobs, and queueing the links a page contains.
+"""The job queue: claiming, finishing and retrying jobs, and queueing the links a page contains.
 
 All coordination between workers happens here, through Postgres: who does which job,
 and how often each host may be asked for a page (the domain_slots table).
@@ -8,10 +8,28 @@ from urllib.parse import urlsplit
 from psycopg.rows import namedtuple_row
 
 LEASE_SECONDS = 30  # a job not finished by then may be taken over by another worker
+MAX_ATTEMPTS = 5  # after this many claims a job that still fails is dead (the dead-letter queue)
 
-# A job is claimable if it is queued, or if it is running but its lease has expired
-# (its worker died).
-CLAIMABLE = "(j.status = 'queued' OR (j.status = 'running' AND j.lease_until < now()))"
+# A job is claimable if it is queued and its retry time (if any) has come, or if it
+# is running but its lease has expired (its worker died).
+CLAIMABLE = """(
+    (j.status = 'queued' AND (j.run_after IS NULL OR j.run_after <= now()))
+    OR (j.status = 'running' AND j.lease_until < now())
+)"""
+
+# Before claiming: a job whose worker was lost on its last attempt is dead, not
+# taken over for one attempt too many. SKIP LOCKED: rows another worker is busy
+# with are left for later; nobody waits.
+REAP = """
+UPDATE jobs
+SET status = 'dead', finished_at = now(), lease_until = NULL,
+    last_error = 'worker lost (lease expired), no attempts left'
+WHERE id IN (
+    SELECT id FROM jobs
+    WHERE status = 'running' AND lease_until < now() AND attempts >= %s
+    FOR UPDATE SKIP LOCKED
+)
+"""
 
 # Claiming takes three statements in one transaction, like time slots on a shared bus
 # with the database as the arbiter:
@@ -48,7 +66,7 @@ SET status      = 'running',
                        THEN 'worker lost (lease expired)'
                        ELSE last_error END
 WHERE id = %(id)s
-RETURNING id, url, attempts, scrape_id, site, depth
+RETURNING id, url, attempts, scrape_id, site, host, depth
 """
 
 # Seconds until the soonest host that has claimable jobs is free again (may be <= 0),
@@ -68,6 +86,28 @@ SET status = %(status)s, finished_at = now(), lease_until = NULL,
 WHERE id = %(id)s AND worker_id = %(worker)s AND status = 'running';
 """
 
+# Put our job back in the queue, not claimable for `delay` seconds; or, if that was
+# its last attempt, mark it dead. Like FINISH, only while we still own it.
+RETRY = """
+UPDATE jobs
+SET status      = CASE WHEN attempts >= %(max)s THEN 'dead' ELSE 'queued' END,
+    run_after   = CASE WHEN attempts >= %(max)s THEN NULL
+                       ELSE now() + make_interval(secs => %(delay)s) END,
+    finished_at = CASE WHEN attempts >= %(max)s THEN now() END,
+    lease_until = NULL,
+    last_error  = %(error)s
+WHERE id = %(id)s AND worker_id = %(worker)s AND status = 'running'
+RETURNING status
+"""
+
+# The site asked us to slow down (429 or 503): no worker may contact the host
+# before the retry time. greatest(): never bring an existing later slot forward.
+PAUSE_HOST = """
+UPDATE domain_slots
+SET next_slot_at = greatest(next_slot_at, now() + make_interval(secs => %s))
+WHERE host = %s
+"""
+
 
 class LostJob(Exception):
     """Our lease expired and another worker now owns the job."""
@@ -78,9 +118,10 @@ def claim(conn, worker_id, lease_seconds=LEASE_SECONDS):
     is claimable right now (no jobs, or every host with jobs is busy).
 
     The job comes back as a named tuple: job.id, job.url, job.attempts,
-    job.scrape_id, job.site, job.depth.
+    job.scrape_id, job.site, job.host, job.depth.
     """
-    with conn.transaction():  # all three steps, or none
+    with conn.transaction():  # all of it, or none
+        conn.execute(REAP, (MAX_ATTEMPTS,))
         picked = conn.execute(PICK).fetchone()
         if picked is None:
             return None
@@ -107,6 +148,23 @@ def finish(conn, job_id, worker_id, status, error=None):
     )
     if cur.rowcount == 0:
         raise LostJob()
+
+
+def retry(conn, job, worker_id, error, delay, pause_host=False):
+    """Our job hit a temporary failure: try it again in `delay` seconds.
+
+    Returns the job's new status: 'queued', or 'dead' if that was attempt MAX_ATTEMPTS.
+    pause_host: the site asked us to slow down, so hold every job on job.host
+    back for `delay` seconds too. Raises LostJob if we no longer own the job.
+    """
+    with conn.transaction():
+        row = conn.execute(RETRY, {"max": MAX_ATTEMPTS, "delay": delay, "error": error,
+                                   "id": job.id, "worker": worker_id}).fetchone()
+        if row is None:
+            raise LostJob()
+        if pause_host:
+            conn.execute(PAUSE_HOST, (delay, job.host))
+    return row[0]
 
 
 def queue_links(conn, job, links):
