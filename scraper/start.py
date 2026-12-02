@@ -1,4 +1,5 @@
-"""Start a scrape: one row in scrapes, plus one queued job per start URL.
+"""Start a scrape: one row in scrapes, plus one queued job per start URL, and the
+rate limit for the site's host (domain_slots).
 
 Run from the repo root:
     python -m scraper.start wikibooks
@@ -9,9 +10,16 @@ Workers then pick the jobs up. Later, POST /scrapes in the API calls start_scrap
 import argparse
 from urllib.parse import urlsplit
 
-from scraper.config import load_sites
+from scraper.config import DEFAULT_REQUEST_INTERVAL, load_sites
 from scraper.db import connect, create_tables
 from scraper.urls import normalize
+
+# Create the host's slot row, or update its interval if sites.yaml changed.
+# An existing row keeps its next_slot_at, so a scrape already running isn't disturbed.
+SET_INTERVAL = """
+INSERT INTO domain_slots (host, interval_s) VALUES (%s, %s)
+ON CONFLICT (host) DO UPDATE SET interval_s = EXCLUDED.interval_s
+"""
 
 
 def start_scrape(conn, site, sites, max_pages=None):
@@ -20,13 +28,15 @@ def start_scrape(conn, site, sites, max_pages=None):
     sites: the dict from load_sites(). max_pages: overrides the site's default.
     """
     cfg = sites[site]
-    with conn.transaction():  # the scrape and its start jobs appear together, or not at all
+    interval = cfg.get("request_interval", DEFAULT_REQUEST_INTERVAL)
+    with conn.transaction():  # all of it appears together, or not at all
         scrape_id = conn.execute(
             "INSERT INTO scrapes (site, max_pages, max_depth) VALUES (%s, %s, %s) RETURNING id",
             (site, max_pages or cfg["max_pages"], cfg["max_depth"]),
         ).fetchone()[0]
         for url in cfg["start_urls"]:
             url = normalize(url)
+            conn.execute(SET_INTERVAL, (urlsplit(url).netloc, interval))
             conn.execute(
                 "INSERT INTO jobs (scrape_id, site, host, url, depth) VALUES (%s, %s, %s, %s, 0)"
                 " ON CONFLICT (scrape_id, url) DO NOTHING",

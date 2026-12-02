@@ -12,12 +12,13 @@ import requests
 from scraper.config import USER_AGENT, load_sites
 from scraper.db import connect, create_tables, save_page
 from scraper.links import extract_links, link_kind
-from scraper.queue import LostJob, claim, finish, queue_links
+from scraper.queue import LostJob, claim, finish, queue_links, seconds_until_free
 from scraper.robots import RobotsUnavailable, allowed
 
 # A name for this worker, e.g. "stickerbrush-12345" (computer name + process id).
 WORKER_ID = f"{socket.gethostname()}-{os.getpid()}"
-IDLE_SLEEP = 2  # seconds to wait when no job is claimable
+IDLE_SLEEP = 2  # longest wait when no job is claimable, before asking again
+MIN_SLEEP = 0.05  # shortest wait, so a worker never asks the database in a tight loop
 # Test only: pause this many seconds after fetching, so a worker can be killed mid-job.
 DEBUG_JOB_DELAY = float(os.environ.get("DEBUG_JOB_DELAY", "0"))
 
@@ -32,6 +33,15 @@ def links_to_queue(resp, site):
     return [(u, kind) for u in found if (kind := link_kind(u, site))]
 
 
+def idle_wait(conn):
+    """Seconds to wait when nothing is claimable: until a busy host with work is free
+    again, within MIN_SLEEP..IDLE_SLEEP. IDLE_SLEEP if there's no work at all."""
+    wait = seconds_until_free(conn)
+    if wait is None:
+        return IDLE_SLEEP
+    return min(IDLE_SLEEP, max(MIN_SLEEP, wait))
+
+
 def main():
     print(f"[{WORKER_ID}] started")
     sites = load_sites()
@@ -40,7 +50,7 @@ def main():
         while True:
             job = claim(conn, WORKER_ID)
             if job is None:
-                time.sleep(IDLE_SLEEP)  # nothing to do: wait, then ask again
+                time.sleep(idle_wait(conn))  # nothing claimable now: wait, then ask again
                 continue
             job_id, url = job.id, job.url
             print(f"[{WORKER_ID}] job {job_id} (attempt {job.attempts}, depth {job.depth}): {url}")
@@ -74,8 +84,7 @@ def main():
             except LostJob:
                 print(f"[{WORKER_ID}] job {job_id}: lease expired and job taken over, "
                       "result discarded")
-
-            time.sleep(1)  # be polite to Wikibooks (per worker, for now)
+            # No pause here: claim() only hands out a job whose host is free (domain_slots).
 
 
 if __name__ == "__main__":

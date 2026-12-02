@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS jobs (
     id          SERIAL PRIMARY KEY,
     scrape_id   INTEGER NOT NULL REFERENCES scrapes (id),
     site        TEXT NOT NULL,                   -- copied from the scrape, saves a join
-    host        TEXT NOT NULL,                   -- e.g. en.wikibooks.org (rate limit, 6c)
+    host        TEXT NOT NULL,                   -- e.g. en.wikibooks.org (rate limit below)
     url         TEXT NOT NULL,                   -- normalized (scraper/urls.py)
     depth       INTEGER NOT NULL,                -- 0 = start URL
     status      TEXT NOT NULL DEFAULT 'queued',  -- queued / running / done / failed / skipped
@@ -39,6 +39,14 @@ CREATE TABLE IF NOT EXISTS jobs (
     lease_until TIMESTAMPTZ,                     -- the owner must finish by then
     attempts    INTEGER NOT NULL DEFAULT 0,      -- times claimed
     UNIQUE (scrape_id, url)                      -- the "seen" set: a URL once per scrape
+);
+
+-- Rate limit shared by all workers: at most one request per interval_s to each host.
+-- A job is claimable only when its host's row is here and next_slot_at has passed.
+CREATE TABLE IF NOT EXISTS domain_slots (
+    host         TEXT PRIMARY KEY,                  -- e.g. en.wikibooks.org
+    interval_s   DOUBLE PRECISION NOT NULL,         -- seconds between requests (sites.yaml)
+    next_slot_at TIMESTAMPTZ NOT NULL DEFAULT now() -- the next request may go out from then
 );
 """
 

@@ -9,6 +9,8 @@
 #   follow:     regex patterns for content links to queue (depth + 1)
 #   pagination: regex patterns for "next page" links (keep the parent's depth)
 #   exclude:    regex patterns never queued, even if they match the above
+#   request_interval: seconds between requests to the site's host, across all
+#               workers (default 1). Applied to the host when a scrape starts.
 #
 # Patterns are matched against normalized URLs (scraper/urls.py). A link that
 # matches neither follow nor pagination is ignored. A site with no patterns
@@ -19,6 +21,7 @@ wikibooks:
     - https://en.wikibooks.org/wiki/Category:Recipes
   max_pages: 600
   max_depth: 1   # list pages 0, recipes 1; links on recipe pages aren't followed
+  request_interval: 1.0   # Wikimedia allows far more (< 20/s); 1/s is our choice
   follow:
     - '^https://en\.wikibooks\.org/wiki/Cookbook:[^?]+$'   # recipe pages, no query string
   pagination:
@@ -27,9 +30,9 @@ wikibooks:
     - '^https://en\.wikibooks\.org/wiki/Cookbook:(Table_of_Contents|Recipes|Ingredients|Equipment|Cooking_Techniques|Requested_Recipes)$'
 
 life-and-lemons:
-  # Don't scrape until robots.txt checks (6b) and the shared rate limit (6c) exist.
   # Start URL and patterns to be confirmed before its first scrape.
   start_urls:
     - https://life-and-lemons.com/
   max_pages: 200
   max_depth: 2
+  request_interval: 2.0   # a small blog: slower than Wikibooks

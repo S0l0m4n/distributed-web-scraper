@@ -21,7 +21,7 @@ If late, cut in this order: autoscaler → site B size → UI polish.
 
 ## Layout
 - `scraper/` — our Python package. Run modules from the repo root: `python -m scraper.worker`, `python -m scraper.start wikibooks --max-pages 20`.
-  - `db.py` connection + table creation + `save_page()` upsert; `queue.py` claim/finish (leases); `worker.py` the loop; `urls.py` normalization; `links.py` finds and classifies links; `robots.py` robots.txt check; `config.py` reads `sites.yaml`; `start.py` starts a scrape.
+  - `db.py` connection + table creation + `save_page()` upsert; `queue.py` claim/finish (leases, per-host rate limit in `domain_slots`); `worker.py` the loop; `urls.py` normalization; `links.py` finds and classifies links; `robots.py` robots.txt check; `config.py` reads `sites.yaml`; `start.py` starts a scrape.
 - `tests/` — pytest, against database `recipes_test` (wiped every test; created once with `CREATE DATABASE recipes_test;`).
 - `.github/workflows/ci.yml` — on push: ruff, pytest (Postgres service), docker build.
 - `docker-compose.yml` — `db` (postgres:16) and `worker` (scaled with `--scale`).
@@ -41,6 +41,7 @@ ruff check . && pytest -v
 - `requests`, not `httpx`. No async: parallelism comes from containers (the brief says threads/processes inside one container don't count), and per-site rate limits are the bottleneck anyway.
 - Plain SQL through psycopg. No SQLAlchemy/Alembic for now.
 - Python 3.12, `python:3.12-slim` image (not Alpine: Playwright needs glibc).
+- Rate limit is per host (`domain_slots`), not per site. A robots.txt download doesn't book a slot: at most one extra request per worker per host per hour (< 0.1% at 1 req/s).
 
 ## Gotchas
 - If Sam has a file open in his editor while you change it, his editor may save the old version back. Ask him to reload.

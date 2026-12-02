@@ -1,23 +1,34 @@
 """Tests for the job queue (scraper/queue.py) and page saving (scraper/db.py)."""
 from datetime import datetime, timezone
 from types import SimpleNamespace
+from urllib.parse import urlsplit
 
 import pytest
 
 from scraper.db import save_page
-from scraper.queue import LostJob, claim, finish, queue_links
+from scraper.queue import LostJob, claim, finish, queue_links, seconds_until_free
 from scraper.start import start_scrape
 
 
 def add_jobs(conn, *urls):
-    """Queue the URLs as depth-0 jobs of a new scrape."""
+    """Queue the URLs as depth-0 jobs of a new scrape.
+
+    Each URL's host gets a slot row with interval 0 (no rate limit), so tests about
+    leases and ownership can claim one host twice in a row. Rate-limit tests set
+    a real interval with slow_down().
+    """
     scrape_id = conn.execute(
         "INSERT INTO scrapes (site, max_pages, max_depth) VALUES ('test', 10, 1) RETURNING id"
     ).fetchone()[0]
     for url in urls:
+        host = urlsplit(url).netloc
         conn.execute(
-            "INSERT INTO jobs (scrape_id, site, host, url, depth) VALUES (%s, 'test', 'x', %s, 0)",
-            (scrape_id, url),
+            "INSERT INTO domain_slots (host, interval_s) VALUES (%s, 0) ON CONFLICT DO NOTHING",
+            (host,),
+        )
+        conn.execute(
+            "INSERT INTO jobs (scrape_id, site, host, url, depth) VALUES (%s, 'test', %s, %s, 0)",
+            (scrape_id, host, url),
         )
 
 
@@ -27,6 +38,8 @@ def expire_leases(conn):
 
 
 def test_two_workers_claiming_at_once_get_different_jobs(conn, conn2):
+    # Two hosts: worker 1 holds host a's slot while it claims, so on one host
+    # worker 2 would get nothing (see test_a_host_being_booked_is_skipped).
     add_jobs(conn, "http://a", "http://b")
     # Worker 1 claims inside an open transaction, so its row lock is still held
     # when worker 2 claims: this is the "same moment" case SKIP LOCKED is for.
@@ -87,6 +100,41 @@ def test_saving_the_same_page_twice_keeps_one_row(conn):
     assert id1 == id2
     rows = conn.execute("SELECT html FROM pages").fetchall()
     assert rows == [("<p>new</p>",)]  # one row, holding the latest fetch
+
+
+# --- rate limit: one request per interval per host, across all workers ---
+
+def slow_down(conn, host, seconds=60):
+    conn.execute("UPDATE domain_slots SET interval_s = %s WHERE host = %s", (seconds, host))
+
+
+def test_a_host_gets_its_next_job_only_after_its_interval(conn):
+    add_jobs(conn, "http://a/1", "http://a/2")
+    slow_down(conn, "a", 60)
+
+    assert claim(conn, "w1").url == "http://a/1"
+    assert claim(conn, "w2") is None  # a's next slot is 60 s away
+    assert 59 < seconds_until_free(conn) <= 60
+
+    conn.execute("UPDATE domain_slots SET next_slot_at = now()")  # pretend 60 s passed
+    assert claim(conn, "w2").url == "http://a/2"
+
+
+def test_a_busy_host_does_not_hold_up_other_hosts(conn):
+    add_jobs(conn, "http://a/1", "http://a/2", "http://b/1")
+    slow_down(conn, "a", 60)
+
+    assert claim(conn, "w1").url == "http://a/1"
+    assert claim(conn, "w2").url == "http://b/1"  # a/2 is older, but host a is busy
+
+
+def test_a_host_being_booked_is_skipped(conn, conn2):
+    add_jobs(conn, "http://a/1", "http://b/1")
+    with conn.transaction():
+        # Worker 1 is in the middle of booking host a: it holds a's slot row.
+        conn.execute("SELECT 1 FROM domain_slots WHERE host = 'a' FOR UPDATE")
+        job = claim(conn2, "w2")
+    assert job.url == "http://b/1"  # skipped host a without waiting
 
 
 # --- queue_links: child jobs within the scrape's limits ---

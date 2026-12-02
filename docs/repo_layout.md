@@ -18,11 +18,11 @@ distributed-web-scraper/
 ├── scraper/                # our Python package; run modules from the repo root with `python -m scraper.<module>`
 │   ├── __init__.py         # empty; marks scraper/ as a package
 │   ├── config.py           # USER_AGENT for every request; load_sites() reads sites.yaml into a dict
-│   ├── db.py               # connect() from .env settings, table definitions (pages, scrapes, jobs), save_page() upsert
+│   ├── db.py               # connect() from .env settings, table definitions (pages, scrapes, jobs, domain_slots), save_page() upsert
 │   ├── links.py            # extract_links() from HTML (BeautifulSoup + lxml); link_kind(): content, pagination or skip
-│   ├── queue.py            # claim() and finish() with 30 s leases (LostJob if taken over); queue_links() within depth/page limits
+│   ├── queue.py            # claim() (30 s leases, per-host rate limit) and finish() (LostJob if taken over); queue_links() within depth/page limits
 │   ├── robots.py           # allowed(url): robots.txt check, rules cached per host for 1 hour per worker
-│   ├── start.py            # `python -m scraper.start <site> [--max-pages N]`: creates a scrape and queues its start URLs
+│   ├── start.py            # `python -m scraper.start <site> [--max-pages N]`: creates a scrape, queues its start URLs, sets the host's rate limit
 │   ├── urls.py             # normalize(): one spelling per URL, plus the Wikibooks pagination-link rewrite
 │   └── worker.py           # the worker loop: claim, robots.txt check, fetch, then save page + queue links + finish job in one transaction
 ├── tests/                  # pytest; database tests use recipes_test, wiped before every test
@@ -30,9 +30,9 @@ distributed-web-scraper/
 │   ├── fixtures/
 │   │   └── wikibooks_category_recipes.html  # Category:Recipes as saved on 1 Dec 2026 (CC BY-SA)
 │   ├── test_links.py       # link extraction and classification, incl. the saved Wikibooks page
-│   ├── test_queue.py       # claiming, lease expiry and reclaim, finishing only while owner, page upsert, queue_links limits
+│   ├── test_queue.py       # claiming, lease expiry and reclaim, finishing only while owner, per-host rate limit, page upsert, queue_links limits
 │   ├── test_robots.py      # robots.txt rules of both sites, 1-hour cache, missing file, server error
-│   ├── test_start.py       # starting a scrape: scrape row, start jobs, max_pages override
+│   ├── test_start.py       # starting a scrape: scrape row, start jobs, max_pages override, host request interval
 │   └── test_urls.py        # URL normalization rules
 ├── .dockerignore           # keeps .env, .venv, .git and caches out of the image
 ├── .env.example            # template for .env: Postgres user, password, database, host, port
@@ -44,7 +44,7 @@ distributed-web-scraper/
 ├── pyproject.toml          # pytest and ruff settings
 ├── requirements-dev.txt    # pytest, ruff (development and CI only)
 ├── requirements.txt        # requests, psycopg, python-dotenv, PyYAML, beautifulsoup4, lxml (installed in the image)
-└── sites.yaml              # per site: start URLs, limits, follow / pagination / exclude URL patterns
+└── sites.yaml              # per site: start URLs, limits, request interval, follow / pagination / exclude URL patterns
 ```
 
 Local only, not committed: `.env` (real settings), `.venv/` (Python environment), `docs/day_plan.md` (day plan), `docs/*.pdf` (the brief).

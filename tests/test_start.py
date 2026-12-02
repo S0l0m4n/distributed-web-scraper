@@ -32,3 +32,15 @@ def test_max_pages_override_and_a_second_scrape_queues_the_url_again(conn):
     assert conn.execute(
         "SELECT scrape_id FROM jobs ORDER BY scrape_id"
     ).fetchall() == [(first,), (second,)]
+
+
+def test_start_sets_the_hosts_request_interval(conn):
+    def slots():
+        return conn.execute("SELECT host, interval_s FROM domain_slots").fetchall()
+
+    start_scrape(conn, "demo", SITES)  # no request_interval given: the default, 1 s
+    assert slots() == [("example.com", 1.0)]
+
+    slower = {"demo": {**SITES["demo"], "request_interval": 2.5}}
+    start_scrape(conn, "demo", slower)  # the next scrape picks up an edited sites.yaml
+    assert slots() == [("example.com", 2.5)]

@@ -9,6 +9,8 @@ USER_AGENT = "OnRampScraperBot/0.1 (+https://github.com/S0l0m4n/distributed-web-
 
 SITES_FILE = Path(__file__).resolve().parent.parent / "sites.yaml"
 
+DEFAULT_REQUEST_INTERVAL = 1.0  # seconds between requests to one host, if sites.yaml gives none
+
 
 def load_sites(path=SITES_FILE):
     """Return {site name: settings dict}, exactly as written in sites.yaml."""
