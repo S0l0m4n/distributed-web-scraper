@@ -50,14 +50,32 @@ def test_ingredients_and_steps_come_out_as_lists_in_page_order():
 
 def test_info_box_becomes_a_table_and_images_keep_alt_text_and_full_url():
     blocks = recipe_blocks()
-    tables = [b["rows"] for b in blocks if b["type"] == "table"]
+    tables = [(b["header"], b["rows"]) for b in blocks if b["type"] == "table"]
+    # The title across the top is a caption, not column names: no header.
     # The difficulty is a picture: its alt text stands in for the missing cell text.
-    assert tables == [[["Guacamole I"], ["Time", "10 minutes"], ["Difficulty", "Easy"]]]
+    assert tables == [(None, [["Guacamole I"], ["Time", "10 minutes"], ["Difficulty", "Easy"]])]
 
     images = [b for b in blocks if b["type"] == "image"]
     assert [b["alt"] for b in images] == ["", "Easy"]  # the photo has no alt text
     # The page writes "//thumb.wikimedia.org/...": made absolute with the page's scheme.
     assert all(b["src"].startswith("https://thumb.wikimedia.org/") for b in images)
+
+
+def test_a_first_row_of_header_cells_becomes_the_column_names():
+    # An unmodified copy of https://en.wikibooks.org/wiki/Cookbook:Banana_Bread_I
+    html = (FIXTURES / "wikibooks_banana_bread.html").read_text(encoding="utf-8")
+    url = "https://en.wikibooks.org/wiki/Cookbook:Banana_Bread_I"
+    info_box, ingredients = [b for b in clean(html, url, load_sites()["wikibooks"])
+                             if b["type"] == "table"]
+    assert info_box["header"] is None  # its title row is a caption, not column names
+    assert ingredients["header"] == ["Ingredient", "Count", "Volume", "Weight",
+                                     "Baker's % (optional)"]
+    assert ingredients["rows"][0] == ["White sugar", "", "1 cup", "200 g", "80%"]
+
+    # A table with no header cells at all keeps every row as data.
+    plain = "<table><tr><td>Flour</td><td>250 g</td></tr><tr><td>Eggs</td><td>2</td></tr></table>"
+    assert clean(plain, "https://example.com/", {}) == [
+        {"type": "table", "header": None, "rows": [["Flour", "250 g"], ["Eggs", "2"]]}]
 
 
 def test_small_page_nested_lists_empty_blocks_and_relative_images():

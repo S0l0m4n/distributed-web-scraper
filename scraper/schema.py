@@ -40,6 +40,7 @@ class ListBlock(Strict):
 
 class Table(Strict):
     type: Literal["table"]
+    header: list[str] | None = None  # the column names; None if the table has none
     rows: list[list[str]] = Field(min_length=1)
 
 

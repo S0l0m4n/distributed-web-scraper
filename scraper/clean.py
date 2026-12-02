@@ -4,7 +4,8 @@ A block is a small dict, one of:
     {"type": "heading", "level": 2, "text": "Ingredients"}
     {"type": "paragraph", "text": "..."}
     {"type": "list", "ordered": False, "items": ["4 avocados", "..."]}
-    {"type": "table", "rows": [["Time", "10 minutes"], ...]}
+    {"type": "table", "header": ["Ingredient", "Weight"], "rows": [["Flour", "250 g"], ...]}
+        (header: the column names, or None if the table has none)
     {"type": "image", "alt": "...", "src": "https://..."}
 
 Like parsing a raw byte stream into typed packets: clutter between them is dropped.
@@ -61,7 +62,8 @@ def walk(el, base_url, blocks):
         add(blocks, {"type": "list", "ordered": name == "ol", "items": list_items(el)})
         add_images(el, base_url, blocks)
     elif name == "table":
-        add(blocks, {"type": "table", "rows": table_rows(el)})
+        header, rows = table_rows(el)
+        add(blocks, {"type": "table", "header": header, "rows": rows})
         add_images(el, base_url, blocks)
     elif name == "img":
         add_images(el, base_url, blocks)
@@ -121,10 +123,20 @@ def list_items(lst):
 
 
 def table_rows(table):
-    """Each row as a list of cell texts. Rows with no text are dropped."""
-    rows = []
+    """(header, rows): the column names, or None, and each data row as a list of cell
+    texts. Rows with no text are dropped.
+
+    The first row is the header if all its cells are <th> (header cells) and it is as
+    wide as the widest data row. A narrower all-<th> first row, like the recipe title
+    across the top of a Wikibooks info box, is a caption and stays a row.
+    """
+    rows, all_th = [], []
     for tr in table.find_all("tr"):
-        cells = [text_of(cell) for cell in tr.find_all(["th", "td"], recursive=False)]
-        if any(cells):
-            rows.append(cells)
-    return rows
+        cells = tr.find_all(["th", "td"], recursive=False)
+        texts = [text_of(cell) for cell in cells]
+        if any(texts):
+            rows.append(texts)
+            all_th.append(all(cell.name == "th" for cell in cells))
+    if len(rows) > 1 and all_th[0] and len(rows[0]) == max(len(r) for r in rows[1:]):
+        return rows[0], rows[1:]
+    return None, rows

@@ -142,7 +142,7 @@ def ingredients_from_blocks(blocks):
         elif level is not None and b["type"] == "list":
             lines.extend(b["items"])
         elif level is not None and b["type"] == "table":
-            for row in b["rows"][1:]:  # the first row is the column names
+            for row in b["rows"]:  # data rows only: the column names are in b["header"]
                 line = ", ".join(cell for cell in row if cell)
                 if line:
                     lines.append(line)
