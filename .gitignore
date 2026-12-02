@@ -2,5 +2,6 @@
 .venv/
 __pycache__/
 docs/*.pdf
+docs/build_status.md
 docs/day_plan.md
 .vscode/

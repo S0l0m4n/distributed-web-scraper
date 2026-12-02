@@ -26,6 +26,7 @@ If late, cut in this order: autoscaler → site B size → UI polish.
 - `.github/workflows/ci.yml` — on push: ruff, pytest (Postgres service), docker build.
 - `docker-compose.yml` — `db` (postgres:16) and `worker` (scaled with `--scale`).
 - `.env` (git-ignored) holds DB settings; laptop scripts use `POSTGRES_HOST=localhost`, containers use `db`.
+- `docs/repo_layout.md` – update in any commit that adds, moves or removes a file.
 
 ## Common commands
 ```bash

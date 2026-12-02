@@ -10,7 +10,6 @@ python3 -m venv .venv && source .venv/bin/activate    # private Python env for t
 pip install -r requirements.txt -r requirements-dev.txt
 
 docker compose up -d --build --scale worker=2         # Postgres + 2 workers
-python -m scraper.seed                                # queue some Wikibooks pages
 docker compose logs -f worker                         # watch the workers
 ```
 
