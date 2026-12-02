@@ -20,9 +20,11 @@ distributed-web-scraper/
 │   ├── clean.py            # clean(): page HTML to content blocks (heading, paragraph, list, table, image), clutter removed
 │   ├── config.py           # USER_AGENT for every request; load_sites() reads sites.yaml into a dict
 │   ├── db.py               # connect() from .env settings, table definitions (pages, scrapes, jobs, domain_slots), save_page() upsert
+│   ├── extract.py          # make_document(): clean + recipe fields (embedded JSON-LD, else the blocks) + validation; ISO and plain-text times to minutes
 │   ├── links.py            # extract_links() from HTML (BeautifulSoup + lxml); link_kind(): content, pagination or skip
 │   ├── queue.py            # claim() (30 s leases, per-host rate limit), finish() and retry() (LostJob if taken over; dead after 5 attempts); queue_links() within depth/page limits
 │   ├── retries.py          # outcome() of a status code (done / removed / retry / dead); retry_delay(): backoff or Retry-After
+│   ├── schema.py           # Pydantic models: Document (with content_hash), Recipe, the five block types
 │   ├── robots.py           # allowed(url): robots.txt check, rules cached per host for 1 hour per worker
 │   ├── start.py            # `python -m scraper.start <site> [--max-pages N]`: creates a scrape, queues its start URLs, sets the host's rate limit
 │   ├── urls.py             # normalize(): one spelling per URL, plus the Wikibooks pagination-link rewrite
@@ -30,9 +32,11 @@ distributed-web-scraper/
 ├── tests/                  # pytest; database tests use recipes_test, wiped before every test
 │   ├── conftest.py         # fixtures: conn (empty test database), conn2 (a second "worker" connection)
 │   ├── fixtures/
+│   │   ├── wikibooks_banana_bread.html      # Cookbook:Banana Bread I, unmodified: ingredients in a table (CC BY-SA)
 │   │   ├── wikibooks_category_recipes.html  # Category:Recipes as saved on 1 Dec 2026 (CC BY-SA)
 │   │   └── wikibooks_recipe.html            # Cookbook:Guacamole I, unmodified (CC BY-SA)
 │   ├── test_clean.py       # cleaning the saved Wikibooks recipe and small hand-written pages
+│   ├── test_extract.py     # recipe fields from the saved Wikibooks recipe and hand-written pages (JSON-LD, tables), rejection, content hash
 │   ├── test_links.py       # link extraction and classification, incl. the saved Wikibooks page
 │   ├── test_queue.py       # claiming, lease expiry and reclaim, finishing only while owner, retries and dead jobs, per-host rate limit, page upsert, queue_links limits
 │   ├── test_retries.py     # status-code outcomes, backoff doubling and cap, Retry-After in seconds or as a date
@@ -48,7 +52,7 @@ distributed-web-scraper/
 ├── docker-compose.yml      # services: db (postgres:16, data in volume pgdata) and worker (scaled with --scale)
 ├── pyproject.toml          # pytest and ruff settings
 ├── requirements-dev.txt    # pytest, ruff (development and CI only)
-├── requirements.txt        # requests, psycopg, python-dotenv, PyYAML, beautifulsoup4, lxml (installed in the image)
+├── requirements.txt        # requests, psycopg, python-dotenv, PyYAML, beautifulsoup4, lxml, pydantic (installed in the image)
 └── sites.yaml              # per site: start URLs, limits, request interval, follow / pagination / exclude URL patterns, content area and clutter selectors
 ```
 

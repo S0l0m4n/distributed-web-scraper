@@ -1,0 +1,120 @@
+"""Tests for recipe fields and the checked document (scraper/extract.py, scraper/schema.py).
+No database needed."""
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+
+import pytest
+from pydantic import ValidationError
+
+from scraper.config import load_sites
+from scraper.extract import make_document
+
+FIXTURES = Path(__file__).parent / "fixtures"
+NOW = datetime(2026, 12, 2, 14, 0, tzinfo=timezone.utc)
+WIKIBOOKS_URL = "https://en.wikibooks.org/wiki/Cookbook:Guacamole_I"
+
+
+def wikibooks_doc():
+    html = (FIXTURES / "wikibooks_recipe.html").read_text(encoding="utf-8")
+    return make_document(html, WIKIBOOKS_URL, "wikibooks", load_sites()["wikibooks"], NOW)
+
+
+def page(body, jsonld=None):
+    """A small hand-written page, optionally with a JSON-LD script."""
+    script = ""
+    if jsonld is not None:
+        script = f'<script type="application/ld+json">{json.dumps(jsonld)}</script>'
+    return f"<html><head>{script}</head><body>{body}</body></html>"
+
+
+def make(html):
+    return make_document(html, "https://example.com/r", "demo", {}, NOW)
+
+
+def test_wikibooks_recipe_fields_come_from_its_blocks():
+    doc = wikibooks_doc()
+    assert doc.title == "Cookbook:Guacamole I"
+    assert len(doc.recipe.ingredients) == 9
+    assert doc.recipe.ingredients[:2] == ["4 avocados", "2 tablespoons pico de gallo"]
+    assert doc.recipe.total_min == 10
+    assert doc.recipe.extra == {"time": "10 minutes", "difficulty": "Easy"}
+    assert doc.recipe.servings is None  # the page doesn't say: left empty, not guessed
+
+
+def test_ingredients_in_a_table_one_line_per_row():
+    html = page("""<h1>Bread</h1><h2>Ingredients</h2>
+      <table><tr><th>Ingredient</th><th>Count</th><th>Weight</th></tr>
+             <tr><td>Flour</td><td></td><td>250 g</td></tr>
+             <tr><td>Eggs</td><td>2</td><td>100 g</td></tr></table>
+      <h2>Procedure</h2><ol><li>Mix.</li></ol>""")
+    assert make(html).recipe.ingredients == ["Flour, 250 g", "Eggs, 2, 100 g"]
+
+
+def test_wikibooks_recipe_with_an_ingredient_table():
+    # An unmodified copy of https://en.wikibooks.org/wiki/Cookbook:Banana_Bread_I
+    html = (FIXTURES / "wikibooks_banana_bread.html").read_text(encoding="utf-8")
+    url = "https://en.wikibooks.org/wiki/Cookbook:Banana_Bread_I"
+    doc = make_document(html, url, "wikibooks", load_sites()["wikibooks"], NOW)
+    assert doc.recipe.ingredients[:3] == [
+        "White sugar, 1 cup, 200 g, 80%",  # the column-names row is left out
+        "Butter, softened, ½ cup, 113 g, 45.4%",
+        "Bananas (the riper the better), mashed, 3 ea., 243–456 g, 97.2-182.4%",
+    ]
+    assert doc.recipe.total_min == 60  # "1 hour"
+
+
+def test_ingredients_under_sub_headings_stop_at_the_next_section():
+    html = page("""<h1>Pie</h1><h2>Ingredients</h2>
+      <h3>Pastry</h3><ul><li>Flour</li></ul><h3>Filling</h3><ul><li>Apples</li></ul>
+      <h2>Procedure</h2><ul><li>Bake.</li></ul>""")
+    assert make(html).recipe.ingredients == ["Flour", "Apples"]
+
+
+def test_embedded_recipe_data_wins_over_the_blocks():
+    # Shaped like a WordPress recipe page: the Recipe sits in an "@graph" list.
+    jsonld = {"@context": "https://schema.org", "@graph": [
+        {"@type": "WebPage", "name": "Not this"},
+        {"@type": "Recipe", "name": "Lemon Pasta",
+         "recipeIngredient": ["200 g spaghetti", "1 lemon &amp; its zest"],
+         "recipeYield": ["4", "4 servings"],
+         "prepTime": "PT10M", "cookTime": "PT1H20M", "totalTime": "PT1H30M",
+         "recipeCategory": ["Main Course"], "recipeCuisine": "Italian",
+         "keywords": "pasta, lemon, quick",
+         "image": [{"@type": "ImageObject", "url": "https://example.com/pasta.jpg"}]},
+    ]}
+    html = page("<h1>Page heading</h1><h2>Ingredients</h2><ul><li>Not this</li></ul>", jsonld)
+    doc = make(html)
+    assert doc.title == "Lemon Pasta"
+    assert doc.recipe.model_dump() == {
+        "ingredients": ["200 g spaghetti", "1 lemon & its zest"],  # &amp; decoded
+        "servings": "4", "prep_min": 10, "cook_min": 80, "total_min": 90,
+        "category": "Main Course", "cuisine": "Italian", "tags": ["pasta", "lemon", "quick"],
+        "image_url": "https://example.com/pasta.jpg", "extra": {},
+    }
+
+
+def test_a_time_that_does_not_read_as_minutes_is_left_empty_and_kept_as_text():
+    html = page("""<h1>Stew</h1><table><tr><th>Time</th><td>1½ hours</td></tr></table>
+      <h2>Ingredients</h2><ul><li>Beef</li></ul>""")
+    recipe = make(html).recipe
+    assert recipe.total_min is None
+    assert recipe.extra == {"time": "1½ hours"}
+
+
+def test_a_page_without_ingredients_is_rejected_with_the_reason():
+    html = page("<h1>Pancake</h1><p>Pancakes are flat cakes.</p>")  # an overview page
+    with pytest.raises(ValidationError) as e:
+        make(html)
+    assert [err["loc"] for err in e.value.errors()] == [("recipe", "ingredients")]
+
+
+def test_the_content_hash_changes_with_the_content_only():
+    doc = wikibooks_doc()
+    again = doc.model_copy(update={"scraped_at": datetime(2027, 1, 1, tzinfo=timezone.utc),
+                                   "url": "https://en.wikibooks.org/wiki/Other"})
+    assert again.content_hash == doc.content_hash  # same content: same hash
+
+    recipe = doc.recipe.model_copy(update={"ingredients": ["5 avocados"]})
+    edited = doc.model_copy(update={"recipe": recipe})
+    assert edited.content_hash != doc.content_hash
