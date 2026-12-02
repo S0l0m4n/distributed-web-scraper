@@ -11,6 +11,10 @@
 #   exclude:    regex patterns never queued, even if they match the above
 #   request_interval: seconds between requests to the site's host, across all
 #               workers (default 1). Applied to the host when a scrape starts.
+#   content:    CSS selector for a page's main content area (default "body"); a comma
+#               list ("#title, .text") takes every match, in page order (scraper/clean.py)
+#   remove:     CSS selectors for clutter inside the content area. Scripts, styles,
+#               menus, headers, footers and forms are always removed.
 #
 # Patterns are matched against normalized URLs (scraper/urls.py). A link that
 # matches neither follow nor pagination is ignored. A site with no patterns
@@ -28,6 +32,12 @@ wikibooks:
     - '^https://en\.wikibooks\.org/wiki/Category:Recipes\?pagefrom='
   exclude:   # Cookbook navigation pages linked at the top of every category page
     - '^https://en\.wikibooks\.org/wiki/Cookbook:(Table_of_Contents|Recipes|Ingredients|Equipment|Cooking_Techniques|Requested_Recipes)$'
+  content: '#firstHeading, .mw-parser-output'   # the page title, then the article
+  remove:
+    # The "Cookbook | Recipes | Ingredients | Equipment | Techniques ..." line on every page
+    - 'p:has(> a[href="/wiki/Cookbook:Equipment"]):has(> a[href="/wiki/Cookbook:Cooking_Techniques"])'
+    - 'sup.reference'       # footnote markers such as "[note 1]"
+    - '.mw-cite-backlink'   # the "↑" before each footnote
 
 life-and-lemons:
   # Start URL and patterns to be confirmed before its first scrape.

@@ -17,6 +17,7 @@ distributed-web-scraper/
 │   └── repo_layout.md      # this file
 ├── scraper/                # our Python package; run modules from the repo root with `python -m scraper.<module>`
 │   ├── __init__.py         # empty; marks scraper/ as a package
+│   ├── clean.py            # clean(): page HTML to content blocks (heading, paragraph, list, table, image), clutter removed
 │   ├── config.py           # USER_AGENT for every request; load_sites() reads sites.yaml into a dict
 │   ├── db.py               # connect() from .env settings, table definitions (pages, scrapes, jobs, domain_slots), save_page() upsert
 │   ├── links.py            # extract_links() from HTML (BeautifulSoup + lxml); link_kind(): content, pagination or skip
@@ -29,7 +30,9 @@ distributed-web-scraper/
 ├── tests/                  # pytest; database tests use recipes_test, wiped before every test
 │   ├── conftest.py         # fixtures: conn (empty test database), conn2 (a second "worker" connection)
 │   ├── fixtures/
-│   │   └── wikibooks_category_recipes.html  # Category:Recipes as saved on 1 Dec 2026 (CC BY-SA)
+│   │   ├── wikibooks_category_recipes.html  # Category:Recipes as saved on 1 Dec 2026 (CC BY-SA)
+│   │   └── wikibooks_recipe.html            # Cookbook:Guacamole I, unmodified (CC BY-SA)
+│   ├── test_clean.py       # cleaning the saved Wikibooks recipe and small hand-written pages
 │   ├── test_links.py       # link extraction and classification, incl. the saved Wikibooks page
 │   ├── test_queue.py       # claiming, lease expiry and reclaim, finishing only while owner, retries and dead jobs, per-host rate limit, page upsert, queue_links limits
 │   ├── test_retries.py     # status-code outcomes, backoff doubling and cap, Retry-After in seconds or as a date
@@ -46,7 +49,7 @@ distributed-web-scraper/
 ├── pyproject.toml          # pytest and ruff settings
 ├── requirements-dev.txt    # pytest, ruff (development and CI only)
 ├── requirements.txt        # requests, psycopg, python-dotenv, PyYAML, beautifulsoup4, lxml (installed in the image)
-└── sites.yaml              # per site: start URLs, limits, request interval, follow / pagination / exclude URL patterns
+└── sites.yaml              # per site: start URLs, limits, request interval, follow / pagination / exclude URL patterns, content area and clutter selectors
 ```
 
 Local only, not committed: `.env` (real settings), `.venv/` (Python environment), `docs/day_plan.md` (day plan), `docs/*.pdf` (the brief).
