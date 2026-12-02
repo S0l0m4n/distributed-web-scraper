@@ -53,3 +53,25 @@ Life & Lemons republishes some recipes under a numbered URL (`…-ricotta-7/`,
 than once in search. A check could compare content hashes (or ingredient lists) across pages of a
 site and mark later copies as duplicates. Not built for lack of time; it doesn't affect
 correctness of scraping, versioning or change detection.
+
+## Decision: safe table creation when containers start together
+
+Every container (workers, `scraper.start`, later the API) creates any missing tables at
+start-up with `CREATE TABLE IF NOT EXISTS`. That statement checks, then creates, with no lock in
+between: on an empty database, containers starting together can all see "no table", and all but
+one fail with `duplicate key value violates unique constraint "pg_class_relname_nsp_index"`.
+
+**Evidence:** 8 threads, each with its own connection, calling the table creation at the same
+instant on an empty database, 5 rounds: **35 of 40 calls failed**. Until then the failure was
+hidden by `restart: on-failure` (the crashed worker restarted and found the tables).
+
+**Fix:** the schema runs in a transaction that first takes a Postgres advisory lock
+(`pg_advisory_xact_lock`), a lock on a fixed number that every container asks for, like a
+mutex. One container creates the tables; the others wait, then find them. Same test after the
+fix: **0 of 40 failed**. The lock is released when the transaction ends, even if the container
+dies.
+
+**Alternative not taken:** a one-shot setup container that creates the tables, with every other
+container waiting for it to finish (`depends_on: condition: service_completed_successfully`).
+Clean, but a new service and more compose wiring; the lock is a few lines and also covers
+`scraper.start` run from the laptop and the tests.

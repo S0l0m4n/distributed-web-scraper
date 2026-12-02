@@ -22,7 +22,7 @@ distributed-web-scraper/
 │   │                       # removed; content_links(): (url, text) in page order
 │   ├── config.py           # USER_AGENT for every request; load_sites() reads sites.yaml into a dict
 │   ├── db.py               # connect() from .env settings; table definitions (pages, scrapes, jobs, domain_slots,
-│   │                       # fetches, document_versions, doc_tables, doc_links)
+│   │                       # fetches, document_versions, doc_tables, doc_links), created under a lock
 │   ├── extract.py          # make_document(): clean + recipe fields (embedded JSON-LD, else the blocks) + validation;
 │   │                       # ISO and plain-text times to minutes
 │   ├── links.py            # extract_links() from HTML; link_kind(): content, pagination or skip; is_document()
@@ -45,6 +45,7 @@ distributed-web-scraper/
 │   │   ├── wikibooks_category_recipes.html  # Category:Recipes as saved on 1 Dec 2026 (CC BY-SA)
 │   │   └── wikibooks_recipe.html            # Cookbook:Guacamole I, unmodified (CC BY-SA)
 │   ├── test_clean.py       # cleaning the saved Wikibooks recipe and small hand-written pages
+│   ├── test_db.py          # table creation waits while another container holds the schema lock
 │   ├── test_extract.py     # recipe fields from the saved Wikibooks recipe and hand-written pages (JSON-LD, tables),
 │   │                       # rejection, content hash
 │   ├── test_links.py       # link extraction and classification: Wikibooks (saved page), Life & Lemons; documents

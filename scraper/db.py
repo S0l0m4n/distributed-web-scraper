@@ -129,5 +129,20 @@ def connect(dbname=None):
     )
 
 
+# Any fixed number: every container asks for the same one (see create_tables).
+SCHEMA_LOCK = 4801
+
+
 def create_tables(conn):
-    conn.execute(SCHEMA)
+    """Create any missing tables and columns. Safe when several containers start at once.
+
+    CREATE TABLE IF NOT EXISTS checks, then creates: two containers starting together on
+    an empty database can both see "no table" and one then fails. So the schema runs
+    under an advisory lock, a lock on a number of our choosing that every container
+    asks for, like a mutex in the database. One container creates the tables; the others
+    wait, then find them. "xact": the lock is released when the transaction ends, even
+    if the container dies.
+    """
+    with conn.transaction():
+        conn.execute("SELECT pg_advisory_xact_lock(%s)", (SCHEMA_LOCK,))
+        conn.execute(SCHEMA)
