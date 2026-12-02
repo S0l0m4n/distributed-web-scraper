@@ -10,6 +10,7 @@ Sam (`S0l0m4n`). Embedded C background (microcontrollers), some Python. Not a fu
 - Before each step: a few lines on what we're adding and why, then wait for my go.
 - After each step: I run it, we check it works, I commit. **You don't commit** unless I ask. Separate changes get separate commits (e.g. a bug fix gets its own).
 - Only test what the step builds. Nothing extra.
+- If a test fails during implementation, stop and tell me. Don't edit it to make it pass.
 - The concept sketch (`docs/concept_sketch.md`) is where we're heading, not a to-do list. Say when we deviate from it.
 - Progress = `git log`. No progress file.
 - DB examples: always `-U pancakes -d recipes`, e.g.
