@@ -88,10 +88,49 @@ def test_embedded_recipe_data_wins_over_the_blocks():
     assert doc.title == "Lemon Pasta"
     assert doc.recipe.model_dump() == {
         "ingredients": ["200 g spaghetti", "1 lemon & its zest"],  # &amp; decoded
+        "steps": [],  # no recipeInstructions in this page
         "servings": "4", "prep_min": 10, "cook_min": 80, "total_min": 90,
         "category": "Main Course", "cuisine": "Italian", "tags": ["pasta", "lemon", "quick"],
         "image_url": "https://example.com/pasta.jpg", "extra": {},
     }
+
+
+def test_steps_from_embedded_data_plain_steps_and_sections():
+    jsonld = {"@type": "Recipe", "name": "Pudding", "recipeIngredient": ["Chia seeds"],
+              "recipeInstructions": [
+                  {"@type": "HowToSection", "name": "For the pudding", "itemListElement": [
+                      {"@type": "HowToStep", "text": "Stir the chia seeds &amp; milk."},
+                      {"@type": "HowToStep", "name": "Chill overnight."}]},  # no "text"
+                  {"@type": "HowToStep", "text": " Top with  fruit. "},
+                  "Serve."]}
+    assert make(page("<h1>Pudding</h1>", jsonld)).recipe.steps == [
+        "Stir the chia seeds & milk.", "Chill overnight.", "Top with fruit.", "Serve."]
+
+
+def test_wikibooks_steps_come_from_the_procedure_section():
+    steps = wikibooks_doc().recipe.steps
+    assert len(steps) == 7
+    assert steps[:2] == [
+        "Halve and pit the avocados.",
+        "Score the avocado flesh in a criss-cross pattern without cutting through the skin.",
+    ]
+    assert steps[-1] == "Garnish with a sprig of cilantro."  # stops before "Notes, tips, ..."
+    html = (FIXTURES / "wikibooks_banana_bread.html").read_text(encoding="utf-8")
+    url = "https://en.wikibooks.org/wiki/Cookbook:Banana_Bread_I"
+    steps = make_document(html, url, "wikibooks", load_sites()["wikibooks"], NOW).recipe.steps
+    assert (len(steps), steps[0]) == (5, "Preheat oven to 350°F (175°C).")
+
+
+def test_steps_under_sub_headings_paragraphs_too_and_none_without_a_method_heading():
+    html = page("""<h1>Pie</h1><h2>Ingredients</h2><ul><li>Flour</li></ul>
+      <h2>Method</h2><p>Heat the oven.</p>
+      <h3>Pastry</h3><ol><li>Rub in the butter.</li></ol>
+      <h3>Filling</h3><ol><li>Slice the apples.</li></ol>
+      <h2>Notes</h2><ul><li>Not a step.</li></ul>""")
+    assert make(html).recipe.steps == ["Heat the oven.", "Rub in the butter.", "Slice the apples."]
+
+    html = page("<h1>Toast</h1><h2>Ingredients</h2><ul><li>Bread</li></ul><p>Toast it.</p>")
+    assert make(html).recipe.steps == []
 
 
 def test_a_time_that_does_not_read_as_minutes_is_left_empty_and_kept_as_text():

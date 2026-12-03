@@ -18,7 +18,7 @@ Sam (`S0l0m4n`). Embedded C background (microcontrollers), some Python. Not a fu
 
 ## Deadline
 Phase 1 working and report submitted by end of **Fri 4 Dec 2026**. No video in Phase 1.
-If late, cut in this order: autoscaler → site B size → UI polish.
+If late, cut in this order: autoscaler → UI polish. Site B can't shrink: the export needs 100+ cleaned documents per site.
 
 ## Layout
 - `scraper/` — our Python package. Run modules from the repo root: `python -m scraper.worker`, `python -m scraper.start wikibooks --max-pages 20`. What each file does: `docs/repo_layout.md`.

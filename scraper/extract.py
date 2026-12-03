@@ -4,7 +4,8 @@ Two sources, tried in order:
 1. Embedded recipe data (JSON-LD): a <script type="application/ld+json"> holding a
    schema.org Recipe, written by the site for search engines. Plain JSON parsing.
 2. Otherwise the page's content blocks (scraper/clean.py): the list after an
-   "Ingredients" heading, and label/value table rows such as "Time | 10 minutes".
+   "Ingredients" heading, the steps after a "Procedure" (or "Method" ...) heading, and
+   label/value table rows such as "Time | 10 minutes".
 Missing data stays empty, never guessed.
 """
 import html as html_lib
@@ -20,6 +21,8 @@ from scraper.schema import Document
 SERVINGS_LABELS = {"servings", "serves", "yield"}
 TIME_LABELS = {"time", "total time"}
 EXTRA_LABELS = {"difficulty"}
+# Headings that start the method section, by lower-case start ("Procedure (brief)").
+STEPS_HEADINGS = ("procedure", "method", "directions", "instructions", "preparation", "steps")
 
 
 def make_document(html, url, site_name, site, scraped_at):
@@ -83,6 +86,7 @@ def recipe_from_jsonld(data):
     servings = [text(y) for y in as_list(data.get("recipeYield")) if text(y)]
     return {
         "ingredients": texts(data.get("recipeIngredient")),
+        "steps": jsonld_steps(data.get("recipeInstructions")),
         "servings": servings[0] if servings else None,  # ["4", "4 servings"]: the first
         "prep_min": iso_minutes(data.get("prepTime")),
         "cook_min": iso_minutes(data.get("cookTime")),
@@ -104,6 +108,20 @@ def iso_minutes(value):
     return days * 24 * 60 + hours * 60 + minutes
 
 
+def jsonld_steps(value):
+    """Step texts from recipeInstructions: plain strings, HowToStep objects, or
+    HowToSection objects ("For the sauce") holding steps; sections are flattened."""
+    steps = []
+    for item in as_list(value):
+        if not isinstance(item, dict):
+            steps += texts(item)
+        elif "HowToSection" in as_list(item.get("@type")):
+            steps += jsonld_steps(item.get("itemListElement"))
+        else:
+            steps += texts(item.get("text") or item.get("name"))
+    return steps
+
+
 def keywords(value):
     """Tags from "a, b, c" or ["a", "b"]."""
     return [t for k in texts(value) for t in (s.strip() for s in k.split(",")) if t]
@@ -122,7 +140,8 @@ def image_url(value):
 
 def recipe_from_blocks(blocks):
     """Our recipe fields from the content blocks."""
-    recipe = {"ingredients": ingredients_from_blocks(blocks), "extra": {}}
+    recipe = {"ingredients": ingredients_from_blocks(blocks),
+              "steps": steps_from_blocks(blocks), "extra": {}}
     for row in (r for b in blocks if b["type"] == "table" for r in b["rows"]):
         if len(row) != 2:
             continue  # label/value rows only
@@ -137,24 +156,46 @@ def recipe_from_blocks(blocks):
     return recipe
 
 
-def ingredients_from_blocks(blocks):
-    """Every list item (or table row) under the "Ingredients" heading, up to the next
-    heading of the same or a higher level. Sub-headings ("For the sauce") are passed."""
-    lines, level = [], None
+def section(blocks, starts):
+    """The blocks under the first heading whose lower-case text starts with one of
+    `starts`, up to the next heading of the same or a higher level. Sub-headings
+    ("For the sauce") are passed over."""
+    found, level = [], None
     for b in blocks:
         if b["type"] == "heading":
             if level is not None and b["level"] <= level:
                 break  # the next section: done
-            if level is None and b["text"].lower().startswith("ingredient"):
+            if level is None and b["text"].lower().startswith(starts):
                 level = b["level"]
-        elif level is not None and b["type"] == "list":
+        elif level is not None:
+            found.append(b)
+    return found
+
+
+def ingredients_from_blocks(blocks):
+    """Every list item (or table row) in the "Ingredients" section."""
+    lines = []
+    for b in section(blocks, ("ingredient",)):
+        if b["type"] == "list":
             lines.extend(b["items"])
-        elif level is not None and b["type"] == "table":
+        elif b["type"] == "table":
             for row in b["rows"]:  # data rows only: the column names are in b["header"]
                 line = ", ".join(cell for cell in row if cell)
                 if line:
                     lines.append(line)
     return lines
+
+
+def steps_from_blocks(blocks):
+    """Every list item and paragraph in the method section ("Procedure", "Method" ...),
+    in page order."""
+    steps = []
+    for b in section(blocks, STEPS_HEADINGS):
+        if b["type"] == "list":
+            steps.extend(b["items"])
+        elif b["type"] == "paragraph":
+            steps.append(b["text"])
+    return steps
 
 
 def text_minutes(value):

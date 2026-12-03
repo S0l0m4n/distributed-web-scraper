@@ -30,7 +30,7 @@ distributed-web-scraper/
 │   │                       # document_versions with search index, doc_tables, doc_links, users, workers) and the
 │   │                       # current_versions view, created under a lock
 │   ├── extract.py          # make_document(): clean + recipe fields (embedded JSON-LD, else the blocks) + validation;
-│   │                       # ISO and plain-text times to minutes
+│   │                       # ingredients and steps (method) sections; ISO and plain-text times to minutes
 │   ├── links.py            # extract_links() from HTML; link_kind(): content, pagination or skip; is_document()
 │   ├── queue.py            # claim() (30 s leases, per-host rate limit); finish() and retry() (LostJob if taken over;
 │   │                       # dead after 5 attempts); queue_links() within limits, none in incremental scrapes;
@@ -57,7 +57,7 @@ distributed-web-scraper/
 │   ├── test_clean.py       # cleaning the saved Wikibooks recipe and small hand-written pages
 │   ├── test_db.py          # table creation waits while another container holds the schema lock
 │   ├── test_extract.py     # recipe fields from the saved Wikibooks recipe and hand-written pages (JSON-LD, tables),
-│   │                       # rejection, content hash
+│   │                       # steps (JSON-LD sections, method headings), rejection, content hash
 │   ├── test_links.py       # link extraction and classification: Wikibooks (saved page), Life & Lemons; documents
 │   ├── test_queue.py       # claiming, lease expiry and reclaim, finishing only while owner, retries and dead jobs,
 │   │                       # per-host rate limit, queue_links limits, incremental scrapes

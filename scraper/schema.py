@@ -58,6 +58,7 @@ Block = Annotated[Heading | Paragraph | ListBlock | Table | Image, Field(discrim
 
 class Recipe(Strict):
     ingredients: list[Text] = Field(min_length=1)  # required: no ingredients, no recipe
+    steps: list[Text] = []                         # the method, one step per item; may be empty
     servings: str | None = None                    # text: "4", "8-10", "1 loaf"
     prep_min: Minutes | None = None
     cook_min: Minutes | None = None
