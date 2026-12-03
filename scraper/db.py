@@ -84,8 +84,24 @@ CREATE TABLE IF NOT EXISTS document_versions (
     recipe       JSONB NOT NULL,                 -- the recipe fields
     fetch_id     INTEGER NOT NULL REFERENCES fetches (id),  -- the raw HTML it came from
     created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+    text         TEXT NOT NULL DEFAULT '',       -- plain text of the blocks, for search
+    -- Full-text search: word stems of the title (weight A, ranks higher) and text (B),
+    -- kept up to date by Postgres itself. "pancakes" and "pancake" share a stem.
+    search       TSVECTOR GENERATED ALWAYS AS (
+                     setweight(to_tsvector('english', title), 'A') ||
+                     setweight(to_tsvector('english', text), 'B')) STORED,
     UNIQUE (page_id, version)
 );
+ALTER TABLE document_versions ADD COLUMN IF NOT EXISTS text TEXT NOT NULL DEFAULT '';
+ALTER TABLE document_versions ADD COLUMN IF NOT EXISTS search TSVECTOR GENERATED ALWAYS AS (
+    setweight(to_tsvector('english', title), 'A') ||
+    setweight(to_tsvector('english', text), 'B')) STORED;
+-- GIN index: from each word stem to the versions containing it, like a book's index.
+CREATE INDEX IF NOT EXISTS document_versions_search ON document_versions USING GIN (search);
+
+-- The latest version of each page: what "the document" shows and search looks in.
+CREATE OR REPLACE VIEW current_versions AS
+SELECT DISTINCT ON (page_id) * FROM document_versions ORDER BY page_id, version DESC;
 
 -- The tables of one version, as rows and columns. Also inside blocks, but here
 -- SQL can reach them directly (e.g. every table with a "Weight" column).
@@ -106,6 +122,21 @@ CREATE TABLE IF NOT EXISTS doc_links (
     url        TEXT NOT NULL,
     text       TEXT NOT NULL,                    -- the words you click on
     UNIQUE (version_id, position)
+);
+
+-- API logins. Created from .env (ADMIN_PASSWORD, VIEWER_PASSWORD) when the API starts.
+CREATE TABLE IF NOT EXISTS users (
+    name          TEXT PRIMARY KEY,
+    password_hash TEXT NOT NULL,                 -- bcrypt: the password itself is never stored
+    role          TEXT NOT NULL CHECK (role IN ('admin', 'viewer'))
+);
+
+-- One row per worker process, updated every few seconds (a heartbeat). A worker seen
+-- in the last 30 s counts as active; a killed one simply stops updating.
+CREATE TABLE IF NOT EXISTS workers (
+    worker_id  TEXT PRIMARY KEY,
+    started_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    last_seen  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 """
 

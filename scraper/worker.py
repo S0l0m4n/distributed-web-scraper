@@ -24,6 +24,7 @@ from scraper.store import reject, save_fetch, save_version
 WORKER_ID = f"{socket.gethostname()}-{os.getpid()}"
 IDLE_SLEEP = 2  # longest wait when no job is claimable, before asking again
 MIN_SLEEP = 0.05  # shortest wait, so a worker never asks the database in a tight loop
+HEARTBEAT_EVERY = 5  # seconds between "still alive" updates in the workers table
 # Test only: pause this many seconds after fetching, so a worker can be killed mid-job.
 DEBUG_JOB_DELAY = float(os.environ.get("DEBUG_JOB_DELAY", "0"))
 
@@ -51,6 +52,25 @@ def document_or_reason(resp, url, site_name, site, fetched_at):
         return None, rejection_reason(e)
 
 
+# Create this worker's row, or update its last_seen time.
+HEARTBEAT = """
+INSERT INTO workers (worker_id) VALUES (%s)
+ON CONFLICT (worker_id) DO UPDATE SET last_seen = now();
+"""
+
+
+def heartbeat(conn, worker_id, last_sent=0.0):
+    """Tell the database this worker is alive, at most every HEARTBEAT_EVERY seconds.
+
+    last_sent: time.monotonic() of the previous heartbeat. Returns the new value.
+    """
+    now = time.monotonic()
+    if now - last_sent < HEARTBEAT_EVERY:
+        return last_sent
+    conn.execute(HEARTBEAT, (worker_id,))
+    return now
+
+
 def idle_wait(conn):
     """Seconds to wait when nothing is claimable: until a busy host with work is free
     again, within MIN_SLEEP..IDLE_SLEEP. IDLE_SLEEP if there's no work at all."""
@@ -74,7 +94,9 @@ def main():
     sites = load_sites()
     with connect() as conn:
         create_tables(conn)
+        last_heartbeat = 0.0
         while True:
+            last_heartbeat = heartbeat(conn, WORKER_ID, last_heartbeat)
             job = claim(conn, WORKER_ID)
             if job is None:
                 time.sleep(idle_wait(conn))  # nothing claimable now: wait, then ask again

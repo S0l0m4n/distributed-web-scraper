@@ -18,8 +18,9 @@ def conn():
     # Safety: the tables are dropped below, so refuse anything not named *_test.
     assert TEST_DB.endswith("_test"), f"refusing to wipe database {TEST_DB!r}"
     with connect(TEST_DB) as c:
+        # CASCADE: the current_versions view depends on document_versions.
         c.execute("DROP TABLE IF EXISTS doc_links, doc_tables, document_versions, fetches,"
-                  " jobs, scrapes, pages, domain_slots")
+                  " jobs, scrapes, pages, domain_slots, users, workers CASCADE")
         create_tables(c)
         yield c
 

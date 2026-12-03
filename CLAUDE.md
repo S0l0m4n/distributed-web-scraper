@@ -22,9 +22,10 @@ If late, cut in this order: autoscaler → site B size → UI polish.
 
 ## Layout
 - `scraper/` — our Python package. Run modules from the repo root: `python -m scraper.worker`, `python -m scraper.start wikibooks --max-pages 20`. What each file does: `docs/repo_layout.md`.
+- `api/` — the FastAPI app (`uvicorn api.main:app`), Swagger at http://localhost:8000/docs. Logins from `.env` (`ADMIN_PASSWORD`, `VIEWER_PASSWORD`, `JWT_SECRET`).
 - `tests/` — pytest, against database `recipes_test` (wiped every test; created once with `CREATE DATABASE recipes_test;`).
 - `.github/workflows/ci.yml` — on push: ruff, pytest (Postgres service), docker build.
-- `docker-compose.yml` — `db` (postgres:16) and `worker` (scaled with `--scale`).
+- `docker-compose.yml` — `db` (postgres:16), `worker` (scaled with `--scale`) and `api` (port 8000), the last two from one image.
 - `.env` (git-ignored) holds DB settings; laptop scripts use `POSTGRES_HOST=localhost`, containers use `db`.
 - `docs/repo_layout.md` – update in any commit that adds, moves or removes a file.
 

@@ -75,3 +75,22 @@ dies.
 container waiting for it to finish (`depends_on: condition: service_completed_successfully`).
 Clean, but a new service and more compose wiring; the lock is a few lines and also covers
 `scraper.start` run from the laptop and the tests.
+
+## API: deviations from the brief's suggested paths
+
+- **`/scrapes` instead of `/crawls`:** the code says "scrape" throughout; the brief calls its
+  paths suggestions.
+- **Two extra endpoints for the dashboard:** `GET /scrapes` (recent scrapes with progress) and
+  `GET /workers` (each worker's heartbeat, active or not).
+- **Rejected documents** (fetched, but failing validation) are listed in `GET /scrapes/{id}` next
+  to the jobs' errors: they end as `done` jobs with a stored reason, not as failures.
+- **A document's id is its page id:** a document is a page with its versions, so
+  `/documents/7`, `/documents/7/versions` and `/pages/7/raw` all refer to page 7.
+
+## Search: what Postgres does with tag-like text
+
+Postgres' text-search parser treats anything shaped like an HTML tag as a tag: in
+`<script>alert(1)</script>` the tags *and the word between them* are skipped, both when indexing
+and in `ts_headline` snippets. Our cleaned text rarely contains such text (the cleaner already
+removed real tags), but the API still HTML-escapes every snippet before adding its own `<mark>`
+tags, so text like "1 cup & 2 spoons < 3" can never be read as HTML by the UI.

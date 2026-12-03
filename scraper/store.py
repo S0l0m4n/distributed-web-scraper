@@ -37,10 +37,26 @@ WHERE page_id = %s ORDER BY version DESC LIMIT 1;
 """
 
 SAVE_VERSION = """
-INSERT INTO document_versions (page_id, version, content_hash, title, blocks, recipe, fetch_id)
-VALUES (%s, %s, %s, %s, %s, %s, %s)
+INSERT INTO document_versions
+    (page_id, version, content_hash, title, blocks, recipe, fetch_id, text)
+VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
 RETURNING id;
 """
+
+
+def blocks_text(blocks):
+    """The plain text of the blocks, in page order, for full-text search: headings,
+    paragraphs, list items, table column names and cells. Images are left out."""
+    parts = []
+    for b in blocks:
+        if b.type in ("heading", "paragraph"):
+            parts.append(b.text)
+        elif b.type == "list":
+            parts.extend(b.items)
+        elif b.type == "table":
+            for row in ([b.header] if b.header else []) + b.rows:
+                parts.extend(cell for cell in row if cell)
+    return "\n".join(parts)
 
 
 def save_fetch(conn, url, site, scrape_id, status_code, fetched_at, html):
@@ -79,7 +95,7 @@ def save_version(conn, page_id, fetch_id, doc):
         version_id = conn.execute(SAVE_VERSION, (
             page_id, version, doc.content_hash, doc.title,
             Jsonb([b.model_dump() for b in doc.blocks]), Jsonb(doc.recipe.model_dump()),
-            fetch_id,
+            fetch_id, blocks_text(doc.blocks),
         )).fetchone()[0]
 
         tables = [b for b in doc.blocks if b.type == "table"]

@@ -8,6 +8,11 @@ distributed-web-scraper/
 ├── .github/
 │   └── workflows/
 │       └── ci.yml          # CI on every push: ruff, pytest (with a Postgres service), worker image build
+├── api/                    # the web API (FastAPI): `uvicorn api.main:app`; Swagger at /docs
+│   ├── __init__.py         # empty; marks api/ as a package
+│   ├── auth.py             # bcrypt passwords, users from .env, JWT login tokens, admin/viewer role checks
+│   └── main.py             # endpoints: login, health, workers, scrapes, raw pages, documents and versions,
+│                           # full-text search with highlighted snippets, dead-letter queue
 ├── docs/
 │   ├── compliance/         # what each site allows: robots.txt copies (tests read them) and terms
 │   │   ├── life-and-lemons_robots_2026-12-02.txt
@@ -21,29 +26,34 @@ distributed-web-scraper/
 │   ├── clean.py            # clean(): page HTML to content blocks (heading, paragraph, list, table, image), clutter
 │   │                       # removed; content_links(): (url, text) in page order
 │   ├── config.py           # USER_AGENT for every request; load_sites() reads sites.yaml into a dict
-│   ├── db.py               # connect() from .env settings; table definitions (pages, scrapes, jobs, domain_slots,
-│   │                       # fetches, document_versions, doc_tables, doc_links), created under a lock
+│   ├── db.py               # connect() from .env settings; tables (pages, scrapes, jobs, domain_slots, fetches,
+│   │                       # document_versions with search index, doc_tables, doc_links, users, workers) and the
+│   │                       # current_versions view, created under a lock
 │   ├── extract.py          # make_document(): clean + recipe fields (embedded JSON-LD, else the blocks) + validation;
 │   │                       # ISO and plain-text times to minutes
 │   ├── links.py            # extract_links() from HTML; link_kind(): content, pagination or skip; is_document()
 │   ├── queue.py            # claim() (30 s leases, per-host rate limit); finish() and retry() (LostJob if taken over;
-│   │                       # dead after 5 attempts); queue_links() within limits, none in incremental scrapes
+│   │                       # dead after 5 attempts); queue_links() within limits, none in incremental scrapes;
+│   │                       # requeue_dead() for the dead-letter queue
 │   ├── retries.py          # outcome() of a status code (done/removed/retry/dead); retry_delay(): backoff, Retry-After
 │   ├── schema.py           # Pydantic models: Document (with content_hash), Recipe, Link, the five block types
 │   ├── robots.py           # allowed(url): robots.txt check, rules cached per host for 1 hour per worker
 │   ├── start.py            # `python -m scraper.start <site> [--max-pages N] [--incremental]`: creates a scrape, queues
 │   │                       # its start URLs (or every known page), sets the host's rate limit
 │   ├── store.py            # save_fetch() (raw page per scrape; 404/410 marks the page removed, other codes active),
-│   │                       # save_version() (new version only on a new content hash, with tables and links), reject()
+│   │                       # save_version() (new version only on a new content hash, with tables, links and plain
+│   │                       # text for search), reject()
 │   ├── urls.py             # normalize(): one spelling per URL, plus the Wikibooks pagination-link rewrite
 │   └── worker.py           # the worker loop: claim, robots.txt check, fetch, build the document; then in one
-│                           # transaction save fetch + version (or rejection), queue links, finish. Failures: retry/dead
+│                           # transaction save fetch + version (or rejection), queue links, finish. Failures: retry or
+│                           # dead. Heartbeat every 5 s in the workers table
 ├── tests/                  # pytest; database tests use recipes_test, wiped before every test
 │   ├── conftest.py         # fixtures: conn (empty test database), conn2 (a second "worker" connection)
 │   ├── fixtures/
 │   │   ├── wikibooks_banana_bread.html      # Cookbook:Banana Bread I, unmodified: ingredients in a table (CC BY-SA)
 │   │   ├── wikibooks_category_recipes.html  # Category:Recipes as saved on 1 Dec 2026 (CC BY-SA)
 │   │   └── wikibooks_recipe.html            # Cookbook:Guacamole I, unmodified (CC BY-SA)
+│   ├── test_api.py         # every endpoint: login and roles, health, scrapes, documents, search, dead-letter queue
 │   ├── test_clean.py       # cleaning the saved Wikibooks recipe and small hand-written pages
 │   ├── test_db.py          # table creation waits while another container holds the schema lock
 │   ├── test_extract.py     # recipe fields from the saved Wikibooks recipe and hand-written pages (JSON-LD, tables),
@@ -56,18 +66,20 @@ distributed-web-scraper/
 │   ├── test_start.py       # starting a scrape: scrape row, start jobs, max_pages override, host request interval,
 │   │                       # incremental scrape of known pages
 │   ├── test_store.py       # fetch overwrite per scrape, version 1 with tables and links, no new version for the same
-│   │                       # hash, version 2 keeps version 1, change back, rejection, removed pages
-│   └── test_urls.py        # URL normalization rules
+│   │                       # hash, version 2 keeps version 1, change back, rejection, removed pages, plain text
+│   ├── test_urls.py        # URL normalization rules
+│   └── test_worker.py      # the worker's heartbeat in the workers table
 ├── .dockerignore           # keeps .env, .venv, .git and caches out of the image
-├── .env.example            # template for .env: Postgres user, password, database, host, port
+├── .env.example            # template for .env: Postgres settings, JWT_SECRET, ADMIN_PASSWORD, VIEWER_PASSWORD
 ├── .gitignore              # .env, .venv/, __pycache__/, other files to ignore
 ├── CLAUDE.md               # working rules and context for Claude Code
-├── Dockerfile              # worker image: python:3.12-slim + requirements.txt + sites.yaml + scraper/
-├── README.md               # quick start and how to run the tests
-├── docker-compose.yml      # services: db (postgres:16, data in volume pgdata) and worker (scaled with --scale)
+├── Dockerfile              # one image for workers and API: python:3.12-slim + requirements + sites.yaml + code
+├── README.md               # quick start, how to run the tests, how to use the API
+├── docker-compose.yml      # services: db (postgres:16, volume pgdata), worker (scaled with --scale), api (port 8000)
 ├── pyproject.toml          # pytest and ruff settings
-├── requirements-dev.txt    # pytest, ruff (development and CI only)
-├── requirements.txt        # requests, psycopg, python-dotenv, PyYAML, beautifulsoup4, lxml, pydantic (in the image)
+├── requirements-dev.txt    # pytest, ruff, httpx (development and CI only)
+├── requirements.txt        # requests, psycopg, python-dotenv, PyYAML, beautifulsoup4, lxml, pydantic, fastapi,
+│                           # uvicorn, PyJWT, bcrypt, python-multipart (in the image)
 └── sites.yaml              # per site: start URLs, limits, request interval, follow / pagination / exclude / documents
                             # URL patterns, content area and clutter selectors
 ```

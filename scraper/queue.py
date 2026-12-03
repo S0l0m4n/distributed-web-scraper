@@ -167,6 +167,22 @@ def retry(conn, job, worker_id, error, delay, pause_host=False):
     return row[0]
 
 
+# An admin retries a job from the dead-letter queue: queued again, as if new.
+REQUEUE_DEAD = """
+UPDATE jobs
+SET status = 'queued', attempts = 0, run_after = NULL, worker_id = NULL,
+    claimed_at = NULL, finished_at = NULL, lease_until = NULL
+WHERE id = %s AND status = 'dead'
+RETURNING id;
+"""
+
+
+def requeue_dead(conn, job_id):
+    """Put a dead job back in the queue with its attempts reset. Its last error is kept
+    until the next attempt. Returns False if there's no dead job with this id."""
+    return conn.execute(REQUEUE_DEAD, (job_id,)).fetchone() is not None
+
+
 def queue_links(conn, job, links):
     """Queue the links found on `job`'s page as new jobs of the same scrape. Returns how many.
 

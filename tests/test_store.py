@@ -6,7 +6,7 @@ import pytest
 from pydantic import ValidationError
 
 from scraper.extract import make_document, rejection_reason
-from scraper.store import reject, save_fetch, save_version
+from scraper.store import blocks_text, reject, save_fetch, save_version
 
 URL = "https://example.com/soup"
 NOW = datetime(2026, 12, 2, 14, 0, tzinfo=timezone.utc)
@@ -136,3 +136,14 @@ def test_a_removed_page_that_works_again_is_active_again(conn):
     save_fetch(conn, URL, "demo", new_scrape(conn), 404, NOW, "<p>Not found</p>")
     save_fetch(conn, URL, "demo", new_scrape(conn), 200, NOW, SOUP)
     assert removed_at(conn) is None
+
+
+def test_the_version_keeps_its_plain_text_for_search(conn):
+    page_id, fetch_id = save_fetch(conn, URL, "demo", new_scrape(conn), 200, NOW, SOUP)
+    doc = document()
+    save_version(conn, page_id, fetch_id, doc)
+    text = conn.execute("SELECT text FROM document_versions").fetchone()[0]
+    # Headings, list items, table column names and cells, paragraphs: in page order.
+    assert text.split("\n") == ["Soup", "Ingredients", "Salt", "Water", "Method",
+                                 "Step", "Minutes", "Boil", "10", "Add more salt to taste."]
+    assert text == blocks_text(doc.blocks)
