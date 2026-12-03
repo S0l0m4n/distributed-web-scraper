@@ -19,14 +19,10 @@ IMAGE_WIDTH = 360  # pixels
 
 def show(api, role):
     page_id = number(st.query_params.get("id"))
-    if page_id is None:
+    if page_id is None:  # a hand-typed /document URL
         st.header("Document")
-        st.info("Open a document from Search, or by its page id:")
-        with st.form("open_by_id"):
-            typed = st.number_input("Page id", min_value=1, step=1)
-            if st.form_submit_button("Open"):
-                st.query_params.from_dict({"id": str(int(typed))})
-                st.rerun()
+        st.info("Open a document from Search: with no words, it lists every document.")
+        st.page_link("search.py", label="Go to Search")
         return
     document(api, page_id)
 

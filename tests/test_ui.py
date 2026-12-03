@@ -336,6 +336,12 @@ def test_the_document_page_shows_the_standard_recipe_card_and_version_history():
     assert list(history["scrape"]) == [15, 9]
 
 
+def test_without_an_id_the_document_page_points_to_search():
+    at = run("viewer", view="document.py")
+    assert [link.value for link in at.page_link] == ["Go to Search"]
+    assert not at.number_input  # no box for page ids: they're internal numbers
+
+
 def test_choosing_an_older_version_asks_the_api_for_it():
     at = run("viewer", view="document.py", id="7")
     labelled(at.selectbox, "Version").select(1).run()

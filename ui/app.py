@@ -18,7 +18,8 @@ st.set_page_config(page_title="Recipe scraper", layout="wide")
 # Each page is a view file, run as a script; url_path is its address.
 PAGES = [st.Page("dashboard.py", title="Dashboard", url_path="dashboard", default=True),
          st.Page("search.py", title="Search", url_path="search"),
-         st.Page("document.py", title="Document", url_path="document")]
+         # Not in the sidebar: a document is opened from Search (its title or Open button).
+         st.Page("document.py", title="Document", url_path="document", visibility="hidden")]
 
 if "token" not in st.session_state:
     login.restore()  # after a refresh: the login kept in the browser's cookie
