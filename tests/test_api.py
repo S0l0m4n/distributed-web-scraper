@@ -177,7 +177,7 @@ def test_admin_starts_a_full_scrape(client, conn, admin):
 def test_incremental_scrape_needs_known_pages_and_unknown_sites_are_404(client, conn, admin):
     r = client.post("/scrapes", json={"site": "wikibooks", "kind": "incremental"}, headers=admin)
     assert r.status_code == 409
-    add_document(conn, GUACAMOLE, fixture_html("wikibooks_recipe.html"))
+    add_document(conn, GUACAMOLE, fixture_html("wikibooks_guacamole.html"))
     r = client.post("/scrapes", json={"site": "wikibooks", "kind": "incremental"}, headers=admin)
     assert r.status_code == 201 and r.json()["kind"] == "incremental"
     assert client.post("/scrapes", json={"site": "nope"}, headers=admin).status_code == 404
@@ -207,7 +207,7 @@ def test_scrape_progress_shows_counts_errors_and_rejections(client, conn, viewer
 # --- pages and documents ---
 
 def test_documents_list_filters_by_site_and_removed_and_paginates(client, conn, viewer):
-    add_document(conn, GUACAMOLE, fixture_html("wikibooks_recipe.html"))
+    add_document(conn, GUACAMOLE, fixture_html("wikibooks_guacamole.html"))
     add_document(conn, BANANA, fixture_html("wikibooks_banana_bread.html"))
     add_document(conn, "https://example.com/soup", recipe_page("Soup", ["water"]), site="demo")
     save_fetch(conn, BANANA, "wikibooks", new_scrape(conn), 404, NOW, "gone")  # removed
@@ -247,14 +247,14 @@ def test_older_versions_and_the_version_history(client, conn, viewer):
 
 
 def test_unknown_documents_versions_and_pages_are_404(client, conn, viewer):
-    page_id = add_document(conn, GUACAMOLE, fixture_html("wikibooks_recipe.html"))
+    page_id = add_document(conn, GUACAMOLE, fixture_html("wikibooks_guacamole.html"))
     for path in ["/documents/999", "/documents/999/versions", "/pages/999/raw",
                  f"/documents/{page_id}?version=5"]:
         assert client.get(path, headers=viewer).status_code == 404, path
 
 
 def test_raw_page_gives_the_html_and_fetch_details(client, conn, viewer):
-    html = fixture_html("wikibooks_recipe.html")
+    html = fixture_html("wikibooks_guacamole.html")
     page_id = add_document(conn, GUACAMOLE, html)
     raw = client.get(f"/pages/{page_id}/raw", headers=viewer).json()
     assert (raw["url"], raw["status_code"], raw["rejected"]) == (GUACAMOLE, 200, None)
@@ -268,7 +268,7 @@ def search(client, headers, **params):
 
 
 def test_search_matches_word_stems_and_highlights_them(client, conn, viewer):
-    page_id = add_document(conn, GUACAMOLE, fixture_html("wikibooks_recipe.html"))
+    page_id = add_document(conn, GUACAMOLE, fixture_html("wikibooks_guacamole.html"))
     add_document(conn, BANANA, fixture_html("wikibooks_banana_bread.html"))
     for q in ("avocado", "avocados"):  # the page says "avocados"; same stem
         body = search(client, viewer, q=q)
@@ -279,7 +279,7 @@ def test_search_matches_word_stems_and_highlights_them(client, conn, viewer):
 
 
 def test_search_site_filter(client, conn, viewer):
-    add_document(conn, GUACAMOLE, fixture_html("wikibooks_recipe.html"))
+    add_document(conn, GUACAMOLE, fixture_html("wikibooks_guacamole.html"))
     add_document(conn, "https://example.com/dip", recipe_page("Dip", ["avocado"]), site="demo")
     assert search(client, viewer, q="avocado")["total"] == 2
     hits = search(client, viewer, q="avocado", site="demo")["results"]
@@ -295,7 +295,7 @@ def test_search_looks_only_at_current_versions(client, conn, viewer):
 
 
 def test_odd_search_input_is_not_an_error(client, conn, viewer):
-    add_document(conn, GUACAMOLE, fixture_html("wikibooks_recipe.html"))
+    add_document(conn, GUACAMOLE, fixture_html("wikibooks_guacamole.html"))
     for q in ['&|!(', '"unclosed', "-", "avocado OR"]:
         assert client.get("/search", params={"q": q}, headers=viewer).status_code == 200, q
 

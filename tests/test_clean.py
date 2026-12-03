@@ -10,7 +10,7 @@ RECIPE_URL = "https://en.wikibooks.org/wiki/Cookbook:Guacamole_I"
 
 def recipe_blocks():
     # An unmodified copy of RECIPE_URL, cleaned with the Wikibooks settings in sites.yaml.
-    html = (FIXTURES / "wikibooks_recipe.html").read_text(encoding="utf-8")
+    html = (FIXTURES / "wikibooks_guacamole.html").read_text(encoding="utf-8")
     return clean(html, RECIPE_URL, load_sites()["wikibooks"])
 
 
@@ -103,7 +103,7 @@ def test_page_without_the_content_area_gives_no_blocks():
 
 
 def test_wikibooks_recipe_links_in_page_order_with_their_text():
-    html = (FIXTURES / "wikibooks_recipe.html").read_text(encoding="utf-8")
+    html = (FIXTURES / "wikibooks_guacamole.html").read_text(encoding="utf-8")
     links = content_links(html, RECIPE_URL, load_sites()["wikibooks"])
     wiki = "https://en.wikibooks.org/wiki/"
     avocado = links.index((wiki + "Cookbook:Avocado", "avocados"))

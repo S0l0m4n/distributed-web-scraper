@@ -93,7 +93,7 @@ scrape makes only a few of these requests (one per 200 recipes). We disclose thi
 **Fixtures in the repo:** unmodified copies of Wikibooks pages in a public repo. Each contains its
 own licence footer (CC BY-SA 4.0, with link) and its source URL.
 - `tests/fixtures/wikibooks_category_recipes.html`: <https://en.wikibooks.org/wiki/Category:Recipes>, fetched 2026-12-01.
-- `tests/fixtures/wikibooks_recipe.html`: <https://en.wikibooks.org/wiki/Cookbook:Guacamole_I>, fetched 2026-12-02.
+- `tests/fixtures/wikibooks_guacamole.html`: <https://en.wikibooks.org/wiki/Cookbook:Guacamole_I>, fetched 2026-12-02.
 - `tests/fixtures/wikibooks_banana_bread.html`: <https://en.wikibooks.org/wiki/Cookbook:Banana_Bread_I>, fetched 2026-12-02.
 
 ## Life & Lemons (life-and-lemons.com)

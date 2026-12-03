@@ -52,7 +52,7 @@ distributed-web-scraper/
 │   ├── fixtures/
 │   │   ├── wikibooks_banana_bread.html      # Cookbook:Banana Bread I, unmodified: ingredients in a table (CC BY-SA)
 │   │   ├── wikibooks_category_recipes.html  # Category:Recipes as saved on 1 Dec 2026 (CC BY-SA)
-│   │   └── wikibooks_recipe.html            # Cookbook:Guacamole I, unmodified (CC BY-SA)
+│   │   └── wikibooks_guacamole.html         # Cookbook:Guacamole I, unmodified (CC BY-SA)
 │   ├── test_api.py         # every endpoint: login and roles, health, scrapes, documents, search, dead-letter queue
 │   ├── test_clean.py       # cleaning the saved Wikibooks recipe and small hand-written pages
 │   ├── test_db.py          # table creation waits while another container holds the schema lock

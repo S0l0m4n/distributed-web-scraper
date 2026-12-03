@@ -16,7 +16,7 @@ WIKIBOOKS_URL = "https://en.wikibooks.org/wiki/Cookbook:Guacamole_I"
 
 
 def wikibooks_doc():
-    html = (FIXTURES / "wikibooks_recipe.html").read_text(encoding="utf-8")
+    html = (FIXTURES / "wikibooks_guacamole.html").read_text(encoding="utf-8")
     return make_document(html, WIKIBOOKS_URL, "wikibooks", load_sites()["wikibooks"], NOW)
 
 
