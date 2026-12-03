@@ -17,6 +17,8 @@
 #               list ("#title, .text") takes every match, in page order (scraper/clean.py)
 #   remove:     CSS selectors for clutter inside the content area. Scripts, styles,
 #               menus, headers, footers and forms are always removed.
+#   title_prefix: text removed from the start of a document's title, if there
+#               (Wikibooks titles read "Cookbook:Guacamole I")
 #
 # Patterns are matched against normalized URLs (scraper/urls.py). A link that
 # matches neither follow nor pagination is ignored. A site with no patterns
@@ -37,6 +39,7 @@ wikibooks:
   documents:   # recipe pages; Category:Recipes list pages are not documents
     - '^https://en\.wikibooks\.org/wiki/Cookbook:[^?]+$'
   content: '#firstHeading, .mw-parser-output'   # the page title, then the article
+  title_prefix: 'Cookbook:'
   remove:
     # The "Cookbook | Recipes | Ingredients | Equipment | Techniques ..." line on every page
     - 'p:has(> a[href="/wiki/Cookbook:Equipment"]):has(> a[href="/wiki/Cookbook:Cooking_Techniques"])'

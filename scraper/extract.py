@@ -44,6 +44,7 @@ def make_document(html, url, site_name, site, scraped_at):
     if not title:  # the page's first top-level heading
         title = next((b["text"] for b in blocks
                       if b["type"] == "heading" and b["level"] == 1), "")
+    title = title.removeprefix(site.get("title_prefix", "")).strip()
     links = [{"url": u, "text": t} for u, t in content_links(html, url, site)]
     return Document(url=url, site=site_name, title=title, blocks=blocks,
                     recipe=recipe, links=links, scraped_at=scraped_at)

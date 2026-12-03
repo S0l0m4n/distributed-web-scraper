@@ -34,7 +34,7 @@ def make(html):
 
 def test_wikibooks_recipe_fields_come_from_its_blocks():
     doc = wikibooks_doc()
-    assert doc.title == "Cookbook:Guacamole I"
+    assert doc.title == "Guacamole I"  # the heading says "Cookbook:Guacamole I"
     assert len(doc.recipe.ingredients) == 9
     assert doc.recipe.ingredients[:2] == ["4 avocados", "2 tablespoons pico de gallo"]
     assert doc.recipe.total_min == 10
@@ -114,6 +114,13 @@ def test_escapes_missing_their_backslash_are_repaired():
     doc = make(page("<h1>Fricassee</h1>", jsonld))
     assert doc.title == 'Creamy Vegan "Chicken" Fricassee'
     assert doc.recipe.ingredients == ["Tofu & mushrooms"]
+
+
+def test_a_title_prefix_is_removed_only_where_the_site_sets_one():
+    html = page("<h1>Cookbook:Pancakes</h1><h2>Ingredients</h2><ul><li>Flour</li></ul>")
+    assert make(html).title == "Cookbook:Pancakes"  # no title_prefix
+    site = {"title_prefix": "Cookbook:"}
+    assert make_document(html, "https://example.com/r", "demo", site, NOW).title == "Pancakes"
 
 
 def test_wikibooks_steps_come_from_the_procedure_section():

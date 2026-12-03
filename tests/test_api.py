@@ -216,9 +216,9 @@ def test_documents_list_filters_by_site_and_removed_and_paginates(client, conn, 
         body = client.get("/documents", params=params, headers=viewer).json()
         return body["total"], [d["title"] for d in body["documents"]]
 
-    assert titles(site="wikibooks") == (2, ["Cookbook:Banana Bread I", "Cookbook:Guacamole I"])
-    assert titles(site="wikibooks", page_size=1, page=2) == (2, ["Cookbook:Guacamole I"])
-    assert titles(removed=True) == (1, ["Cookbook:Banana Bread I"])
+    assert titles(site="wikibooks") == (2, ["Banana Bread I", "Guacamole I"])
+    assert titles(site="wikibooks", page_size=1, page=2) == (2, ["Guacamole I"])
+    assert titles(removed=True) == (1, ["Banana Bread I"])
     assert titles(removed=False)[0] == 2
 
 
@@ -274,7 +274,7 @@ def test_search_matches_word_stems_and_highlights_them(client, conn, viewer):
         body = search(client, viewer, q=q)
         assert body["total"] == 1
         hit = body["results"][0]
-        assert (hit["id"], hit["title"]) == (page_id, "Cookbook:Guacamole I")
+        assert (hit["id"], hit["title"]) == (page_id, "Guacamole I")
         assert "<mark>avocados</mark>" in hit["snippet"].lower()
 
 
