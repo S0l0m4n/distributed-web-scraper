@@ -7,7 +7,7 @@ import json
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from ui import client
+from ui import client, login
 from ui.safe import md, md_snippet, original_page, resizer_hash
 
 APP = "../ui/app.py"  # relative to this file
@@ -148,6 +148,7 @@ def fake_api(monkeypatch):
     FakeApi.calls, FakeApi.expired = [], False
     monkeypatch.setattr(client, "Api", FakeApi)
     monkeypatch.setattr(client, "login", fake_login)
+    monkeypatch.setattr(login, "saved_token", lambda: None)  # no cookie, unless a test sets one
 
 
 def run(role=None, view=None, **query):
@@ -189,6 +190,34 @@ def test_login_offers_both_users_and_refuses_a_wrong_password():
     at.button[0].click().run()
     assert at.session_state["role"] == "admin"
     assert texts(at.header) == ["Dashboard"]
+
+
+def cookie_scripts(at):
+    return [e.proto.body for e in at.get("html")]
+
+
+def test_a_refresh_logs_in_from_the_cookie_and_log_out_deletes_it(monkeypatch):
+    token = token_for("admin")
+    monkeypatch.setattr(login, "saved_token", lambda: token)  # a refreshed tab
+    at = run()
+    assert at.session_state["role"] == "admin"
+    assert texts(at.header) == ["Dashboard"]
+    assert f"recipe_token={token}; max-age=" in cookie_scripts(at)[0]  # kept while logged in
+
+    labelled(at.button, "Log out").click().run()
+    assert "token" not in at.session_state  # the cookie read at the start doesn't count now
+    assert "recipe_token=; max-age=0" in cookie_scripts(at)[0]  # deleted from the browser
+
+
+def test_an_expired_or_broken_cookie_is_ignored(monkeypatch):
+    expired = base64.urlsafe_b64encode(json.dumps(
+        {"sub": "admin", "role": "admin", "exp": 1}).encode()).decode().rstrip("=")
+    for cookie in (f"e30.{expired}.sig", "not a token"):
+        monkeypatch.setattr(login, "saved_token", lambda: cookie)
+        at = run()
+        assert not at.exception
+        assert "token" not in at.session_state
+        assert labelled(at.selectbox, "User")  # the login screen
 
 
 def test_an_expired_session_goes_back_to_the_login_screen():

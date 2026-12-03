@@ -116,6 +116,14 @@ is as tall as the page and the UI scrolls as one. An earlier version loaded the 
 URL, which isolates it from the UI completely, but then the frame can't be measured and the page
 scrolls inside a small window.
 
+**Staying logged in after a refresh:** Streamlit keeps a tab's state on the server, and a
+refresh starts a new session with none, so the login token is also kept in a browser cookie
+(`SameSite=Strict`, expiring with the token, deleted on Log out). Streamlit can read cookies but not
+set them, so a one-line script sets it, which means it can't be `HttpOnly`: any script running in
+the UI's page could read it. The original-page frame shares the UI's origin, so this relies on the
+two layers above (active content stripped, the policy allowing only Streamlit's script). Accepted
+for a two-user internal tool; the token only reads data or starts scrapes, and expires.
+
 **Alternative not taken:** storing every page's stylesheets and images at scrape time ("save page
 complete"), for a faithful offline copy. Many more requests and much more storage, for a view used
 only to compare the original with the cleaned version.

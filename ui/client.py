@@ -50,12 +50,16 @@ def login(name, password):
     return body["access_token"]
 
 
-def token_role(token):
-    """The role written inside a token. Read without checking the signature: the UI only
-    uses it to choose what to show; the API checks the signature on every request."""
+def token_claims(token):
+    """What's written inside a token: {"sub": user, "role": ..., "exp": expiry}. Read
+    without checking the signature: the UI only uses it to choose what to show; the API
+    checks the signature on every request."""
     payload = token.split(".")[1]
-    claims = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
-    return claims["role"]
+    return json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
+
+
+def token_role(token):
+    return token_claims(token)["role"]
 
 
 class Api:

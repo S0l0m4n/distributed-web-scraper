@@ -4,9 +4,10 @@
 
 Streamlit runs this script again, top to bottom, after every click or input, and redraws
 the page from what it outputs. st.session_state is what survives between runs: the login
-token. Which page, search or document is open lives in the URL (/search?q=lemon,
-/document?id=7), so the browser's back and forward buttons work and a link can be shared
-within a session. The UI only talks to the API (ui/client.py).
+token (also kept in a browser cookie, so a refresh doesn't log you out). Which page,
+search or document is open lives in the URL (/search?q=lemon, /document?id=7), so the
+browser's back and forward buttons work and a link can be shared. The UI only talks to
+the API (ui/client.py).
 """
 import streamlit as st
 
@@ -19,6 +20,9 @@ PAGES = [st.Page("dashboard.py", title="Dashboard", url_path="dashboard", defaul
          st.Page("search.py", title="Search", url_path="search"),
          st.Page("document.py", title="Document", url_path="document")]
 
+if "token" not in st.session_state:
+    login.restore()  # after a refresh: the login kept in the browser's cookie
+login.cookie_script()
 logged_in = "token" in st.session_state
 page = st.navigation(PAGES, position="sidebar" if logged_in else "hidden")
 if not logged_in:

@@ -62,7 +62,8 @@ The `ui` container serves the web UI at http://localhost:8501 (started by the sa
   unless you switch that off), and its HTML source; then the version history.
 
 Pages, searches, documents and versions are in the URL, so the browser's back and forward
-buttons work. Reloading the tab asks for the login again.
+buttons work. The login is kept in a browser cookie until the token expires, so reloading
+the tab keeps you logged in; Log out deletes it.
 
 The UI only talks to the API. To run it from the laptop instead (with the API on port 8000):
 ```
