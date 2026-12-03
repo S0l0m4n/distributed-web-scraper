@@ -8,6 +8,7 @@ back button returns to the same results.
 import streamlit as st
 
 from ui.fmt import link, when
+from ui.header import header
 from ui.login import run_page
 from ui.safe import md, md_snippet
 
@@ -26,7 +27,7 @@ STYLE = """<style>
 
 
 def show(api, role):
-    st.header("Search")
+    header("Search", back=("Back to the dashboard", "dashboard.py", None))
     params = st.query_params
     q, site = params.get("q", ""), params.get("site")
     page = int(params.get("page", "1")) if params.get("page", "1").isdigit() else 1
@@ -45,6 +46,11 @@ def show(api, role):
             new["site"] = chosen
         st.query_params.from_dict(new)  # a new URL: a new entry in the browser's history
         q, site, page = new.get("q", ""), new.get("site"), 1
+    # For the document page's back button: this search, as its URL says.
+    st.session_state.last_search = {k: v for k, v in (("q", q), ("site", site)) if v}
+    if page > 1:
+        st.session_state.last_search["page"] = str(page)
+
     if q:
         found = api.search(q, site, PAGE_SIZE, (page - 1) * PAGE_SIZE)
         total, cards = found["total"], found["results"]

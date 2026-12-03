@@ -3,7 +3,8 @@ updating every few seconds. Admins can also start scrapes and retry dead jobs.""
 import streamlit as st
 
 from ui.fmt import DASH, when
-from ui.login import run_page, shows_api_errors
+from ui.header import header
+from ui.login import log_out, run_page, shows_api_errors
 
 REFRESH = 5  # seconds between updates of the live parts (polling the API)
 
@@ -26,7 +27,7 @@ def show(api, role):
     cover.markdown(LOADING.replace("BACKGROUND", "#0e1117" if dark else "#ffffff"),
                    unsafe_allow_html=True)
     try:
-        st.header("Dashboard")
+        header("Dashboard")
         numbers(api)
         if role == "admin":
             start_form(api)
@@ -35,6 +36,13 @@ def show(api, role):
             dead_letter_queue(api)
     finally:
         cover.empty()  # everything is fetched and drawn (or failed): uncover it
+    st.divider()
+    # Only here, at the bottom of the dashboard: Log out in the middle, who's logged in beside it.
+    _, button_col, user_col = st.columns([5, 1, 5], vertical_alignment="center")
+    user_col.caption(f"Logged in as **{st.session_state.user}** ({role})")
+    if button_col.button("Log out", width="stretch"):
+        log_out()
+        st.rerun()
 
 
 @st.fragment(run_every=REFRESH)  # only this part re-runs every REFRESH seconds

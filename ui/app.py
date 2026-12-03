@@ -15,24 +15,17 @@ from ui import login
 
 st.set_page_config(page_title="Recipe scraper", layout="wide")
 
-# Each page is a view file, run as a script; url_path is its address.
+# Each page is a view file, run as a script; url_path is its address. No sidebar: each page's
+# header (ui/header.py) has the search button and a back link.
 PAGES = [st.Page("dashboard.py", title="Dashboard", url_path="dashboard", default=True),
          st.Page("search.py", title="Search", url_path="search"),
-         # Not in the sidebar: a document is opened from Search (its title or Open button).
-         st.Page("document.py", title="Document", url_path="document", visibility="hidden")]
+         st.Page("document.py", title="Document", url_path="document")]
 
 if "token" not in st.session_state:
     login.restore()  # after a refresh: the login kept in the browser's cookie
-login.cookie_script()
-logged_in = "token" in st.session_state
-page = st.navigation(PAGES, position="sidebar" if logged_in else "hidden")
-if not logged_in:
+page = st.navigation(PAGES, position="hidden")
+if "token" not in st.session_state:
+    login.cookie_script()  # deletes the cookie after Log out
     login.show()  # the page the URL names opens once logged in
     st.stop()
-
-with st.sidebar:
-    st.markdown(f"Logged in as **{st.session_state.user}** ({st.session_state.role})")
-    if st.button("Log out"):
-        login.log_out()
-        st.rerun()
 page.run()

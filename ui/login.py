@@ -73,10 +73,8 @@ def cookie_script():
         value = "; max-age=0"
     else:
         return
-    # In the sidebar while logged in: an element, even an empty one, adds a gap on the page.
-    where = st.sidebar if "token" in st.session_state else st
-    where.html(f"<script>document.cookie = '{COOKIE}={value}; path=/; SameSite=Strict';"
-               "</script>", unsafe_allow_javascript=True)
+    st.html(f"<script>document.cookie = '{COOKIE}={value}; path=/; SameSite=Strict';</script>",
+            unsafe_allow_javascript=True)
 
 
 def log_out(message=None):

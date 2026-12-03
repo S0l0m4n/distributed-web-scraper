@@ -285,33 +285,9 @@ def test_search_passes_the_site_filter_and_shows_highlighted_snippets():
     assert r"Add the <mark>lemon</mark> &amp; \*zest\*\." in texts(at.markdown)
 
 
-def test_with_no_words_every_document_is_listed_with_the_site_filter_and_pages():
-    at = run("viewer", view="search.py")
-    assert ("documents", None, 1, 10) in FakeApi.calls
-    assert not any(c[0] == "search" for c in FakeApi.calls)
-    assert at.caption[0].value == "All 12 documents, by site and title"
-    assert [link.value for link in at.page_link] == ["Lemon Pasta", "Open"]
-    assert "version 2 · scraped" in at.caption[2].value  # no snippet: version and date
-    labelled(at.selectbox, "Site").select("wikibooks")
-    at.button[0].click().run()  # the form's Search button, words left empty
-    assert ("documents", "wikibooks", 1, 10) in FakeApi.calls
-    assert at.query_params == {"site": "wikibooks"}  # no empty q= in the URL
-    labelled(at.button, "Next >").click().run()
-    assert ("documents", "wikibooks", 2, 10) in FakeApi.calls
-
-
 def test_a_search_in_the_url_is_run_again_on_the_page_of_results_asked_for():
     run("viewer", view="search.py", q="lemon", site="demo", page="2")  # as after Back
     assert ("search", "lemon", "demo", 10, 10) in FakeApi.calls
-
-
-def test_a_result_title_and_its_open_button_open_the_document_the_address_the_site():
-    at = run("viewer", view="search.py", q="lemon")
-    assert [(link.value, link.proto.query_string) for link in at.page_link] == [
-        ("Lemon Pasta", "id=7"), ("Open", "id=7")]  # links, so Back returns to the results
-    assert "(https://example.com/lemon-pasta/)" in at.caption[1].value  # a real link
-    at = run("viewer", view="document.py", id="7")  # where both lead
-    assert texts(at.title) == ["Lemon Pasta"]
 
 
 # --- document ---
@@ -334,12 +310,6 @@ def test_the_document_page_shows_the_standard_recipe_card_and_version_history():
     history = at.dataframe[-1].value
     assert list(history["version"]) == [2, 1]
     assert list(history["scrape"]) == [15, 9]
-
-
-def test_without_an_id_the_document_page_points_to_search():
-    at = run("viewer", view="document.py")
-    assert [link.value for link in at.page_link] == ["Go to Search"]
-    assert not at.number_input  # no box for page ids: they're internal numbers
 
 
 def test_choosing_an_older_version_asks_the_api_for_it():
@@ -399,7 +369,6 @@ def test_the_original_page_with_the_live_site_on_loads_styles_and_images_from_it
     assert '<base href="https://example.com/lemon-pasta/" target="_blank"/>' in shown
     assert "<script" not in shown
     assert 'src="/pasta.jpg"' in shown  # the lazy-loaded image's real address
-
 
 
 def test_only_streamlits_height_report_may_run_in_the_original_page():

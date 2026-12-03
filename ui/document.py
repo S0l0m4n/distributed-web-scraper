@@ -10,6 +10,7 @@ give one), labels (left out when empty), ingredients, method.
 import streamlit as st
 
 from ui.fmt import DASH, link, minutes, when
+from ui.header import header
 from ui.login import run_page
 from ui.safe import md, original_page
 
@@ -20,11 +21,16 @@ IMAGE_WIDTH = 360  # pixels
 def show(api, role):
     page_id = number(st.query_params.get("id"))
     if page_id is None:  # a hand-typed /document URL
-        st.header("Document")
-        st.info("Open a document from Search: with no words, it lists every document.")
-        st.page_link("search.py", label="Go to Search")
+        header("Document", back=back_to_search())
+        st.info("Open a document from Search (the magnifying glass): with no words, it lists "
+                "every document.")
         return
     document(api, page_id)
+
+
+def back_to_search():
+    """The search this document was opened from (all documents if none yet)."""
+    return ("Back to the search", "search.py", st.session_state.get("last_search", {}))
 
 
 def number(text):
@@ -36,7 +42,8 @@ def document(api, page_id):
     numbers = [v["version"] for v in reversed(versions)]  # newest first
     asked = number(st.query_params.get("version"))
     version = asked if asked in numbers else numbers[0]
-    heading = st.container()  # filled once the document is loaded
+    doc = api.document(page_id, version)
+    header(md(doc["title"]), back=back_to_search(), big=True)
 
     choice_col, live_col = st.columns([1, 2], vertical_alignment="bottom")
     key = f"version-{page_id}"
@@ -46,8 +53,6 @@ def document(api, page_id):
     live = live_col.toggle(LIVE_LABEL, value=True, key="live",
                            help="Off: only what we fetched, unstyled; nothing is loaded "
                                 "from the site. On: today's styles and images from the site.")
-    doc = api.document(page_id, version)
-    heading.title(md(doc["title"]))
 
     # Only the open tab is drawn (and its images downloaded); clicking a tab re-runs the page.
     summary, full, original, source = st.tabs(
