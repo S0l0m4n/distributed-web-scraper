@@ -23,6 +23,9 @@ TIME_LABELS = {"time", "total time"}
 EXTRA_LABELS = {"difficulty"}
 # Headings that start the method section, by lower-case start ("Procedure (brief)").
 STEPS_HEADINGS = ("procedure", "method", "directions", "instructions", "preparation", "steps")
+# Some sites write \u0022 in their JSON without the backslash, so a title reads
+# 'Creamy Vegan u0022Chickenu0022 Fricassee'. Only the characters such sites escape.
+STRAY_ESCAPE = re.compile(r"u00(22|26|27|3[cC]|3[eE])")
 
 
 def make_document(html, url, site_name, site, scraped_at):
@@ -219,11 +222,12 @@ def as_list(value):
 
 
 def text(value):
-    """A JSON value as clean text: HTML entities decoded ("&amp;" to "&"), whitespace
-    collapsed. "" for None, a dict or a list."""
+    """A JSON value as clean text: HTML entities decoded ("&amp;" to "&"), stray escapes
+    repaired ("u0022" to '"'), whitespace collapsed. "" for None, a dict or a list."""
     if value is None or isinstance(value, (dict, list)):
         return ""
-    return " ".join(html_lib.unescape(str(value)).split())
+    value = STRAY_ESCAPE.sub(lambda m: chr(int(m[1], 16)), str(value))
+    return " ".join(html_lib.unescape(value).split())
 
 
 def texts(value):

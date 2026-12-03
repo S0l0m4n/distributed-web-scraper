@@ -199,7 +199,8 @@ def test_scrape_progress_shows_counts_errors_and_rejections(client, conn, viewer
     assert body["finished"] is False
     assert [(e["url"], e["error"]) for e in body["errors"]] == [("http://h/1", "HTTP 503")]
     assert [r["reason"] for r in body["rejections"]] == ["recipe.ingredients: too short"]
-    assert [s["id"] for s in client.get("/scrapes", headers=viewer).json()] == [sid]
+    listed = client.get("/scrapes", headers=viewer).json()
+    assert [(s["id"], s["error_count"], s["rejection_count"]) for s in listed] == [(sid, 1, 1)]
     assert client.get("/scrapes/999", headers=viewer).status_code == 404
 
 
@@ -297,6 +298,19 @@ def test_odd_search_input_is_not_an_error(client, conn, viewer):
     add_document(conn, GUACAMOLE, fixture_html("wikibooks_recipe.html"))
     for q in ['&|!(', '"unclosed', "-", "avocado OR"]:
         assert client.get("/search", params={"q": q}, headers=viewer).status_code == 200, q
+
+
+def test_search_ranks_ingredients_and_method_above_other_mentions(client, conn, viewer):
+    # Pages of the same length. "lemon" twice in a paragraph still ranks below once in the
+    # ingredients (which also counts once as page text), and that below the title.
+    mention = add_document(conn, "https://example.com/a", recipe_page(
+        "Soup", ["salt"], "Pairs with lemon pasta and lemon salad."), site="demo")
+    ingredient = add_document(conn, "https://example.com/b", recipe_page(
+        "Pasta", ["lemon"], "Pairs with green pasta and green salad."), site="demo")
+    title = add_document(conn, "https://example.com/c", recipe_page(
+        "Lemon", ["salt"], "Pairs with green pasta and green salad."), site="demo")
+    ids = [hit["id"] for hit in search(client, viewer, q="lemon")["results"]]
+    assert ids == [title, ingredient, mention]
 
 
 def test_search_snippets_escape_html_from_scraped_pages(client, conn, viewer):

@@ -166,6 +166,8 @@ class ScrapeSummary(BaseModel):
     jobs: dict[str, int] = Field(description="job counts by status")
     finished: bool = Field(description="no queued or running jobs left")
     finished_at: datetime | None
+    error_count: int = Field(description="jobs with an error (some later succeeded)")
+    rejection_count: int = Field(description="fetched documents that failed validation")
 
 
 class JobError(BaseModel):
@@ -193,7 +195,10 @@ class ScrapeDetail(ScrapeSummary):
 SCRAPES = f"""
 SELECT s.id, s.site, s.kind, s.max_pages, s.max_depth, s.started_at,
        {", ".join(f"count(j.id) FILTER (WHERE j.status = '{st}') AS {st}" for st in STATUSES)},
-       max(j.finished_at) AS last_finished
+       max(j.finished_at) AS last_finished,
+       count(j.id) FILTER (WHERE j.last_error IS NOT NULL) AS error_count,
+       (SELECT count(*) FROM fetches f
+        WHERE f.scrape_id = s.id AND f.rejected IS NOT NULL) AS rejection_count
 FROM scrapes s LEFT JOIN jobs j ON j.scrape_id = s.id
 """
 
@@ -436,7 +441,10 @@ def search(q: str = Query(min_length=1, description='words to find, e.g. lemon p
            site: str | None = None, limit: int = Query(10, ge=1, le=50),
            offset: int = Query(0, ge=0), conn=Depends(get_conn), user=Depends(require_viewer)):
     """Full-text search over current documents (Postgres tsvector and GIN index, English
-    word stems: "avocados" finds "avocado"), best matches first, with highlighted snippets."""
+    word stems: "avocados" finds "avocado"), best matches first, with highlighted snippets.
+    A match in the title counts most, then in the ingredients or method, then anywhere else
+    on the page; a long page doesn't win just by repeating a word (rank divided by the log
+    of its length)."""
     params = {"q": q, "site": site, "limit": limit, "offset": offset,
               "headline": f"StartSel={MARK_START}, StopSel={MARK_END}, "
                           "MaxFragments=2, MaxWords=30, MinWords=10"}
@@ -446,7 +454,7 @@ def search(q: str = Query(min_length=1, description='words to find, e.g. lemon p
         SELECT m.*, ts_headline('english', m.text, websearch_to_tsquery('english', %(q)s),
                                 %(headline)s) AS snippet
         FROM (SELECT v.page_id AS id, p.url, p.site, v.title, v.version, p.removed_at, v.text,
-                     ts_rank(v.search, query) AS rank
+                     ts_rank(v.search, query, 1) AS rank
               {SEARCH_MATCHES}
               ORDER BY rank DESC, v.page_id LIMIT %(limit)s OFFSET %(offset)s) AS m
         ORDER BY m.rank DESC, m.id""", params)

@@ -50,13 +50,18 @@ Web UI
 ------
 The `ui` container serves the web UI at http://localhost:8501 (started by the same
 `docker compose up` command). Log in as `admin` or `viewer` with the passwords from `.env`.
-- **Dashboard:** queue, running and dead jobs, active workers, recent scrapes with progress, and
-  each scrape's errors and rejected documents, updating every 5 s. Admins also get **Start a
-  scrape** and the **Dead-letter queue** with a Retry button per job.
-- **Search:** keywords with an optional site filter; **Open** shows the document.
-- **Document:** the recipe in one standard layout for every site, the full cleaned page, the
-  original page as fetched (scripts removed; styles and images from the live site unless you
-  switch that off), its HTML source, and the version history.
+- **Dashboard:** queue, running and dead jobs, active workers, recent scrapes with progress, the
+  errors and rejected documents of scrapes that have any, and the workers, updating every 5 s.
+  Admins also get **Start a scrape** and the **Dead-letter queue** with a Retry button per job.
+- **Search:** keywords with an optional site filter. A result's title and its Open button open
+  the document; its address opens the page on the site. Title matches rank highest, then
+  ingredients and method, then the rest of the page.
+- **Document:** tabs for the recipe in one standard layout for every site, the full cleaned
+  page, the original page as fetched (scripts removed; styles and images from the live site
+  unless you switch that off), and its HTML source; then the version history.
+
+Pages, searches, documents and versions are in the URL, so the browser's back and forward
+buttons work. Reloading the tab asks for the login again.
 
 The UI only talks to the API. To run it from the laptop instead (with the API on port 8000):
 ```

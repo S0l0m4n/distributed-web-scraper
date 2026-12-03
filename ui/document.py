@@ -1,63 +1,78 @@
-"""The document page: one recipe in our standard layout, the original page as fetched,
-its HTML source, and the version history.
+"""The document page: one recipe in our standard layout, the full cleaned page, the
+original page as fetched, its HTML source, and the version history.
 
-Every recipe uses the same card, in the same order: facts (a dash when the page didn't give
-one), labels (left out when empty), ingredients, method. The rest of the cleaned page
-follows in "Full cleaned page".
+Which document and version is open lives in the URL (/document?id=7&version=1), so the
+browser's back button returns to the previous one.
+
+Every recipe uses the same summary, in the same order: facts (a dash when the page didn't
+give one), labels (left out when empty), ingredients, method.
 """
-import base64
-
 import streamlit as st
 
 from ui.fmt import DASH, link, minutes, when
-from ui.login import shows_api_errors
+from ui.login import run_page
 from ui.safe import md, original_page
 
 LIVE_LABEL = "Load styles and images from the live site"
-FRAME_HEIGHT = 900  # pixels; the original page scrolls inside its frame
+IMAGE_WIDTH = 360  # pixels
 
 
 def show(api, role):
-    page_id = st.session_state.get("doc_id")
+    page_id = number(st.query_params.get("id"))
     if page_id is None:
         st.header("Document")
-        st.info("Open a document from Search, or by its page id below.")
-    with st.expander("Open by page id", expanded=page_id is None):
+        st.info("Open a document from Search, or by its page id:")
         with st.form("open_by_id"):
-            typed = st.number_input("Page id", min_value=1, step=1, value=page_id or 1)
+            typed = st.number_input("Page id", min_value=1, step=1)
             if st.form_submit_button("Open"):
-                page_id = st.session_state.doc_id = int(typed)
-    if page_id is not None:
-        document(api, page_id)
+                st.query_params.from_dict({"id": str(int(typed))})
+                st.rerun()
+        return
+    document(api, page_id)
 
 
-@shows_api_errors
+def number(text):
+    return int(text) if text and text.isdigit() else None
+
+
 def document(api, page_id):
     versions = api.versions(page_id)  # oldest first
-    newest = versions[-1]["version"]
-    heading = st.container()  # filled once the chosen version is known
+    numbers = [v["version"] for v in reversed(versions)]  # newest first
+    asked = number(st.query_params.get("version"))
+    version = asked if asked in numbers else numbers[0]
+    heading = st.container()  # filled once the document is loaded
+
     choice_col, live_col = st.columns([1, 2], vertical_alignment="bottom")
-    version = choice_col.selectbox(
-        "Version", [v["version"] for v in reversed(versions)], key=f"version-{page_id}",
-        format_func=lambda n: f"{n} (newest)" if n == newest else str(n))
+    key = f"version-{page_id}"
+    st.session_state[key] = version  # the URL decides; the box only shows it
+    choice_col.selectbox("Version", numbers, key=key, on_change=choose_version, args=(key,),
+                         format_func=lambda n: f"{n} (newest)" if n == numbers[0] else str(n))
     live = live_col.toggle(LIVE_LABEL, value=True, key="live",
                            help="Off: only what we fetched, unstyled; nothing is loaded "
                                 "from the site. On: today's styles and images from the site.")
     doc = api.document(page_id, version)
     heading.title(md(doc["title"]))
 
-    cleaned, original, source = st.tabs(["Cleaned", "Original page", "HTML source"])
-    with cleaned:
-        recipe_card(doc, live)
-        with st.expander("Full cleaned page"):
+    # Only the open tab is drawn (and its images downloaded); clicking a tab re-runs the page.
+    summary, full, original, source = st.tabs(
+        ["Summary", "Full cleaned page", "Original page", "HTML source"],
+        key="tab", on_change="rerun")
+    if summary.open:
+        with summary:
+            recipe_summary(doc, live)
+    if full.open:
+        with full:
             show_blocks(doc["blocks"], live)
-    raw = raw_page(api, page_id, doc["scrape_id"])
-    with original:
-        st.caption(f"Fetched {when(raw['fetched_at'])} in scrape {raw['scrape_id']}, "
-                   f"HTTP {raw['status_code']}. Scripts removed.")
-        st.iframe(data_url(original_page(raw["html"], raw["url"], live)), height=FRAME_HEIGHT)
-    with source:
-        st.code(raw["html"], language="html")
+    if original.open:
+        raw = raw_page(api, page_id, doc["scrape_id"])
+        with original:
+            st.caption(f"Fetched {when(raw['fetched_at'])} in scrape {raw['scrape_id']}, "
+                       f"HTTP {raw['status_code']}. Scripts removed.")
+            # As tall as the page itself: the whole UI scrolls as one, header out of the way.
+            st.iframe(original_page(raw["html"], raw["url"], live), height="content")
+    if source.open:
+        with source:
+            st.code(raw_page(api, page_id, doc["scrape_id"])["html"], language="html")
 
     st.subheader("Version history")
     st.dataframe([{"version": v["version"], "scraped": when(v["scraped_at"]),
@@ -65,10 +80,9 @@ def document(api, page_id):
                   for v in reversed(versions)], hide_index=True)
 
 
-def data_url(page_html):
-    """The page as a data: URL. The browser gives a frame loaded from one a sealed-off
-    origin: even a script that slipped through couldn't reach the UI page around it."""
-    return "data:text/html;charset=utf-8;base64," + base64.b64encode(page_html.encode()).decode()
+def choose_version(key):
+    """A version picked in the box goes into the URL (a new entry in the history)."""
+    st.query_params["version"] = str(st.session_state[key])
 
 
 def raw_page(api, page_id, scrape_id):
@@ -80,7 +94,7 @@ def raw_page(api, page_id, scrape_id):
     return cache[(page_id, scrape_id)]
 
 
-def recipe_card(doc, live):
+def recipe_summary(doc, live):
     recipe = doc["recipe"]
     st.markdown(f"{md(doc['site'])} · {link(doc['url'])} · version {doc['version']} · "
                 f"scraped {when(doc['scraped_at'])}")
@@ -103,10 +117,10 @@ def recipe_card(doc, live):
     st.subheader("Ingredients")
     st.markdown("\n".join(f"- {md(item)}" for item in recipe["ingredients"]))
     st.subheader("Method")
-    if recipe["steps"]:
+    if recipe.get("steps"):
         st.markdown("\n".join(f"{n}. {md(step)}" for n, step in enumerate(recipe["steps"], 1)))
     else:
-        st.caption("No method found on this page; see Full cleaned page below.")
+        st.caption("No method found on this page; see the Full cleaned page tab.")
 
     if recipe["image_url"]:
         show_image(recipe["image_url"], "Photo", live)
@@ -144,6 +158,10 @@ def table_rows(header, rows):
 def show_image(src, alt, live):
     """The image itself with the live site on; otherwise only its address."""
     if live:
-        st.image(src, caption=alt or None, width=360)
+        st.image(src, caption=alt or None, width=IMAGE_WIDTH)
     else:
         st.markdown(f"Image: {md(alt) if alt else 'no description'} ({link(src, 'address')})")
+
+
+if __name__ == "__main__":  # run as a page of ui/app.py
+    run_page(show)

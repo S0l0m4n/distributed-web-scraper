@@ -74,16 +74,19 @@ distributed-web-scraper/
 ├── ui/                     # the web UI (Streamlit): `python -m streamlit run ui/app.py`; talks only to the API
 │   ├── Dockerfile          # the UI's own image: python:3.12-slim + ui/requirements.txt + ui/
 │   ├── __init__.py         # empty; marks ui/ as a package
-│   ├── app.py              # entry point: login gate, sidebar (view, log out), runs the chosen view
+│   ├── app.py              # entry point: pages and their URLs (back/forward work), login gate, log out
 │   ├── client.py           # every API call (requests); ApiError, SessionExpired (401); the role in a token
 │   ├── dashboard.py        # live (every 5 s): queue, workers, scrape progress, errors and rejections;
 │   │                       # admins: start a scrape, dead-letter queue with Retry
-│   ├── document.py         # standard recipe card, full cleaned page, original page, HTML source, versions
+│   ├── document.py         # tabs: recipe summary, full cleaned page, original page (full height), HTML source;
+│   │                       # versions; id and version in the URL
 │   ├── fmt.py              # times in local time, minutes, safe Markdown links
 │   ├── login.py            # login screen (user dropdown), log out, expired token back to login
 │   ├── requirements.txt    # streamlit, requests, beautifulsoup4 (the UI image only)
-│   ├── safe.py             # scraped text as plain Markdown; fetched pages without scripts, live site on/off
-│   └── search.py           # keywords, site filter, highlighted snippets, pages of 10, Open
+│   ├── safe.py             # scraped text as plain Markdown; fetched pages without scripts (policy allows only
+│   │                       # Streamlit's height script, by hash), live site on/off
+│   └── search.py           # keywords, site filter, highlighted snippets, pages of 10; search in the URL;
+│                           # title opens the document, address opens the site
 ├── .dockerignore           # keeps .env, .venv, .git and caches out of the image
 ├── .env.example            # template for .env: Postgres settings, JWT_SECRET, ADMIN_PASSWORD, VIEWER_PASSWORD
 ├── .gitignore              # .env, .venv/, __pycache__/, other files to ignore

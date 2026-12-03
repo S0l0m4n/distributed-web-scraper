@@ -110,9 +110,20 @@ images (fetching those would mean 10-30 more requests per page against the sites
 So the UI can show the fetched HTML in two ways, with a switch: unstyled, loading nothing from the
 site; or (the default) dressed in the live site's current styles and images, the HTML still ours.
 Scraped pages are untrusted, so before display the UI removes scripts, frames, event handlers and
-`javascript:` links, adds a Content-Security-Policy that forbids scripts, and loads the page as a
-`data:` URL, which the browser isolates from the UI page: three independent layers.
+`javascript:` links, and adds a Content-Security-Policy that blocks every script except one:
+Streamlit's own script that measures the page's height (allowed by its SHA-256 hash), so the frame
+is as tall as the page and the UI scrolls as one. An earlier version loaded the page as a `data:`
+URL, which isolates it from the UI completely, but then the frame can't be measured and the page
+scrolls inside a small window.
 
 **Alternative not taken:** storing every page's stylesheets and images at scrape time ("save page
 complete"), for a faithful offline copy. Many more requests and much more storage, for a view used
 only to compare the original with the cleaned version.
+
+## Search ranking
+
+Postgres full-text search with weights: a match in the **title** counts most (A), then in the
+**ingredients or method** (B), then anywhere else on the page (C). So a recipe with "lemon" in
+its ingredients ranks above a page that only says "pairs perfectly with lemon pasta". The rank is
+divided by the log of the page's length, so long blog posts don't win by repeating a word. The
+weighted index is computed by Postgres from the stored recipe fields (`jsonb_to_tsvector`).

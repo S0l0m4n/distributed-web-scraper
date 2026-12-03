@@ -8,7 +8,7 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 from ui import client
-from ui.safe import md, md_snippet, original_page
+from ui.safe import md, md_snippet, original_page, resizer_hash
 
 APP = "../ui/app.py"  # relative to this file
 
@@ -28,7 +28,11 @@ def fake_login(name, password):
 SCRAPE = {"id": 14, "site": "wikibooks", "kind": "full", "max_pages": 100, "max_depth": 1,
           "started_at": "2026-12-03T12:02:00+00:00", "finished": False, "finished_at": None,
           "jobs": {"queued": 30, "running": 2, "done": 60, "skipped": 5, "removed": 0,
-                   "dead": 3}}
+                   "dead": 3}, "error_count": 4, "rejection_count": 1}
+CLEAN_SCRAPE = {**SCRAPE, "id": 13, "finished": True, "finished_at": "2026-12-03T11:00:00+00:00",
+                "error_count": 0, "rejection_count": 0,
+                "jobs": {"queued": 0, "running": 0, "done": 10, "skipped": 0, "removed": 0,
+                         "dead": 0}}
 
 VERSIONS = [  # oldest first, as the API returns them
     {"version": 1, "content_hash": "91bc" * 16, "title": "Lemon Pasta",
@@ -82,7 +86,7 @@ class FakeApi:
         return ["life-and-lemons", "wikibooks"]
 
     def scrapes(self):
-        return [SCRAPE]
+        return [SCRAPE, CLEAN_SCRAPE]
 
     def scrape(self, scrape_id):
         return {**SCRAPE, "errors": [{"job_id": 3, "url": "https://example.com/bad",
@@ -125,6 +129,7 @@ class FakeApi:
         return document(version or 2)
 
     def raw_page(self, page_id, scrape_id=None):
+        FakeApi.calls.append(("raw_page", page_id, scrape_id))
         return {"page_id": page_id, "url": "https://example.com/lemon-pasta/", "site": "demo",
                 "removed_at": None, "fetch_id": 1, "scrape_id": scrape_id, "status_code": 200,
                 "fetched_at": "2026-12-03T12:05:00+00:00", "rejected": None,
@@ -138,16 +143,19 @@ def fake_api(monkeypatch):
     monkeypatch.setattr(client, "login", fake_login)
 
 
-def run(role=None, **state):
-    """Run the app once, logged in as `role` (or not logged in), with extra session state."""
+def run(role=None, view=None, **query):
+    """Run the app logged in as `role` (or not logged in), on `view` (a view file such as
+    "search.py"; default: the dashboard), with these query parameters in the URL."""
     at = AppTest.from_file(APP, default_timeout=30)
     if role:
         at.session_state["token"] = token_for(role)
         at.session_state["user"] = role
         at.session_state["role"] = role
-    for key, value in state.items():
-        at.session_state[key] = value
-    return at.run()
+    at.query_params.update(query)
+    at.run()
+    if view:
+        at.switch_page(view).run()
+    return at
 
 
 def labelled(widgets, label):
@@ -191,11 +199,27 @@ def test_a_viewer_sees_progress_queue_workers_and_errors_but_no_admin_controls()
         ("Queue", "30"), ("Running", "2"), ("Dead", "3"), ("Active workers", "2")]
     scrapes = at.dataframe[0].value
     assert (scrapes["id"][0], scrapes["jobs"][0], scrapes["progress"][0]) == (14, "68/100", 0.68)
-    errors, rejections = at.dataframe[1].value, at.dataframe[2].value
+    assert list(scrapes["errors"]) == [4, 0]
+    # Only scrapes with errors or rejected documents can be picked
+    assert labelled(at.selectbox, "Scrape").options == ["14 · wikibooks"]
+    errors, rejections, workers = (d.value for d in at.dataframe[1:4])
     assert errors["error"][0] == "HTTP 503"
     assert rejections["reason"][0] == "recipe.ingredients: too short"
+    assert list(workers["worker"]) == ["a1-7"]
+    assert not at.expander  # nothing folded away
     assert "Start a scrape" not in texts(at.subheader)
     assert "Dead-letter queue" not in texts(at.subheader)
+
+
+def test_the_loading_cover_is_gone_once_the_dashboard_is_drawn():
+    at = run("viewer")
+    assert texts(at.header) == ["Dashboard"]
+    assert not [m for m in texts(at.markdown) if "position: fixed" in m]
+
+
+def test_an_admin_sees_start_a_scrape_above_the_recent_scrapes():
+    subheaders = texts(run("admin").subheader)
+    assert subheaders.index("Start a scrape") < subheaders.index("Recent scrapes")
 
 
 def test_an_admin_starts_a_scrape_and_retries_a_dead_job():
@@ -215,26 +239,34 @@ def test_an_admin_starts_a_scrape_and_retries_a_dead_job():
 # --- search ---
 
 def test_search_passes_the_site_filter_and_shows_highlighted_snippets():
-    at = run("viewer", view="Search")
+    at = run("viewer", view="search.py")
     at.text_input[0].input("lemon")
     labelled(at.selectbox, "Site").select("wikibooks")
     labelled(at.button, "Search").click().run()
     assert ("search", "lemon", "wikibooks", 10, 0) in FakeApi.calls
+    assert (at.query_params["q"], at.query_params["site"]) == ("lemon", "wikibooks")  # in the URL
     # <mark> kept for the highlight; Markdown in the scraped text shown as written
     assert r"Add the <mark>lemon</mark> &amp; \*zest\*\." in texts(at.markdown)
 
 
-def test_open_on_a_search_result_shows_that_document():
-    at = run("viewer", view="Search", search={"q": "lemon", "site": None, "page": 0})
-    at.button(key="open-7").click().run()
-    assert at.session_state["view"] == "Document"
+def test_a_search_in_the_url_is_run_again_on_the_page_of_results_asked_for():
+    run("viewer", view="search.py", q="lemon", site="demo", page="2")  # as after Back
+    assert ("search", "lemon", "demo", 10, 10) in FakeApi.calls
+
+
+def test_a_result_title_and_its_open_button_open_the_document_the_address_the_site():
+    at = run("viewer", view="search.py", q="lemon")
+    assert [(link.value, link.proto.query_string) for link in at.page_link] == [
+        ("Lemon Pasta", "id=7"), ("Open", "id=7")]  # links, so Back returns to the results
+    assert "(https://example.com/lemon-pasta/)" in at.caption[1].value  # a real link
+    at = run("viewer", view="document.py", id="7")  # where both lead
     assert texts(at.title) == ["Lemon Pasta"]
 
 
 # --- document ---
 
 def test_the_document_page_shows_the_standard_recipe_card_and_version_history():
-    at = run("viewer", view="Document", doc_id=7)
+    at = run("viewer", view="document.py", id="7")
     assert texts(at.title) == ["Lemon Pasta"]
     assert [(m.label, m.value) for m in at.metric] == [
         ("Serves", "4"), ("Prep", "—"), ("Cook", "15 min"), ("Total", "25 min")]
@@ -245,6 +277,8 @@ def test_the_document_page_shows_the_standard_recipe_card_and_version_history():
     assert "1. Boil the pasta\\.\n2. Add the \\*lemon\\*\\." in shown
     assert "https://example.com/lemon-pasta/" in " ".join(shown)  # the source URL
     assert at.toggle(key="live").value is True  # live styles and images on by default
+    assert [t.label for t in at.tabs] == ["Summary", "Full cleaned page", "Original page",
+                                          "HTML source"]
 
     history = at.dataframe[-1].value
     assert list(history["version"]) == [2, 1]
@@ -252,15 +286,28 @@ def test_the_document_page_shows_the_standard_recipe_card_and_version_history():
 
 
 def test_choosing_an_older_version_asks_the_api_for_it():
-    at = run("viewer", view="Document", doc_id=7)
+    at = run("viewer", view="document.py", id="7")
     labelled(at.selectbox, "Version").select(1).run()
+    assert at.query_params["version"] == "1"  # in the URL: Back returns to version 2
     assert ("document", 7, 1) in FakeApi.calls
     assert "version 1" in " ".join(texts(at.markdown))
 
 
+def test_only_the_open_tab_is_drawn():
+    at = run("viewer", view="document.py", id="7")
+    assert at.metric and not at.get("iframe")  # Summary open; the original page isn't loaded
+    assert not any(c[0] == "raw_page" for c in FakeApi.calls)
+    at.session_state["tab"] = "Original page"
+    at.run()
+    assert at.get("iframe") and not at.metric
+    assert ("raw_page", 7, 15) in FakeApi.calls
+
+
 def test_cleaned_blocks_keep_tables_with_their_header():
-    at = run("viewer", view="Document", doc_id=7)
-    table = at.dataframe[0].value  # in Full cleaned page
+    at = run("viewer", view="document.py", id="7")
+    at.session_state["tab"] = "Full cleaned page"
+    at.run()
+    table = at.dataframe[0].value
     assert list(table.columns) == ["Ingredient", "Weight"]
     assert list(table["Weight"]) == ["200 g", ""]  # a short row is padded
 
@@ -283,14 +330,24 @@ PAGE = """<html><head><meta http-equiv="refresh" content="0; url=https://evil.ex
 def test_the_original_page_runs_no_scripts_and_loads_nothing_with_the_live_site_off():
     shown = original_page(PAGE, "https://example.com/lemon-pasta/", live=False)
     for gone in ("<script", "alert(1)", "onclick", "onload", "javascript:", "<iframe",
-                 "refresh", "<base"):
+                 "refresh"):
         assert gone not in shown
     assert "default-src 'none'" in shown  # the browser may load nothing from outside
+    assert '<base href="https://example.com/lemon-pasta/"' in shown  # links go to the site
     assert "Lemon Pasta" in shown and 'href="/other/"' in shown  # the content stays
 
 
 def test_the_original_page_with_the_live_site_on_loads_styles_and_images_from_it():
     shown = original_page(PAGE, "https://example.com/lemon-pasta/", live=True)
     assert '<base href="https://example.com/lemon-pasta/" target="_blank"/>' in shown
-    assert "script-src 'none'" in shown and "<script" not in shown
+    assert "<script" not in shown
     assert 'src="/pasta.jpg"' in shown  # the lazy-loaded image's real address
+
+
+
+def test_only_streamlits_height_report_may_run_in_the_original_page():
+    # Found in the installed Streamlit: without it the frame can't grow to the page's height.
+    assert resizer_hash().startswith("'sha256-")
+    for live in (True, False):
+        shown = original_page(PAGE, "https://example.com/lemon-pasta/", live)
+        assert f"script-src {resizer_hash()}" in shown

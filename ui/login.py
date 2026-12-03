@@ -51,3 +51,9 @@ def shows_api_errors(view):
         except client.ApiError as e:
             st.error(f"The API answered: {e.detail}")
     return wrapper
+
+
+def run_page(view):
+    """Run a view as the logged-in user (each view file ends with this, as a page of
+    ui/app.py)."""
+    shows_api_errors(view)(client.Api(st.session_state.token), st.session_state.role)

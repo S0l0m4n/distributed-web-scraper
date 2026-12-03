@@ -5,7 +5,17 @@ import os
 import psycopg
 from dotenv import load_dotenv
 
-SCHEMA = """
+# Full-text search: word stems of the title (weight A, ranks highest), the recipe's
+# ingredients and method (B), and the rest of the page's text (C). So "lemon" in the
+# ingredients ranks above "pairs perfectly with lemon pasta" in a blog paragraph.
+# "pancakes" and "pancake" share a stem.
+SEARCH_EXPRESSION = """
+    setweight(to_tsvector('english', title), 'A') ||
+    setweight(jsonb_to_tsvector('english', coalesce(recipe->'ingredients', '[]') ||
+                                           coalesce(recipe->'steps', '[]'), '["string"]'), 'B') ||
+    setweight(to_tsvector('english', text), 'C')"""
+
+SCHEMA = f"""
 -- One URL we know about, across all scrapes. Its raw fetches and cleaned
 -- versions hang off it (tables below).
 CREATE TABLE IF NOT EXISTS pages (
@@ -85,17 +95,13 @@ CREATE TABLE IF NOT EXISTS document_versions (
     fetch_id     INTEGER NOT NULL REFERENCES fetches (id),  -- the raw HTML it came from
     created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
     text         TEXT NOT NULL DEFAULT '',       -- plain text of the blocks, for search
-    -- Full-text search: word stems of the title (weight A, ranks higher) and text (B),
-    -- kept up to date by Postgres itself. "pancakes" and "pancake" share a stem.
-    search       TSVECTOR GENERATED ALWAYS AS (
-                     setweight(to_tsvector('english', title), 'A') ||
-                     setweight(to_tsvector('english', text), 'B')) STORED,
+    -- Full-text search (SEARCH_EXPRESSION), kept up to date by Postgres itself.
+    search       TSVECTOR GENERATED ALWAYS AS ({SEARCH_EXPRESSION}) STORED,
     UNIQUE (page_id, version)
 );
 ALTER TABLE document_versions ADD COLUMN IF NOT EXISTS text TEXT NOT NULL DEFAULT '';
 ALTER TABLE document_versions ADD COLUMN IF NOT EXISTS search TSVECTOR GENERATED ALWAYS AS (
-    setweight(to_tsvector('english', title), 'A') ||
-    setweight(to_tsvector('english', text), 'B')) STORED;
+    {SEARCH_EXPRESSION}) STORED;
 -- GIN index: from each word stem to the versions containing it, like a book's index.
 CREATE INDEX IF NOT EXISTS document_versions_search ON document_versions USING GIN (search);
 
@@ -176,4 +182,23 @@ def create_tables(conn):
     """
     with conn.transaction():
         conn.execute("SELECT pg_advisory_xact_lock(%s)", (SCHEMA_LOCK,))
+        drop_old_search_column(conn)
         conn.execute(SCHEMA)
+
+
+# The search column's formula as Postgres stores it, if the column exists.
+SEARCH_FORMULA = """
+SELECT pg_get_expr(d.adbin, d.adrelid)
+FROM pg_attrdef d JOIN pg_attribute a ON a.attrelid = d.adrelid AND a.attnum = d.adnum
+WHERE d.adrelid = to_regclass('document_versions') AND a.attname = 'search'
+"""
+
+
+def drop_old_search_column(conn):
+    """A search column made by an older SEARCH_EXPRESSION (title and text only) is
+    dropped, with its index; SCHEMA then adds it back with today's formula, computed for
+    every existing version. Postgres 16 can't change a generated column's formula in place."""
+    row = conn.execute(SEARCH_FORMULA).fetchone()
+    if row and "jsonb_to_tsvector" not in row[0]:
+        # CASCADE: the current_versions view uses the column; SCHEMA recreates the view.
+        conn.execute("ALTER TABLE document_versions DROP COLUMN search CASCADE")

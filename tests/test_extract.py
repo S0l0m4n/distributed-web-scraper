@@ -107,6 +107,15 @@ def test_steps_from_embedded_data_plain_steps_and_sections():
         "Stir the chia seeds & milk.", "Chill overnight.", "Top with fruit.", "Serve."]
 
 
+def test_escapes_missing_their_backslash_are_repaired():
+    # As on Life & Lemons: the site wrote \u0022 (a ") without the backslash.
+    jsonld = {"@type": "Recipe", "name": "Creamy Vegan u0022Chickenu0022 Fricassee",
+              "recipeIngredient": ["Tofu u0026 mushrooms"]}
+    doc = make(page("<h1>Fricassee</h1>", jsonld))
+    assert doc.title == 'Creamy Vegan "Chicken" Fricassee'
+    assert doc.recipe.ingredients == ["Tofu & mushrooms"]
+
+
 def test_wikibooks_steps_come_from_the_procedure_section():
     steps = wikibooks_doc().recipe.steps
     assert len(steps) == 7
