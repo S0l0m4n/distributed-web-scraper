@@ -53,9 +53,10 @@ The `ui` container serves the web UI at http://localhost:8501 (started by the sa
 - **Dashboard:** queue, running and dead jobs, active workers, recent scrapes with progress, the
   errors and rejected documents of scrapes that have any, and the workers, updating every 5 s.
   Admins also get **Start a scrape** and the **Dead-letter queue** with a Retry button per job.
-- **Search:** keywords with an optional site filter. A result's title and its Open button open
-  the document; its address opens the page on the site. Title matches rank highest, then
-  ingredients and method, then the rest of the page.
+- **Search:** keywords with an optional site filter; with no words, every document is listed
+  (by site, then title). A result's title and its Open button open the document; its address
+  opens the page on the site. Title matches rank highest, then ingredients and method, then
+  the rest of the page.
 - **Document:** tabs for the recipe in one standard layout for every site, the full cleaned
   page, the original page as fetched (scripts removed; styles and images from the live site
   unless you switch that off), and its HTML source; then the version history.

@@ -114,6 +114,13 @@ class FakeApi:
         FakeApi.calls.append(("retry", job_id))
         return {"id": job_id, "status": "queued"}
 
+    def documents(self, site=None, page=1, page_size=10):
+        FakeApi.calls.append(("documents", site, page, page_size))
+        return {"total": 12, "page": page, "page_size": page_size, "documents": [
+            {"id": 7, "url": "https://example.com/lemon-pasta/", "site": "demo",
+             "title": "Lemon Pasta", "version": 2, "content_hash": "3fa2" * 16,
+             "scraped_at": "2026-12-03T12:05:00+00:00", "removed_at": None}]}
+
     def search(self, q, site=None, limit=10, offset=0):
         FakeApi.calls.append(("search", q, site, limit, offset))
         return {"total": 1, "results": [
@@ -247,6 +254,21 @@ def test_search_passes_the_site_filter_and_shows_highlighted_snippets():
     assert (at.query_params["q"], at.query_params["site"]) == ("lemon", "wikibooks")  # in the URL
     # <mark> kept for the highlight; Markdown in the scraped text shown as written
     assert r"Add the <mark>lemon</mark> &amp; \*zest\*\." in texts(at.markdown)
+
+
+def test_with_no_words_every_document_is_listed_with_the_site_filter_and_pages():
+    at = run("viewer", view="search.py")
+    assert ("documents", None, 1, 10) in FakeApi.calls
+    assert not any(c[0] == "search" for c in FakeApi.calls)
+    assert at.caption[0].value == "All 12 documents, by site and title"
+    assert [link.value for link in at.page_link] == ["Lemon Pasta", "Open"]
+    assert "version 2 · scraped" in at.caption[2].value  # no snippet: version and date
+    labelled(at.selectbox, "Site").select("wikibooks")
+    at.button[0].click().run()  # the form's Search button, words left empty
+    assert ("documents", "wikibooks", 1, 10) in FakeApi.calls
+    assert at.query_params == {"site": "wikibooks"}  # no empty q= in the URL
+    labelled(at.button, "Next >").click().run()
+    assert ("documents", "wikibooks", 2, 10) in FakeApi.calls
 
 
 def test_a_search_in_the_url_is_run_again_on_the_page_of_results_asked_for():

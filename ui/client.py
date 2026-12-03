@@ -95,6 +95,9 @@ class Api:
     def retry(self, job_id):
         return self.post(f"/dlq/{job_id}/retry")
 
+    def documents(self, site=None, page=1, page_size=10):
+        return self.get("/documents", site=site, page=page, page_size=page_size)
+
     def search(self, q, site=None, limit=10, offset=0):
         return self.get("/search", q=q, site=site, limit=limit, offset=offset)
 

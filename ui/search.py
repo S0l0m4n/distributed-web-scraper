@@ -1,4 +1,6 @@
 """Search: keywords, an optional site filter, snippets with the matches highlighted.
+With no words, every document is listed (by site, then title), so there is always
+something to open.
 
 The search lives in the URL (/search?q=lemon&site=wikibooks&page=2), so the browser's
 back button returns to the same results.
@@ -36,21 +38,27 @@ def show(api, role):
         chosen = site_col.selectbox("Site", sites, index=sites.index(site) if site in sites else 0)
         submitted = button_col.form_submit_button("Search")
     if submitted:
-        new = {"q": typed.strip()}
+        new = {}  # no words: list every document (of the chosen site)
+        if typed.strip():
+            new["q"] = typed.strip()
         if chosen != ALL_SITES:
             new["site"] = chosen
         st.query_params.from_dict(new)  # a new URL: a new entry in the browser's history
-        q, site, page = new["q"], new.get("site"), 1
-    if not q:
-        return
+        q, site, page = new.get("q", ""), new.get("site"), 1
+    if q:
+        found = api.search(q, site, PAGE_SIZE, (page - 1) * PAGE_SIZE)
+        total, cards = found["total"], found["results"]
+        st.caption(f"{total} result{'s' if total != 1 else ''}" + (f" on {site}" if site else ""))
+    else:
+        found = api.documents(site, page, PAGE_SIZE)
+        total, cards = found["total"], found["documents"]
+        st.caption(f"All {total} document{'s' if total != 1 else ''}"
+                   + (f" on {site}" if site else "") + ", by site and title")
 
-    found = api.search(q, site, PAGE_SIZE, (page - 1) * PAGE_SIZE)
-    total = found["total"]
-    st.caption(f"{total} result{'s' if total != 1 else ''}" + (f" on {site}" if site else ""))
     st.markdown(STYLE, unsafe_allow_html=True)
     with st.container(key="results"):
-        for hit in found["results"]:
-            result(hit)
+        for card in cards:
+            result(card)
 
     pages = max(1, -(-total // PAGE_SIZE))  # rounded up
     back_col, page_col, next_col = st.columns([1, 2, 1])
@@ -60,8 +68,9 @@ def show(api, role):
 
 
 def result(hit):
-    """One result card. The title and the Open button both open the document in the UI;
-    the address opens the site itself.
+    """One card: a search result (with its snippet) or a listed document (with its version
+    and date). The title and the Open button both open the document in the UI; the address
+    opens the site itself.
 
     Open is a link styled as a button, not st.button + st.switch_page: switch_page leaves a
     stray /search?id=... entry in the browser history, so Back showed an empty search."""
@@ -71,7 +80,10 @@ def result(hit):
         text_col.page_link("document.py", label=md(hit["title"]), query_params=document)
         removed = f" · removed {when(hit['removed_at'])}" if hit["removed_at"] else ""
         text_col.caption(f"{md(hit['site'])} · {link(hit['url'])}{removed}")
-        text_col.markdown(md_snippet(hit["snippet"]), unsafe_allow_html=True)
+        if "snippet" in hit:
+            text_col.markdown(md_snippet(hit["snippet"]), unsafe_allow_html=True)
+        else:
+            text_col.caption(f"version {hit['version']} · scraped {when(hit['scraped_at'])}")
         with open_col.container(key=f"open-{hit['id']}"):
             st.page_link("document.py", label="Open", query_params=document, width="stretch")
 
