@@ -117,7 +117,7 @@ def test_swagger_labels_match_the_role_each_endpoint_needs(client):
             else:  # viewer: no label
                 assert not summary.endswith(tuple(labels.values())), (method, route.path, summary)
             roles[role] = roles.get(role, 0) + 1
-    assert roles == {"public": 2, "viewer": 8, "admin": 3}
+    assert roles == {"public": 2, "viewer": 9, "admin": 3}
 
 
 def test_viewers_cannot_use_admin_endpoints_but_admins_can_use_viewer_ones(client, viewer, admin):
@@ -129,6 +129,11 @@ def test_viewers_cannot_use_admin_endpoints_but_admins_can_use_viewer_ones(clien
 
 
 # --- health and workers ---
+
+def test_sites_lists_the_site_names(client, viewer):
+    assert client.get("/sites", headers=viewer).json() == sorted(load_sites())
+    assert "wikibooks" in client.get("/sites", headers=viewer).json()
+
 
 def test_health_is_public_and_counts_the_queue_and_active_workers(client, conn):
     sid = new_scrape(conn)

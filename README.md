@@ -25,14 +25,14 @@ Then, from the repo root:
 ruff check .      # lint
 pytest -v         # unit tests
 ```
-CI (GitHub Actions) runs the same two commands, then builds the worker image, on every push.
+CI (GitHub Actions) runs the same two commands, then builds the worker and UI images, on every push.
 
 API
 ---
 The `api` container serves the web API on port 8000. Set `JWT_SECRET`, `ADMIN_PASSWORD` and
 `VIEWER_PASSWORD` in `.env` first (see `.env.example`), then:
 ```
-docker compose up -d --build --scale worker=2         # db, 2 workers and the api
+docker compose up -d --build --scale worker=2         # db, 2 workers, the api and the ui
 ```
 - Interactive documentation: http://localhost:8000/docs. Click **Authorize**, log in as `admin`
   or `viewer`, then try any endpoint.
@@ -44,4 +44,21 @@ From the command line:
 TOKEN=$(curl -s -X POST localhost:8000/auth/login -d "username=viewer&password=<VIEWER_PASSWORD>" \
         | python -c 'import sys, json; print(json.load(sys.stdin)["access_token"])')
 curl -s -H "Authorization: Bearer $TOKEN" "localhost:8000/search?q=lemon+pasta"
+```
+
+Web UI
+------
+The `ui` container serves the web UI at http://localhost:8501 (started by the same
+`docker compose up` command). Log in as `admin` or `viewer` with the passwords from `.env`.
+- **Dashboard:** queue, running and dead jobs, active workers, recent scrapes with progress, and
+  each scrape's errors and rejected documents, updating every 5 s. Admins also get **Start a
+  scrape** and the **Dead-letter queue** with a Retry button per job.
+- **Search:** keywords with an optional site filter; **Open** shows the document.
+- **Document:** the recipe in one standard layout for every site, the full cleaned page, the
+  original page as fetched (scripts removed; styles and images from the live site unless you
+  switch that off), its HTML source, and the version history.
+
+The UI only talks to the API. To run it from the laptop instead (with the API on port 8000):
+```
+python -m streamlit run ui/app.py
 ```

@@ -144,6 +144,12 @@ def workers(conn=Depends(get_conn), user=Depends(require_viewer)):
 
 # --- scrapes ---
 
+@app.get("/sites", summary="Site names", response_model=list[str], tags=["scrapes"])
+def sites(user=Depends(require_viewer)):
+    """The sites in sites.yaml, by name: what POST /scrapes and the search filter accept."""
+    return sorted(load_sites())
+
+
 class StartScrape(BaseModel):
     site: str = Field(examples=["wikibooks"])
     kind: Literal["full", "incremental"] = "full"

@@ -36,5 +36,20 @@ services:
     restart: on-failure
     init: true
 
+  ui:
+    build:
+      context: .                   # the repo root, so the image can copy ui/
+      dockerfile: ui/Dockerfile    # its own small image: Streamlit, no scraper packages
+    environment:
+      API_URL: http://api:8000     # the UI talks only to the API, by service name
+    ports:
+      - "${UI_PORT:-8501}:8501"    # laptop port : container port; open http://localhost:8501
+    volumes:
+      - /etc/localtime:/etc/localtime:ro  # show times in the laptop's time zone
+    depends_on:
+      - api
+    restart: on-failure
+    init: true
+
 volumes:
   pgdata:

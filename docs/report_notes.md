@@ -80,8 +80,9 @@ Clean, but a new service and more compose wiring; the lock is a few lines and al
 
 - **`/scrapes` instead of `/crawls`:** the code says "scrape" throughout; the brief calls its
   paths suggestions.
-- **Two extra endpoints for the dashboard:** `GET /scrapes` (recent scrapes with progress) and
-  `GET /workers` (each worker's heartbeat, active or not).
+- **Three extra endpoints for the UI:** `GET /scrapes` (recent scrapes with progress),
+  `GET /workers` (each worker's heartbeat, active or not) and `GET /sites` (site names for the
+  dropdowns).
 - **Rejected documents** (fetched, but failing validation) are listed in `GET /scrapes/{id}` next
   to the jobs' errors: they end as `done` jobs with a stored reason, not as failures.
 - **A document's id is its page id:** a document is a page with its versions, so
@@ -94,3 +95,24 @@ Postgres' text-search parser treats anything shaped like an HTML tag as a tag: i
 and in `ts_headline` snippets. Our cleaned text rarely contains such text (the cleaner already
 removed real tags), but the API still HTML-escapes every snippet before adding its own `<mark>`
 tags, so text like "1 cup & 2 spoons < 3" can never be read as HTML by the UI.
+
+## UI: one recipe layout, and the original page
+
+**One layout for every site:** the document page shows each recipe as the same card, in the same
+order: facts (serves, prep, cook, total; a dash when the page didn't give one), labels (category,
+cuisine, tags; left out when empty), ingredients, method. This needed a `steps` field in the
+recipe, extracted from JSON-LD `recipeInstructions` or from the method section of the page
+("Procedure", "Method", ...), so the method sits in the same place whichever site it came from.
+The rest of the cleaned page follows, block by block.
+
+**The original page as fetched:** the worker stores only the page's HTML, not its stylesheets and
+images (fetching those would mean 10-30 more requests per page against the sites' rate limits).
+So the UI can show the fetched HTML in two ways, with a switch: unstyled, loading nothing from the
+site; or (the default) dressed in the live site's current styles and images, the HTML still ours.
+Scraped pages are untrusted, so before display the UI removes scripts, frames, event handlers and
+`javascript:` links, adds a Content-Security-Policy that forbids scripts, and loads the page as a
+`data:` URL, which the browser isolates from the UI page: three independent layers.
+
+**Alternative not taken:** storing every page's stylesheets and images at scrape time ("save page
+complete"), for a faithful offline copy. Many more requests and much more storage, for a view used
+only to compare the original with the cleaned version.

@@ -7,11 +7,11 @@ When a step adds, moves or removes a file, update this list in the same commit.
 distributed-web-scraper/
 ├── .github/
 │   └── workflows/
-│       └── ci.yml          # CI on every push: ruff, pytest (with a Postgres service), worker image build
+│       └── ci.yml          # CI on every push: ruff, pytest (with a Postgres service), worker and UI image builds
 ├── api/                    # the web API (FastAPI): `uvicorn api.main:app`; Swagger at /docs
 │   ├── __init__.py         # empty; marks api/ as a package
 │   ├── auth.py             # bcrypt passwords, users from .env, JWT login tokens, admin/viewer role checks
-│   └── main.py             # endpoints: login, health, workers, scrapes, raw pages, documents and versions,
+│   └── main.py             # endpoints: login, health, workers, sites, scrapes, raw pages, documents and versions,
 │                           # full-text search with highlighted snippets, dead-letter queue
 ├── docs/
 │   ├── compliance/         # what each site allows: robots.txt copies (tests read them) and terms
@@ -47,7 +47,7 @@ distributed-web-scraper/
 │   └── worker.py           # the worker loop: claim, robots.txt check, fetch, build the document; then in one
 │                           # transaction save fetch + version (or rejection), queue links, finish. Failures: retry or
 │                           # dead. Heartbeat every 5 s in the workers table
-├── tests/                  # pytest; database tests use recipes_test, wiped before every test
+├── tests/                  # pytest; database tests use recipes_test, tables built once per run, emptied per test
 │   ├── conftest.py         # fixtures: conn (empty test database), conn2 (a second "worker" connection)
 │   ├── fixtures/
 │   │   ├── wikibooks_banana_bread.html      # Cookbook:Banana Bread I, unmodified: ingredients in a table (CC BY-SA)
@@ -67,17 +67,33 @@ distributed-web-scraper/
 │   │                       # incremental scrape of known pages
 │   ├── test_store.py       # fetch overwrite per scrape, version 1 with tables and links, no new version for the same
 │   │                       # hash, version 2 keeps version 1, change back, rejection, removed pages, plain text
+│   ├── test_ui.py          # the UI with a fake API: login, roles on the dashboard, search, document page and
+│   │                       # versions; scraped text and fetched pages shown safely
 │   ├── test_urls.py        # URL normalization rules
 │   └── test_worker.py      # the worker's heartbeat in the workers table
+├── ui/                     # the web UI (Streamlit): `python -m streamlit run ui/app.py`; talks only to the API
+│   ├── Dockerfile          # the UI's own image: python:3.12-slim + ui/requirements.txt + ui/
+│   ├── __init__.py         # empty; marks ui/ as a package
+│   ├── app.py              # entry point: login gate, sidebar (view, log out), runs the chosen view
+│   ├── client.py           # every API call (requests); ApiError, SessionExpired (401); the role in a token
+│   ├── dashboard.py        # live (every 5 s): queue, workers, scrape progress, errors and rejections;
+│   │                       # admins: start a scrape, dead-letter queue with Retry
+│   ├── document.py         # standard recipe card, full cleaned page, original page, HTML source, versions
+│   ├── fmt.py              # times in local time, minutes, safe Markdown links
+│   ├── login.py            # login screen (user dropdown), log out, expired token back to login
+│   ├── requirements.txt    # streamlit, requests, beautifulsoup4 (the UI image only)
+│   ├── safe.py             # scraped text as plain Markdown; fetched pages without scripts, live site on/off
+│   └── search.py           # keywords, site filter, highlighted snippets, pages of 10, Open
 ├── .dockerignore           # keeps .env, .venv, .git and caches out of the image
 ├── .env.example            # template for .env: Postgres settings, JWT_SECRET, ADMIN_PASSWORD, VIEWER_PASSWORD
 ├── .gitignore              # .env, .venv/, __pycache__/, other files to ignore
 ├── CLAUDE.md               # working rules and context for Claude Code
 ├── Dockerfile              # one image for workers and API: python:3.12-slim + requirements + sites.yaml + code
-├── README.md               # quick start, how to run the tests, how to use the API
-├── docker-compose.yml      # services: db (postgres:16, volume pgdata), worker (scaled with --scale), api (port 8000)
+├── README.md               # quick start, how to run the tests, how to use the API and the UI
+├── docker-compose.yml      # services: db (postgres:16, volume pgdata), worker (scaled with --scale), api (port 8000),
+│                           # ui (port 8501)
 ├── pyproject.toml          # pytest and ruff settings
-├── requirements-dev.txt    # pytest, ruff, httpx (development and CI only)
+├── requirements-dev.txt    # pytest, ruff, httpx, the UI's packages (development and CI only)
 ├── requirements.txt        # requests, psycopg, python-dotenv, PyYAML, beautifulsoup4, lxml, pydantic, fastapi,
 │                           # uvicorn, PyJWT, bcrypt, python-multipart (in the image)
 └── sites.yaml              # per site: start URLs, limits, request interval, follow / pagination / exclude / documents
