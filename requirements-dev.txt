@@ -2,4 +2,5 @@
 pytest==8.3.4
 ruff==0.8.4
 httpx==0.28.1
+-r autoscaler/requirements.txt   # tests/test_autoscaler.py
 -r ui/requirements.txt   # the UI's packages, so the tests can run the UI (tests/test_ui.py)

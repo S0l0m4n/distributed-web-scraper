@@ -24,9 +24,10 @@ If late, cut in this order: autoscaler → UI polish. Site B can't shrink: the e
 - `scraper/` — our Python package. Run modules from the repo root: `python -m scraper.worker`, `python -m scraper.start wikibooks --max-pages 20`. What each file does: `docs/repo_layout.md`.
 - `api/` — the FastAPI app (`uvicorn api.main:app`), Swagger at http://localhost:8000/docs. Logins from `.env` (`ADMIN_PASSWORD`, `VIEWER_PASSWORD`, `JWT_SECRET`).
 - `ui/` — the Streamlit UI (`python -m streamlit run ui/app.py`), http://localhost:8501. Talks only to the API; own image (`ui/Dockerfile`).
+- `autoscaler/` — starts and stops worker containers by queue length, through the Docker socket; own image; off unless `--profile autoscale`.
 - `tests/` — pytest, against database `recipes_test` (wiped every test; created once with `CREATE DATABASE recipes_test;`).
-- `.github/workflows/ci.yml` — on push: ruff, pytest (Postgres service), worker and UI image builds.
-- `docker-compose.yml` — `db` (postgres:16), `worker` (scaled with `--scale`), `api` (port 8000; same image as the workers) and `ui` (port 8501).
+- `.github/workflows/ci.yml` — on push: ruff, pytest (Postgres service), worker, UI and autoscaler image builds.
+- `docker-compose.yml` — `db` (postgres:16), `worker` (scaled with `--scale`), `api` (port 8000; same image as the workers), `ui` (port 8501) and `autoscaler` (optional profile).
 - `.env` (git-ignored) holds DB settings; laptop scripts use `POSTGRES_HOST=localhost`, containers use `db`.
 - `docs/repo_layout.md` – update in any commit that adds, moves or removes a file.
 
@@ -47,6 +48,7 @@ ruff check . && pytest -v
 
 ## Gotchas
 - If Sam has a file open in his editor while you change it, his editor may save the old version back. Ask him to reload.
+- With the autoscaler on, `--scale worker=N` is the maximum, and workers you start by hand are stopped again when idle. Sam's Docker is rootless: the autoscaler needs `DOCKER_SOCKET` in `.env`.
 - `docker compose up -d worker` without `--scale` scales back to 1.
 - `CREATE TABLE IF NOT EXISTS` doesn't change an existing table: use `ALTER TABLE … ADD COLUMN IF NOT EXISTS`, or drop it.
 - Sam's connection is slow (~0.4 MB/s): first image pulls take minutes.

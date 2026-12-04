@@ -13,7 +13,8 @@ Here are the main results:
 - **Data:** We collected 571 cleaned documents: 254 from Life & Lemons, 120 from Site B and 197 from Wikibooks.
 - **Failures:** We reproduced a killed worker, a timeout, throttling and a page that always fails on our own test server. Each one ended as the brief requires.
 - **Scaling:** Scraping 612 pages took 286 s with one worker and 84 s with four, a speedup of 3.41.
-- **Not built:** We did not get to conditional requests (`ETag` / `Last-Modified`) or the autoscaling bonus. These are discussed in section 8, along with the known limits of the system.
+- **Autoscaling (bonus):** An optional container starts and stops workers based on the length of the queue. In our tests it went from one worker to four and back again, and no job was lost or retried.
+- **Not built:** We did not get to conditional requests (`ETag` / `Last-Modified`). This is discussed in section 8, along with the known limits of the system.
 
 Note that the brief says "crawl", whereas our code and this report say "scrape". They mean the same thing.
 
@@ -55,6 +56,8 @@ flowchart LR
     W[worker x N<br/>each with its own<br/>robots.txt cache] --> DB
     W --> REAL[Life & Lemons<br/>Wikibooks]
     W --> TS[testserver<br/>Site B, fault pages,<br/>benchmark pages]
+    AS[autoscaler<br/>optional] -->|"queue length"| DB
+    AS -.->|"starts and stops,<br/>through Docker"| W
 ```
 
 | Container | Its job |
@@ -64,6 +67,7 @@ flowchart LR
 | `api` | Login, roles and every read and admin action. Starting a scrape only adds rows to the database |
 | `ui` | Login, dashboard, search and document pages. Talks only to the API, so roles are enforced in one place |
 | `testserver` | Serves Site B, the pages that fail on cue and the benchmark pages |
+| `autoscaler` (optional) | Starts and stops workers based on the queue length (see section 6.5). Only runs if you ask for it |
 
 As you can see, there is no separate container for the queue or the cache. Postgres does both jobs, as we explain in section 5. The only cache outside of Postgres is each worker's copy of the robots.txt rules, which it holds in memory for up to an hour. If a worker is killed, this copy is all that it loses, so the workers remain stateless.
 
@@ -131,7 +135,7 @@ If a site answers with 429 or 503, then it is asking us to slow down, so we paus
 - **API:** Every endpoint needs a login, except for `/health` and the login itself. Passwords are stored as bcrypt hashes, and logging in returns a signed token that expires after 8 hours. The `viewer` role can only read, while the `admin` role can also start scrapes and manage the dead-letter queue. The Swagger documentation is at `/docs`. Note that the brief's suggested `/crawls` paths are called `/scrapes` here and we added lists of scrapes, workers and sites for the UI to use.
 - **Search:** We use the full-text search in Postgres, with a GIN index and highlighted snippets. A match in the title ranks highest, then a match in the ingredients or method, then anywhere else on the page.
 - **UI:** There is a dashboard that updates every 5 s, a search page with a site filter and a document page that shows the cleaned content, the source address and the version history.
-- **Tests and CI:** The queue and storage tests run against a real Postgres database, not a mock. The cleaning and link tests use saved Wikibooks pages and small hand-written ones, never live sites. On every push, GitHub Actions runs the linter and the tests and then builds both images.
+- **Tests and CI:** The queue and storage tests run against a real Postgres database, not a mock. The cleaning and link tests use saved Wikibooks pages and small hand-written ones, never live sites. On every push, GitHub Actions runs the linter and the tests and then builds all three images.
 
 <img src="images/dashboard.png" alt="UI dashboard" width="460">
 
@@ -340,6 +344,44 @@ The solution was to use a slightly weaker lock, `FOR NO KEY UPDATE`. The workers
 
 We had never noticed this on the real sites, because at one page every 1–2 s, two workers rarely finish at the same moment and the retries would have absorbed any clash. We were basically getting lucky with timing. Even in the bad run, though, no job was lost, as each one was sitting in the dead-letter queue with its error.
 
+### 6.5 Autoscaling (bonus)
+
+Up to now, we have chosen the number of workers by hand with `--scale`. The `autoscaler` container does this for us. It is optional, so you have to ask for it with a Compose profile, which is basically a group of services that stays off by default:
+
+```
+docker compose --profile autoscale up -d --build --scale worker=4
+```
+
+Every 5 s, it counts the jobs with the status `queued`, which is the same number as the "Queue" on the dashboard. It then follows these rules:
+
+- **How many workers:** We want one worker for every 20 queued jobs, rounded up. There is always at least one worker, so that a new scrape starts straight away, and never more than the number that `--scale` created.
+- **Scaling up:** If more workers are needed, they are all started at once.
+- **Scaling down:** A worker is only stopped if it has not been needed for 30 s, and we stop one at a time. In embedded terms, this is like the hysteresis on a thermostat. Without it, a queue that hovers around a limit would start and stop the same worker over and over again.
+
+**The autoscaler starts and stops containers but never creates or removes them.** With `--scale worker=4`, Compose creates four workers and the autoscaler decides how many of them are running. A stopped container uses no CPU or memory. The alternative was to create new containers through Docker, but then we would have to copy all of the settings that Compose gives a worker and keep the two in step. The downside is that the maximum is fixed until you run Compose again.
+
+We also had to change the worker, because scaling down must not cost us any work. Previously, a worker that was told to stop would die immediately, in the middle of its job. The job was not lost, but it had to wait for its 30 s lease to run out and it used up one of its five attempts. Now, the worker finishes its current job first and then exits, and Docker only kills it if this takes more than 30 s. To check this, we stopped a worker while it was fetching the page that takes 8 s to answer. The worker took another 7 s to exit and the job ended up as `done` on its first attempt. Note that `docker kill` still kills a worker on the spot, so the crash in section 3 works just as before.
+
+We tested the autoscaler with a maximum of four workers, on a separate copy of the system with its own database. In one scrape we used Site B, where the single list page puts 120 recipes into the queue at once:
+
+| Time since start | Queued jobs | Workers running | What happened |
+|---|---|---|---|
+| 0 s | 1 | 1 | The scrape starts |
+| 4 s | 117 | 1 | The list page has been read |
+| 9 s | 109 | 4 | Three more workers have been started |
+| 60 s | 7 | 4 | The queue is nearly empty, but four workers were needed less than 30 s ago |
+| 64 s | 0 | 3 | All 121 jobs are done and the first worker has been stopped |
+| 90 s | 0 | 1 | Back to one worker |
+
+In the other scrape we used the 612 benchmark pages. Here, the autoscaler only went up to three workers, because each list page adds about 50 jobs and the workers clear most of them before the next list page is read. The queue kept falling to nearly zero and filling up again, but the three workers kept running throughout, which is what the 30 s rule is for. The scrape took 110 s. This lies between our results for two workers (154 s) and four workers (84 s) in section 6.3, as you would expect. However, this was a single run that started with one worker, so it is only a rough comparison.
+
+In both scrapes, every job finished on its first attempt. The autoscaler also restarts workers that have died: when we killed the only running worker, it was running again within 12 s.
+
+There are two limits that you should know about:
+
+- **The queue length does not know about the rate limit.** Site B allows one page every 0.5 s, so 121 pages take at least 60 s no matter how many workers there are, and our scrape took about 64 s. Four workers were more than it needed. The same would happen with Wikibooks, where a long queue would start all of the workers even though the site only gives us one page per second. This does no harm to the site, because the rate limit is shared, but the extra workers mostly sit idle. A better autoscaler would also look at the request interval of each host in the queue.
+- **It needs access to Docker.** The autoscaler controls the workers through Docker's socket, and whoever can use this socket can control every container on the machine. With a normal Docker installation, that is as good as having root access to the laptop. This is why the autoscaler is off by default, has no open ports and is the only container that gets the socket. On a real server, we would put a proxy in between that only allows containers to be listed, started and stopped.
+
 ## 7. Compliance
 
 ### 7.1 Rules for every site
@@ -378,7 +420,6 @@ The Wikibooks recipes were written by Wikibooks contributors (<https://en.wikibo
 ### 8.1 Not built
 
 - **Conditional requests (`ETag` / `Last-Modified`):** The brief asks for these where a site supports them. Life & Lemons sends neither header, but Wikibooks does send `Last-Modified`. When we tried it by hand, it answered with 304 and 0 bytes instead of about 70 KB. At the moment, we always download the page and compare the content hash, so we still detect every change and only miss out on saving bandwidth with Wikibooks. We ran out of time for this one. It would need two more columns, the request header, a branch in the worker to handle the 304 and tests.
-- **Autoscaling (bonus):** The workers are scaled by hand with `--scale`.
 - **Duplicate recipes:** Life & Lemons republishes some of its recipes under a second address. Each address becomes its own document, so you may see near-identical recipes in the search results. We only compare the content hash between versions of the same page, not between different pages.
 
 ### 8.2 Known limits

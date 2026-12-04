@@ -57,3 +57,6 @@ jobs:
 
       - name: Build UI image
         run: docker build -f ui/Dockerfile -t scraper-ui .
+
+      - name: Build autoscaler image
+        run: docker build -f autoscaler/Dockerfile -t scraper-autoscaler .

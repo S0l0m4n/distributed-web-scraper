@@ -24,7 +24,8 @@ Then, from the repo root:
 ruff check .      # lint
 pytest -v         # unit tests
 ```
-CI (GitHub Actions) runs the same two commands, then builds the worker and UI images, on every push.
+CI (GitHub Actions) runs the same two commands, then builds the worker, UI and autoscaler images,
+on every push.
 
 API
 ---
@@ -139,12 +140,36 @@ Workers are identical containers that share one job queue in Postgres, so scalin
 of starting more of them:
 ```
 docker compose up -d --scale worker=4      # 4 workers; the others keep running
-docker compose up -d --scale worker=1      # back to 1: extra workers stop, their jobs return
-                                           # to the queue when their 30 s lease runs out
+docker compose up -d --scale worker=1      # back to 1: extra workers finish their job, then stop
 ```
 Always give `--scale`: a plain `docker compose up -d` drops back to one worker. Each site's
 rate limit is shared by all workers (`request_interval` in `sites.yaml`), so more workers
 don't make a real site get asked faster.
+
+Autoscaling
+-----------
+The `autoscaler` container starts and stops workers by itself, based on the queue length. It's
+off unless you ask for it with a Compose profile (a group of optional services):
+```
+docker compose --profile autoscale up -d --build --scale worker=4
+docker compose logs -f autoscaler          # every decision, with the queue length
+docker compose ps -a worker                # running and stopped workers
+docker compose --profile autoscale stop autoscaler     # off; then scale by hand again
+```
+- `--scale worker=4` now sets the **most** workers. The autoscaler starts and stops those four and
+  never creates more. At least one always runs.
+- One worker per 20 queued jobs (`JOBS_PER_WORKER` in `.env` changes it), checked every 5 s. Extra
+  workers start at once, but stop only when they haven't been needed for 30 s, one at a time,
+  after finishing their job.
+- Leave it off for the failure demos and the benchmark, which need a fixed number of workers.
+- It controls Docker through Docker's socket, which is as powerful as Docker itself. With rootless
+  Docker, set `DOCKER_SOCKET` in `.env` (see `.env.example`), or it
+  keeps restarting with "Permission denied" in its log.
+
+To see it work, scrape Site B (120 recipes queued at once, on our own server):
+```
+python -m scraper.start mealdb
+```
 
 Benchmark
 ---------

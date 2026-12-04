@@ -1,0 +1,4 @@
+# The autoscaler image only: Docker's Python library, and what scraper/db.py needs.
+docker==7.2.0
+psycopg[binary]==3.2.3
+python-dotenv==1.0.1

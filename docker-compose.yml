@@ -20,7 +20,8 @@ services:
     depends_on:
       - db
     restart: on-failure      # if it crashes (e.g. database not ready yet), start it again
-    init: true               # tiny init as PID 1, so the stop signal reaches Python and it exits at once
+    init: true               # tiny init as PID 1, so the stop signal reaches Python
+    stop_grace_period: 30s   # on stop, a worker finishes its job first; killed after this long
 
   api:
     build: .                 # the same image as the workers, running a different command
@@ -31,6 +32,30 @@ services:
       POSTGRES_PORT: 5432
     ports:
       - "${API_PORT:-8000}:8000"   # laptop port : container port; Swagger at /docs
+    depends_on:
+      - db
+    restart: on-failure
+    init: true
+
+  autoscaler:
+    profiles: [autoscale]    # only started with: docker compose --profile autoscale up ...
+    build:
+      context: .                        # the repo root, so the image can copy scraper/db.py
+      dockerfile: autoscaler/Dockerfile # its own small image: no browser, no scraping packages
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      COMPOSE_PROJECT: ${COMPOSE_PROJECT_NAME}   # set by Compose: whose workers to scale
+      JOBS_PER_WORKER: ${JOBS_PER_WORKER:-20}    # one worker per this many queued jobs
+    volumes:
+      # How it starts and stops workers: the socket Docker listens on. Rootless Docker has it
+      # elsewhere, so set DOCKER_SOCKET in .env. Whoever can use this socket controls Docker
+      # (with normal Docker, the whole laptop): no other container gets it, and this one has
+      # no open ports.
+      - ${DOCKER_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock
     depends_on:
       - db
     restart: on-failure

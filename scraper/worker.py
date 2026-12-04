@@ -3,6 +3,7 @@
 Run from the repo root: python -m scraper.worker
 """
 import os
+import signal
 import socket
 import time
 import traceback
@@ -53,6 +54,18 @@ def document_or_reason(resp, url, site_name, site, fetched_at):
         return None, rejection_reason(e)
 
 
+def stop_on_sigterm():
+    """Make SIGTERM (what `docker stop` sends) a request: finish the current job, then exit.
+
+    Without this Python dies at once, and the job waits out its 30 s lease and loses an
+    attempt. Returns a function that tells whether the signal has come, like a flag set in
+    an interrupt handler and checked in the main loop.
+    """
+    received = []
+    signal.signal(signal.SIGTERM, lambda signum, frame: received.append(signum))
+    return lambda: bool(received)
+
+
 # Create this worker's row, or update its last_seen time.
 HEARTBEAT = """
 INSERT INTO workers (worker_id) VALUES (%s)
@@ -92,11 +105,12 @@ def retry_later(conn, job, error, retry_after=None, pause_host=False):
 
 def main():
     print(f"[{WORKER_ID}] started")
+    asked_to_stop = stop_on_sigterm()
     sites = load_sites()
     with connect() as conn:
         create_tables(conn)
         last_heartbeat = 0.0
-        while True:
+        while not asked_to_stop():
             last_heartbeat = heartbeat(conn, WORKER_ID, last_heartbeat)
             job = claim(conn, WORKER_ID)
             if job is None:
@@ -183,6 +197,7 @@ def main():
                 except LostJob:
                     pass  # another worker has it now
             # No pause here: claim() only hands out a job whose host is free (domain_slots).
+    print(f"[{WORKER_ID}] stopped")
 
 
 if __name__ == "__main__":

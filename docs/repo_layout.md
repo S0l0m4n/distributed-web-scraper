@@ -7,12 +7,19 @@ When a step adds, moves or removes a file, update this list in the same commit.
 distributed-web-scraper/
 ├── .github/
 │   └── workflows/
-│       └── ci.yml          # CI on every push: ruff, pytest (with a Postgres service), worker and UI image builds
+│       └── ci.yml          # CI on every push: ruff, pytest (with a Postgres service), worker, UI and autoscaler
+│                           # image builds
 ├── api/                    # the web API (FastAPI): `uvicorn api.main:app`; Swagger at /docs
 │   ├── __init__.py         # empty; marks api/ as a package
 │   ├── auth.py             # bcrypt passwords, users from .env, JWT login tokens, admin/viewer role checks
 │   └── main.py             # endpoints: login, health, workers, sites, scrapes, raw pages, documents and versions,
 │                           # full-text search with highlighted snippets, dead-letter queue
+├── autoscaler/             # optional container (Compose profile autoscale): as many workers as the queue needs
+│   ├── Dockerfile          # its own image: python:3.12-slim + autoscaler/requirements.txt + scraper/db.py
+│   ├── __init__.py         # empty; marks autoscaler/ as a package
+│   ├── main.py             # every 5 s: queue length to workers needed; starts or stops worker containers through
+│   │                       # Docker's socket, between 1 and the number --scale created
+│   └── requirements.txt    # docker (Docker's Python library), psycopg, python-dotenv
 ├── bench/                  # the scaling benchmark
 │   ├── __init__.py         # empty; marks bench/ as a package
 │   ├── chart.html          # open in a browser, choose results.csv: throughput and time charts, results table
@@ -57,7 +64,7 @@ distributed-web-scraper/
 │   └── worker.py           # the worker loop: claim, robots.txt check, fetch (plain or browser, per site), build
 │                           # the document; then in one
 │                           # transaction save fetch + version (or rejection), queue links, finish. Failures: retry or
-│                           # dead. Heartbeat every 5 s in the workers table
+│                           # dead. Heartbeat every 5 s in the workers table. SIGTERM: finish the job, then exit
 ├── testserver/             # our own test site (Compose service testserver, port 8080), never a real site
 │   ├── __init__.py         # empty; marks testserver/ as a package
 │   ├── fetch_mealdb.py     # one-off download of 120 TheMealDB recipes into mealdb.json
@@ -72,6 +79,8 @@ distributed-web-scraper/
 │   │   ├── wikibooks_category_recipes.html  # Category:Recipes as saved on 1 Dec 2026 (CC BY-SA)
 │   │   └── wikibooks_guacamole.html         # Cookbook:Guacamole I, unmodified (CC BY-SA)
 │   ├── test_api.py         # every endpoint: login and roles, health, scrapes, documents, search, dead-letter queue
+│   ├── test_autoscaler.py  # queue length, workers needed, up at once and down after 30 s, which containers start
+│   │                       # and stop (stand-in containers, no Docker)
 │   ├── test_browser.py     # headless Chromium on Site B: the list's links, a recipe page to a document (skipped
 │   │                       # without Chromium)
 │   ├── test_clean.py       # cleaning the saved Wikibooks recipe and small hand-written pages
@@ -112,7 +121,8 @@ distributed-web-scraper/
 │   └── search.py           # keywords, site filter, highlighted snippets, pages of 10; no words: all documents;
 │                           # search in the URL; title and Open open the document, address opens the site
 ├── .dockerignore           # keeps .env, .venv, .git and caches out of the image
-├── .env.example            # template for .env: Postgres settings, JWT_SECRET, ADMIN_PASSWORD, VIEWER_PASSWORD
+├── .env.example            # template for .env: Postgres settings, JWT_SECRET, ADMIN_PASSWORD, VIEWER_PASSWORD,
+│                           # DOCKER_SOCKET (autoscaler with rootless Docker)
 ├── .gitignore              # .env, .venv/, __pycache__/, export/, other files to ignore
 ├── CLAUDE.md               # working rules and context for Claude Code
 ├── Dockerfile              # one image for workers, API and test server: python:3.12-slim + requirements +
@@ -120,9 +130,10 @@ distributed-web-scraper/
 ├── README.md               # quick start, how to run the tests, how to use the API and the UI
 ├── REPORT.md               # report deliverable: sites, architecture, data model, choices, failures, benchmark
 ├── docker-compose.yml      # services: db (postgres:16, volume pgdata), worker (scaled with --scale), api (port 8000),
-│                           # testserver (port 8080; also host name spa for Site B), ui (port 8501)
+│                           # testserver (port 8080; also host name spa for Site B), ui (port 8501),
+│                           # autoscaler (optional: profile autoscale)
 ├── pyproject.toml          # pytest and ruff settings
-├── requirements-dev.txt    # pytest, ruff, httpx, the UI's packages (development and CI only)
+├── requirements-dev.txt    # pytest, ruff, httpx, the UI's and autoscaler's packages (development and CI only)
 ├── requirements.txt        # requests, psycopg, python-dotenv, PyYAML, beautifulsoup4, lxml, pydantic, fastapi,
 │                           # uvicorn, PyJWT, bcrypt, python-multipart, playwright (in the image)
 └── sites.yaml              # per site: start URLs, limits, request interval, follow / pagination / exclude / documents
