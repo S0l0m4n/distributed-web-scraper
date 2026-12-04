@@ -130,5 +130,4 @@ distributed-web-scraper/
                             # server
 ```
 
-Local only, not committed: `.env` (real settings), `.venv/` (Python environment), `docs/day_plan.md` (day plan),
-`docs/*.pdf` (the brief).
+Local only, not committed: `.env` (real settings), `.venv/` (Python environment).
