@@ -2,7 +2,7 @@
 updating every few seconds. Admins can also start scrapes and retry dead jobs."""
 import streamlit as st
 
-from ui.fmt import DASH, when
+from ui.fmt import when
 from ui.header import header
 from ui.login import log_out, run_page, shows_api_errors
 
@@ -98,7 +98,7 @@ def scrape_row(s):
     return {"id": s["id"], "site": s["site"], "kind": s["kind"], "started": when(s["started_at"]),
             "progress": handled / total if total else 0, "jobs": f"{handled}/{total}",
             "errors": s["error_count"], "rejected": s["rejection_count"], "dead": jobs["dead"],
-            "finished": when(s["finished_at"]) if s["finished"] else DASH}
+            "finished": when(s["finished_at"]) if s["finished"] else "🔵"}  # 🔵 = still running
 
 
 def errors(api, recent):
