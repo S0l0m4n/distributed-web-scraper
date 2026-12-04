@@ -210,3 +210,107 @@ choice. The real cost is the first download and a slower CI image build.
 (~200 MB; saves no disk, since layers are shared, and only helps if the API were deployed on
 its own); hand-picked system libraries instead of `--with-deps` (perhaps 200 MB less, but a
 missing font library can quietly break rendering).
+
+## Bug found by the benchmark: a deadlock between workers
+
+The first 4-worker benchmark run sent 166 of 612 jobs to the dead-letter queue with Postgres
+"deadlock detected" errors. Cause: in the transaction that finishes a job, the worker first
+saves the fetch (a row pointing at the `scrapes` row, so Postgres holds a light "key share"
+lock on that row until commit), then `queue_links` locked the same row `FOR UPDATE` to keep its
+`max_pages` count from going stale. `FOR UPDATE` waits for every other key share lock: two
+workers each holding one and each wanting `FOR UPDATE` waited for each other.
+
+**Fix:** `FOR NO KEY UPDATE`. It still makes a second worker queueing links for the same scrape
+wait (the reason for the lock), but doesn't conflict with the key share locks foreign keys take.
+A test reproduces the situation with two connections and a 1 s lock timeout: it failed before
+the fix and passes after.
+
+**Why it hadn't shown before:** real sites are rate-limited to one page every 1–2 s, so two
+workers rarely finished pages of the same scrape at the same moment; when they did, the retry
+logic absorbed it (the deadlock was counted as a failed attempt and retried). The benchmark's
+fast pages made it constant. The worker's design (any error is a retry, five attempts, then
+the dead-letter queue) kept every job accounted for: nothing was lost, the dead jobs could
+have been retried from the UI. The benchmark was re-run from scratch after the fix.
+
+## Export, and where the multiple versions come from
+
+`python -m scraper.export` writes one JSON Lines file per site (one page per line, every
+version of its document, oldest first) and a README with counts and credits. Final counts:
+Wikibooks 197, Life & Lemons 254, Site B 120 documents. The export stays out of the public repo
+(Life & Lemons is private use only) and goes to the instructor as a zip.
+
+**Versions, honestly:** the brief asks for a document with several versions. The test stew has
+two from a real edit of the page (beef, 60 min → lamb, 45 min; the versioning demo). Some
+Wikibooks (8) and Life & Lemons (15) documents also have 2–3 versions, but those came from our
+own cleaning code changing during development (e.g. the title fixes below) between scrapes,
+not from the sites changing their pages. The pipeline is the same either way: a new content
+hash makes a new version, and the old ones are kept.
+
+## Cleaning fixes found by looking at the data
+
+- **Stray escapes in titles:** some Life & Lemons JSON-LD writes `"` without the
+  backslash, so a title read `Creamy Vegan u0022Chickenu0022 Fricassee`. The extractor now
+  turns `u0022`, `u0026`, `u0027`, `u003c` and `u003e` back into their characters, only those
+  the site is known to escape.
+- **Wikibooks title prefix:** every Wikibooks title began with `Cookbook:`. A per-site
+  `title_prefix` setting in `sites.yaml` removes it.
+
+Both were found by reading search results in the UI, not by the tests: real data finds what
+hand-written test pages don't.
+
+## UI: navigation
+
+No side panel. The dashboard is the start page with a search button (magnifying glass) in the
+top-right corner; Search and each document have a back arrow in the same place (to the
+dashboard, and back to the same search). An empty search lists every document (by site and
+title), so there's always something to click. Log out is only on the dashboard. A document's
+tabs load only when opened, so the slow parts (the original page with its live images) cost
+nothing until asked for. Running scrapes are marked with a blue dot on the dashboard.
+
+## Scaling benchmark: results
+
+612 pages (12 list pages, 600 recipe pages of ~65 KB, cleaned with the Wikibooks settings),
+0.3 s server delay per reply, rate limit 50 requests/s (never reached). Each run starts from an
+empty database (`recipes_bench`) with N fresh worker containers; time is from the scrape's start
+to its last finished job, read from the database. Two runs per worker count, interleaved
+(1, 2, 4, 1, 2, 4) so a slow drift in the laptop's load hits every count equally. All 6 runs:
+612 jobs done, 600 documents, 0 retries. Laptop: 8 cores, shared with Postgres, the test
+server, the UI and API containers. Chart: `bench/chart.html` (data: `bench/results.csv`).
+
+| Workers | Runs | Mean | Pages/min | Speedup | Efficiency |
+|---|---|---|---|---|---|
+| 1 | 289.0 s, 282.5 s | 285.8 s | 129 | ×1.00 | 100 % |
+| 2 | 151.2 s, 156.1 s | 153.6 s | 239 | ×1.86 | 93 % |
+| 4 | 80.2 s, 87.9 s | 84.1 s | 438 | ×3.41 | 85 % |
+
+**Reading it:** one worker spends 0.47 s per page: 0.3 s waiting for the server, about 0.17 s
+of our own work (parsing and cleaning a 65 KB page, about five database round trips: claim, save
+the fetch, save the version, queue links, finish). Waiting scales perfectly (each worker waits
+for its own replies); our own work doesn't quite, because the workers share one database and
+one laptop. Perfect scaling at 4 workers would be 71 s; we lose about 13 s.
+
+**Where the speedup stops growing, and why** (causes we expect, not measured one by one):
+- **One host slot, booked by every claim.** All 612 pages are on one host, so every claim
+  locks and updates the same `domain_slots` row. A worker that arrives while another is booking
+  skips it (`SKIP LOCKED`), finds nothing claimable, and sleeps at least 50 ms before asking
+  again. More workers means more of these collisions. This is the price of a rate limit that
+  holds across all workers.
+- **One database for everyone.** Every page costs about five round trips and several row locks
+  (the scrape's row while queueing links, the page's row while saving a version). Postgres
+  serves them all; with more workers, more of them wait on each other.
+- **Shared CPU.** Four workers parsing pages at once compete with Postgres and the test server
+  for the laptop's 8 cores.
+- **Start and end:** list pages chain (each links the next), so the first seconds have little
+  work to share out, and at the end some workers idle while the last pages finish.
+
+At 4 workers we're still at 85 %: the curve bends but hasn't flattened. On a real site the
+ceiling comes much sooner and from elsewhere: the per-host rate limit. Wikibooks at 1 request/s
+gives 60 pages/min whatever the number of workers, because every worker books the same host's
+slot. More workers only help when pages are spread over many hosts, or the site allows a high
+rate.
+
+**What we'd measure next:** time spent in `claim()` and in idle sleeps per worker (to confirm
+the host-slot collisions), and runs at 8 workers to see where the curve flattens.
+
+**Variation:** the two runs differ by 2–10 % (80 s vs 88 s at 4 workers), so differences of a
+few percent between worker counts would mean nothing; the trend is clear above that.

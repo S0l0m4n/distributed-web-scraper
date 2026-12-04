@@ -13,6 +13,12 @@ distributed-web-scraper/
 │   ├── auth.py             # bcrypt passwords, users from .env, JWT login tokens, admin/viewer role checks
 │   └── main.py             # endpoints: login, health, workers, sites, scrapes, raw pages, documents and versions,
 │                           # full-text search with highlighted snippets, dead-letter queue
+├── bench/                  # the scaling benchmark
+│   ├── __init__.py         # empty; marks bench/ as a package
+│   ├── chart.html          # open in a browser, choose results.csv: throughput and time charts, results table
+│   ├── results.csv         # one row per benchmark run: workers, jobs, documents, seconds, pages per minute
+│   └── run.py              # `python -m bench.run N`: the 612 benchmark pages with N one-off workers, from an
+│                           # empty recipes_bench database; appends to results.csv
 ├── docs/
 │   ├── compliance/         # what each site allows: robots.txt copies (tests read them) and terms
 │   │   ├── life-and-lemons_robots_2026-12-02.txt
@@ -31,6 +37,8 @@ distributed-web-scraper/
 │   ├── db.py               # connect() from .env settings; tables (pages, scrapes, jobs, domain_slots, fetches,
 │   │                       # document_versions with search index, doc_tables, doc_links, users, workers) and the
 │   │                       # current_versions view, created under a lock
+│   ├── export.py           # `python -m scraper.export`: every document version, one JSON Lines file per site,
+│   │                       # plus a README with counts and credits, into export/ (git-ignored)
 │   ├── extract.py          # make_document(): clean + recipe fields (embedded JSON-LD, else the blocks) + validation;
 │   │                       # ingredients and steps (method) sections; ISO and plain-text times to minutes
 │   ├── links.py            # extract_links() from HTML; link_kind(): content, pagination or skip; is_document()
@@ -68,6 +76,7 @@ distributed-web-scraper/
 │   │                       # without Chromium)
 │   ├── test_clean.py       # cleaning the saved Wikibooks recipe and small hand-written pages
 │   ├── test_db.py          # table creation waits while another container holds the schema lock
+│   ├── test_export.py      # a page with two versions is one line, oldest first; a site with no documents
 │   ├── test_extract.py     # recipe fields from the saved Wikibooks recipe and hand-written pages (JSON-LD, tables),
 │   │                       # steps (JSON-LD sections, method headings), rejection, content hash
 │   ├── test_links.py       # link extraction and classification: Wikibooks (saved page), Life & Lemons; documents
@@ -104,7 +113,7 @@ distributed-web-scraper/
 │                           # search in the URL; title and Open open the document, address opens the site
 ├── .dockerignore           # keeps .env, .venv, .git and caches out of the image
 ├── .env.example            # template for .env: Postgres settings, JWT_SECRET, ADMIN_PASSWORD, VIEWER_PASSWORD
-├── .gitignore              # .env, .venv/, __pycache__/, other files to ignore
+├── .gitignore              # .env, .venv/, __pycache__/, export/, other files to ignore
 ├── CLAUDE.md               # working rules and context for Claude Code
 ├── Dockerfile              # one image for workers, API and test server: python:3.12-slim + requirements +
 │                           # headless Chromium + sites.yaml + code + the two fixture pages the benchmark copies

@@ -1,0 +1,253 @@
+<!doctype html>
+<!-- The scaling benchmark's chart. Open in any browser (no internet, nothing to install) and
+     choose bench/results.csv, as written by `python -m bench.run N`. Shows the results saved
+     below (DEFAULT_CSV) until a file is chosen. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scaling benchmark</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666;
+    --grid: #e7e7e7; --axis: #c2c2c2; --series: #257de0; --ideal: #8a8a8a;
+    --ring: rgba(11,11,11,0.10);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+      --grid: #303030; --axis: #474747; --series: #338ced; --ideal: #7a7a7a;
+      --ring: rgba(255,255,255,0.10);
+    }
+  }
+  body { margin: 0; background: var(--page); color: var(--ink);
+         font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 28px 16px 40px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: var(--ink-2); margin: 0 0 18px; }
+  .controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 16px;
+              color: var(--ink-2); }
+  .error { color: #dc3c3d; font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .card { background: var(--surface); border: 1px solid var(--ring); border-radius: 10px;
+          padding: 16px 16px 8px; }
+  .card h2 { font-size: 15px; margin: 0; }
+  .card p { color: var(--ink-2); margin: 2px 0 6px; font-size: 13px; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  svg text { fill: var(--ink-2); font-size: 12px; }
+  svg .value { fill: var(--ink); font-weight: 600; }
+  .tip { position: fixed; pointer-events: none; background: var(--surface); color: var(--ink);
+         border: 1px solid var(--ring); border-radius: 6px; padding: 6px 9px; font-size: 12px;
+         box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+  .table-wrap { overflow-x: auto; margin-top: 16px; }
+  table { border-collapse: collapse; width: 100%; background: var(--surface);
+          border: 1px solid var(--ring); border-radius: 10px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 8px 12px; text-align: right; border-bottom: 1px solid var(--grid); }
+  th { color: var(--ink-2); font-weight: 600; }
+  th:first-child, td:first-child { text-align: left; }
+  tr:last-child td { border-bottom: 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Scaling benchmark</h1>
+  <p class="sub" id="sub"></p>
+  <div class="controls">
+    <label>Results file: <input type="file" id="file" accept=".csv,text/csv"></label>
+    <span id="status"></span>
+  </div>
+  <div class="grid">
+    <section class="card">
+      <h2>Throughput</h2>
+      <p>Pages per minute (each run, and their mean) against perfect linear scaling</p>
+      <svg id="rate" viewBox="0 0 440 300" role="img" aria-label="Pages per minute by workers"></svg>
+    </section>
+    <section class="card">
+      <h2>Total time</h2>
+      <p>Seconds to scrape every page (mean of the runs; dots: each run)</p>
+      <svg id="time" viewBox="0 0 440 300" role="img" aria-label="Total seconds by workers"></svg>
+    </section>
+  </div>
+  <div class="table-wrap"><table id="table"></table></div>
+</main>
+<div class="tip" id="tip" hidden></div>
+<script>
+// Results saved with the repo; replaced when a file is chosen.
+const DEFAULT_CSV = `workers,jobs,documents,seconds,pages_per_min,retried,bench_delay,started_at
+1,612,600,289.0,127,0,0.3,2026-12-04T12:57:48
+2,612,600,151.2,243,0,0.3,2026-12-04T13:02:43
+4,612,600,80.2,458,0,0.3,2026-12-04T13:05:17
+1,612,600,282.5,130,0,0.3,2026-12-04T13:06:42
+2,612,600,156.1,235,0,0.3,2026-12-04T13:11:27
+4,612,600,87.9,418,0,0.3,2026-12-04T13:14:08
+`;
+const NEEDED = ["workers", "jobs", "seconds"];
+const NS = "http://www.w3.org/2000/svg";
+const M = { left: 52, right: 16, top: 22, bottom: 40 }, W = 440, H = 300;
+
+function parse(text) {
+  const lines = text.trim().split(/\r?\n/).filter(l => l.trim());
+  if (lines.length < 2) throw new Error("no runs in the file yet");
+  const head = lines[0].split(",").map(s => s.trim());
+  const missing = NEEDED.filter(c => !head.includes(c));
+  if (missing.length) throw new Error("missing column(s): " + missing.join(", "));
+  return lines.slice(1).map((l, i) => {
+    const cells = l.split(","), row = {};
+    head.forEach((h, j) => row[h] = (cells[j] || "").trim());
+    const run = { workers: +row.workers, jobs: +row.jobs, seconds: +row.seconds,
+                  delay: row.bench_delay, started: row.started_at };
+    if (!(run.workers > 0 && run.jobs > 0 && run.seconds > 0))
+      throw new Error("line " + (i + 2) + " has a non-numeric value");
+    run.rate = run.jobs / run.seconds * 60;
+    return run;
+  });
+}
+
+function group(runs) {
+  const by = new Map();
+  for (const r of runs) (by.get(r.workers) || by.set(r.workers, []).get(r.workers)).push(r);
+  const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
+  return [...by.entries()].sort((a, b) => a[0] - b[0]).map(([workers, rs]) => ({
+    workers, runs: rs, rate: mean(rs.map(r => r.rate)), seconds: mean(rs.map(r => r.seconds)),
+    jobs: rs[0].jobs }));
+}
+
+function el(parent, tag, attrs, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  parent.appendChild(e);
+  return e;
+}
+
+function niceMax(v) {
+  const p = Math.pow(10, Math.floor(Math.log10(v))), n = v / p;
+  return [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find(s => n <= s) * p;
+}
+
+function axes(svg, yMax, yFmt) {
+  const y = v => H - M.bottom - v / yMax * (H - M.top - M.bottom);
+  for (let i = 0; i <= 4; i++) {
+    const v = yMax * i / 4;
+    el(svg, "line", { x1: M.left, x2: W - M.right, y1: y(v), y2: y(v),
+                      stroke: i ? "var(--grid)" : "var(--axis)", "stroke-width": 1 });
+    el(svg, "text", { x: M.left - 8, y: y(v) + 4, "text-anchor": "end" }, yFmt(v));
+  }
+  return y;
+}
+
+const tip = document.getElementById("tip");
+function hover(target, html) {
+  target.addEventListener("mousemove", e => {
+    tip.innerHTML = html; tip.hidden = false;
+    tip.style.left = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8) + "px";
+    tip.style.top = (e.clientY + 14) + "px";
+  });
+  target.addEventListener("mouseleave", () => tip.hidden = true);
+}
+const fmt = (v, d = 0) => v.toLocaleString(undefined, { maximumFractionDigits: d,
+                                                        minimumFractionDigits: d });
+
+function drawRate(groups) {
+  const svg = document.getElementById("rate"); svg.replaceChildren();
+  const maxW = groups[groups.length - 1].workers, base = groups[0];
+  const perWorker = base.rate / base.workers;  // ideal: the smallest run's rate per worker
+  const yMax = niceMax(Math.max(perWorker * maxW, ...groups.flatMap(g => g.runs.map(r => r.rate))));
+  const y = axes(svg, yMax, v => fmt(v));
+  const x = w => M.left + 14 + (w / maxW) * (W - M.left - M.right - 28);
+  for (const g of groups)
+    el(svg, "text", { x: x(g.workers), y: H - M.bottom + 18, "text-anchor": "middle" }, g.workers);
+  el(svg, "text", { x: (M.left + W - M.right) / 2, y: H - 4, "text-anchor": "middle" }, "workers");
+  // Ideal: perfect linear scaling from the smallest worker count.
+  el(svg, "line", { x1: x(base.workers), y1: y(perWorker * base.workers), x2: x(maxW),
+                    y2: y(perWorker * maxW), stroke: "var(--ideal)", "stroke-width": 2,
+                    "stroke-dasharray": "5 5" });
+  el(svg, "text", { x: x(maxW) - 4, y: y(perWorker * maxW) - 8, "text-anchor": "end" },
+     "ideal ×" + (maxW / base.workers));
+  // Measured: a line through the means, every run as a faint dot, the mean as a solid dot.
+  el(svg, "polyline", { points: groups.map(g => x(g.workers) + "," + y(g.rate)).join(" "),
+                        fill: "none", stroke: "var(--series)", "stroke-width": 2,
+                        "stroke-linejoin": "round" });
+  for (const g of groups) {
+    for (const r of g.runs)
+      el(svg, "circle", { cx: x(g.workers), cy: y(r.rate), r: 4, fill: "var(--series)",
+                          opacity: 0.35 });
+    const dot = el(svg, "circle", { cx: x(g.workers), cy: y(g.rate), r: 5.5,
+                                    fill: "var(--series)", stroke: "var(--surface)",
+                                    "stroke-width": 2 });
+    const speedup = g.rate / base.rate;
+    el(svg, "text", { x: x(g.workers) + 9, y: y(g.rate) + 16, class: "value" },
+       "×" + fmt(speedup, 1));
+    const hit = el(svg, "circle", { cx: x(g.workers), cy: y(g.rate), r: 16, fill: "transparent" });
+    hover(hit, `<b>${g.workers} worker${g.workers > 1 ? "s" : ""}</b><br>` +
+               `${fmt(g.rate)} pages/min (mean of ${g.runs.length})<br>` +
+               `speedup ×${fmt(speedup, 2)}, ideal ×${fmt(g.workers / base.workers, 0)}`);
+  }
+}
+
+function drawTime(groups) {
+  const svg = document.getElementById("time"); svg.replaceChildren();
+  const yMax = niceMax(Math.max(...groups.flatMap(g => g.runs.map(r => r.seconds))));
+  const y = axes(svg, yMax, v => fmt(v) + " s");
+  const band = (W - M.left - M.right) / groups.length, bw = Math.min(56, band * 0.5);
+  groups.forEach((g, i) => {
+    const cx = M.left + band * (i + 0.5), top = y(g.seconds), bottom = y(0), r = 4;
+    // A bar with rounded top corners, square at the baseline.
+    el(svg, "path", { d: `M${cx - bw / 2},${bottom} V${top + r} q0,-${r} ${r},-${r} ` +
+                         `H${cx + bw / 2 - r} q${r},0 ${r},${r} V${bottom} Z`,
+                      fill: "var(--series)" });
+    for (const run of g.runs)
+      el(svg, "circle", { cx, cy: y(run.seconds), r: 4, fill: "var(--surface)",
+                          stroke: "var(--ink)", "stroke-width": 1.5 });
+    const highest = y(Math.max(...g.runs.map(run => run.seconds)));  // label above every dot
+    el(svg, "text", { x: cx, y: Math.min(top, highest) - 10, "text-anchor": "middle", class: "value" },
+       fmt(g.seconds) + " s");
+    el(svg, "text", { x: cx, y: H - M.bottom + 18, "text-anchor": "middle" }, g.workers);
+    const hit = el(svg, "rect", { x: cx - band / 2, y: M.top, width: band,
+                                  height: H - M.top - M.bottom, fill: "transparent" });
+    hover(hit, `<b>${g.workers} worker${g.workers > 1 ? "s" : ""}</b><br>` +
+               `${fmt(g.seconds, 1)} s mean; runs: ` +
+               g.runs.map(r => fmt(r.seconds, 1) + " s").join(", "));
+  });
+  el(svg, "text", { x: (M.left + W - M.right) / 2, y: H - 4, "text-anchor": "middle" }, "workers");
+}
+
+function drawTable(groups) {
+  const base = groups[0], t = document.getElementById("table");
+  t.innerHTML = "<tr><th>Workers</th><th>Runs</th><th>Seconds (mean)</th>" +
+                "<th>Pages/min (mean)</th><th>Speedup</th><th>Efficiency</th></tr>";
+  for (const g of groups) {
+    const s = g.rate / base.rate, ideal = g.workers / base.workers, row = t.insertRow();
+    for (const v of [g.workers, g.runs.length, fmt(g.seconds, 1), fmt(g.rate),
+                     "×" + fmt(s, 2), fmt(s / ideal * 100) + " %"])
+      row.insertCell().textContent = v;
+  }
+}
+
+function show(text, source) {
+  const status = document.getElementById("status");
+  try {
+    const runs = parse(text), groups = group(runs);
+    drawRate(groups); drawTime(groups); drawTable(groups);
+    const delays = [...new Set(runs.map(r => r.delay).filter(Boolean))];
+    document.getElementById("sub").textContent =
+      `${groups[0].jobs} pages from the test server` +
+      (delays.length ? `, ${delays.join(" / ")} s delay per reply` : "") +
+      `; ${runs.length} runs. Source: ${source}.`;
+    status.textContent = ""; status.className = "";
+  } catch (e) {
+    status.textContent = "Can't draw " + source + ": " + e.message;
+    status.className = "error";
+  }
+}
+
+document.getElementById("file").addEventListener("change", e => {
+  const f = e.target.files[0];
+  if (f) f.text().then(text => show(text, f.name));
+});
+show(DEFAULT_CSV, "results saved with the repo");
+</script>
+</body>
+</html>

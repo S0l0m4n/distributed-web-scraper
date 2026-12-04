@@ -1,10 +1,9 @@
 README
 ======
-
 Quick start
 -----------
 ```
-cd /media/extra/OnRamp/assignment/code
+cd <repo-dir>
 cp .env.example .env                                  # then set your own password
 python3 -m venv .venv && source .venv/bin/activate    # private Python env for this project
 pip install -r requirements.txt -r requirements-dev.txt
@@ -132,3 +131,58 @@ during a scrape.
 
 To run the browser tests on the laptop: `pip install -r requirements.txt` then
 `playwright install chromium` (they're skipped without Chromium).
+
+Scaling workers
+---------------
+Workers are identical containers that share one job queue in Postgres, so scaling is a matter
+of starting more of them:
+```
+docker compose up -d --scale worker=4      # 4 workers; the others keep running
+docker compose up -d --scale worker=1      # back to 1: extra workers stop, their jobs return
+                                           # to the queue when their 30 s lease runs out
+```
+Always give `--scale`: a plain `docker compose up -d` drops back to one worker. Each site's
+rate limit is shared by all workers (`request_interval` in `sites.yaml`), so more workers
+don't make a real site get asked faster.
+
+Benchmark
+---------
+Scrapes the test server's 612 benchmark pages (12 lists + 600 recipes, 0.3 s delay per reply)
+from an empty database with N workers, and appends the time to `bench/results.csv`. It uses its
+own database (`recipes_bench`) and its own worker containers, so your data is never touched.
+With the stack up:
+```
+python -m bench.run 1
+python -m bench.run 2
+python -m bench.run 4
+```
+Chart: open `bench/chart.html` in a browser and choose `bench/results.csv` (no internet or
+installs needed; it shows the saved results until you choose a file).
+
+Results on the development laptop (8 cores; Postgres, test server and workers all on it),
+two runs per worker count, 612 pages each, 0 retries:
+
+| Workers | Runs | Mean | Pages/min | Speedup | Efficiency |
+|---|---|---|---|---|---|
+| 1 | 289.0 s, 282.5 s | 285.8 s | 129 | ×1.00 | 100 % |
+| 2 | 151.2 s, 156.1 s | 153.6 s | 239 | ×1.86 | 93 % |
+| 4 | 80.2 s, 87.9 s | 84.1 s | 438 | ×3.41 | 85 % |
+
+Why the speedup falls behind the ideal, and what limits it: `docs/report_notes.md`.
+
+Export
+------
+```
+python -m scraper.export        # export/<site>.jsonl, one page per line, every version; export/README.md
+```
+Each line holds a page's URL, site and every version of its cleaned document (scrape time,
+content hash, title, recipe fields, content blocks). `export/` is git-ignored: Life & Lemons
+content is for private use only and is never put in the repo.
+
+Credits
+-------
+- Wikibooks recipes: Wikibooks contributors, https://en.wikibooks.org, CC BY-SA 4.0. The test
+  fixtures and benchmark pages are copies of two of them (titles numbered in the benchmark copies).
+- Site B recipes: [TheMealDB](https://www.themealdb.com), through its free API.
+- Life & Lemons (https://life-and-lemons.com): scraped for private use only; nothing from it is
+  in this repo.
