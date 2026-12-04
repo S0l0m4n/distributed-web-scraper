@@ -1,4 +1,5 @@
 """Tests for the job queue (scraper/queue.py)."""
+from datetime import datetime, timezone
 from types import SimpleNamespace
 from urllib.parse import urlsplit
 
@@ -14,6 +15,9 @@ from scraper.queue import (
     seconds_until_free,
 )
 from scraper.start import start_scrape
+from scraper.store import save_fetch
+
+NOW = datetime(2026, 12, 4, 13, 0, tzinfo=timezone.utc)
 
 
 def add_jobs(conn, *urls):
@@ -251,3 +255,16 @@ def test_a_url_already_in_the_scrape_is_not_queued_again(conn):
     assert queue_links(conn, parent(sid, 0), links) == 1
     assert queue_links(conn, parent(sid, 0), links) == 0  # found again on another page
     assert queue_links(conn, parent(sid, 0), [("https://x.com/list", "content")]) == 0
+
+
+def test_queueing_links_isnt_blocked_by_another_workers_unsaved_fetch(conn, conn2):
+    # Two workers finish pages of the same scrape at once. Each first saves its fetch, which
+    # points at the scrapes row (a foreign key) and so holds a light "key share" lock on it
+    # until commit. Queueing links then locks the same row; if that lock conflicted with key
+    # share, each worker would wait for the other: a deadlock.
+    sid = new_scrape(conn)
+    with conn.transaction():  # worker 1: fetch saved, not yet committed
+        save_fetch(conn, "https://x.com/a", "demo", sid, 200, NOW, "<p>a</p>")
+        with conn2.transaction():  # worker 2 queues its links meanwhile
+            conn2.execute("SET LOCAL lock_timeout = '1s'")  # fail instead of waiting forever
+            assert queue_links(conn2, parent(sid, 0), [("https://x.com/b", "content")]) == 1

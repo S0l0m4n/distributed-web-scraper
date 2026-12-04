@@ -196,8 +196,11 @@ def queue_links(conn, job, links):
     """
     # Lock this scrape's row until our transaction ends: a second worker queueing
     # links for the same scrape waits here, so the count below can't go stale.
+    # NO KEY UPDATE, not UPDATE: our own and other workers' saved fetches and jobs point at
+    # this row (foreign keys), which holds a "key share" lock on it until commit. FOR UPDATE
+    # would wait for those, and two workers each holding one would deadlock.
     max_pages, max_depth, kind = conn.execute(
-        "SELECT max_pages, max_depth, kind FROM scrapes WHERE id = %s FOR UPDATE",
+        "SELECT max_pages, max_depth, kind FROM scrapes WHERE id = %s FOR NO KEY UPDATE",
         (job.scrape_id,),
     ).fetchone()
     if kind == "incremental":
