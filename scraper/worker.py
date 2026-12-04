@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 import requests
 from pydantic import ValidationError
 
+from scraper.browser import BrowserError, fetch_rendered
 from scraper.config import USER_AGENT, load_sites
 from scraper.db import connect, create_tables
 from scraper.extract import make_document, rejection_reason
@@ -110,8 +111,11 @@ def main():
                         finish(conn, job_id, WORKER_ID, "skipped", "blocked by robots.txt")
                         print(f"[{WORKER_ID}] job {job_id}: skipped, blocked by robots.txt")
                         continue
-                    resp = requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=10)
-                except (requests.RequestException, RobotsUnavailable) as e:
+                    if sites.get(job.site, {}).get("render") == "browser":
+                        resp = fetch_rendered(url)  # pages drawn by JavaScript
+                    else:
+                        resp = requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=10)
+                except (requests.RequestException, BrowserError, RobotsUnavailable) as e:
                     # Timeout, connection error, robots.txt unreadable: temporary.
                     retry_later(conn, job, str(e))
                     continue

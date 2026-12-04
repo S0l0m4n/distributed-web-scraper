@@ -23,6 +23,8 @@ distributed-web-scraper/
 │   └── repo_layout.md      # this file
 ├── scraper/                # our Python package; run modules from the repo root with `python -m scraper.<module>`
 │   ├── __init__.py         # empty; marks scraper/ as a package
+│   ├── browser.py          # fetch_rendered(): a page drawn by JavaScript, loaded in headless Chromium (Playwright);
+│   │                       # one browser per worker, other hosts' requests blocked
 │   ├── clean.py            # clean(): page HTML to content blocks (heading, paragraph, list, table, image), clutter
 │   │                       # removed; content_links(): (url, text) in page order
 │   ├── config.py           # USER_AGENT for every request; load_sites() reads sites.yaml into a dict
@@ -44,13 +46,17 @@ distributed-web-scraper/
 │   │                       # save_version() (new version only on a new content hash, with tables, links and plain
 │   │                       # text for search), reject()
 │   ├── urls.py             # normalize(): one spelling per URL, plus the Wikibooks pagination-link rewrite
-│   └── worker.py           # the worker loop: claim, robots.txt check, fetch, build the document; then in one
+│   └── worker.py           # the worker loop: claim, robots.txt check, fetch (plain or browser, per site), build
+│                           # the document; then in one
 │                           # transaction save fetch + version (or rejection), queue links, finish. Failures: retry or
 │                           # dead. Heartbeat every 5 s in the workers table
 ├── testserver/             # our own test site (Compose service testserver, port 8080), never a real site
 │   ├── __init__.py         # empty; marks testserver/ as a package
-│   └── main.py             # fault pages (slow, timeout, 429, 503, 500), an editable recipe, 600 benchmark pages
-│                           # (numbered copies of the two Wikibooks fixtures, BENCH_DELAY per reply); POST /reset
+│   ├── fetch_mealdb.py     # one-off download of 120 TheMealDB recipes into mealdb.json
+│   ├── main.py             # fault pages (slow, timeout, 429, 503, 500), an editable recipe, 600 benchmark pages
+│   │                       # (numbered copies of the two Wikibooks fixtures, BENCH_DELAY per reply); POST /reset;
+│   │                       # Site B (/spa/): recipe pages drawn by JavaScript from a JSON API
+│   └── mealdb.json         # 120 recipes from TheMealDB's free API (credited in the README)
 ├── tests/                  # pytest; database tests use recipes_test, tables built once per run, emptied per test
 │   ├── conftest.py         # fixtures: conn (empty test database), conn2 (a second "worker" connection)
 │   ├── fixtures/
@@ -58,6 +64,8 @@ distributed-web-scraper/
 │   │   ├── wikibooks_category_recipes.html  # Category:Recipes as saved on 1 Dec 2026 (CC BY-SA)
 │   │   └── wikibooks_guacamole.html         # Cookbook:Guacamole I, unmodified (CC BY-SA)
 │   ├── test_api.py         # every endpoint: login and roles, health, scrapes, documents, search, dead-letter queue
+│   ├── test_browser.py     # headless Chromium on Site B: the list's links, a recipe page to a document (skipped
+│   │                       # without Chromium)
 │   ├── test_clean.py       # cleaning the saved Wikibooks recipe and small hand-written pages
 │   ├── test_db.py          # table creation waits while another container holds the schema lock
 │   ├── test_extract.py     # recipe fields from the saved Wikibooks recipe and hand-written pages (JSON-LD, tables),
@@ -72,7 +80,7 @@ distributed-web-scraper/
 │   ├── test_store.py       # fetch overwrite per scrape, version 1 with tables and links, no new version for the same
 │   │                       # hash, version 2 keeps version 1, change back, rejection, removed pages, plain text
 │   ├── test_testserver.py  # the test server in-process: faults on cue, reset, page edit, benchmark lists and
-│   │                       # pages (valid, distinct documents), sites.yaml follows its links
+│   │                       # pages (valid, distinct documents), Site B shells and JSON, sites.yaml follows its links
 │   ├── test_ui.py          # the UI with a fake API: login, roles on the dashboard, search, document page and
 │   │                       # versions; scraped text and fetched pages shown safely
 │   ├── test_urls.py        # URL normalization rules
@@ -99,17 +107,18 @@ distributed-web-scraper/
 ├── .gitignore              # .env, .venv/, __pycache__/, other files to ignore
 ├── CLAUDE.md               # working rules and context for Claude Code
 ├── Dockerfile              # one image for workers, API and test server: python:3.12-slim + requirements +
-│                           # sites.yaml + code + the two fixture pages the benchmark copies
+│                           # headless Chromium + sites.yaml + code + the two fixture pages the benchmark copies
 ├── README.md               # quick start, how to run the tests, how to use the API and the UI
 ├── docker-compose.yml      # services: db (postgres:16, volume pgdata), worker (scaled with --scale), api (port 8000),
-│                           # testserver (port 8080), ui (port 8501)
+│                           # testserver (port 8080; also host name spa for Site B), ui (port 8501)
 ├── pyproject.toml          # pytest and ruff settings
 ├── requirements-dev.txt    # pytest, ruff, httpx, the UI's packages (development and CI only)
 ├── requirements.txt        # requests, psycopg, python-dotenv, PyYAML, beautifulsoup4, lxml, pydantic, fastapi,
-│                           # uvicorn, PyJWT, bcrypt, python-multipart (in the image)
+│                           # uvicorn, PyJWT, bcrypt, python-multipart, playwright (in the image)
 └── sites.yaml              # per site: start URLs, limits, request interval, follow / pagination / exclude / documents
-                            # URL patterns, content area and clutter selectors, title prefix; sites: wikibooks,
-                            # life-and-lemons, and testfaults and bench on our test server
+                            # URL patterns, content area and clutter selectors, title prefix, render; sites:
+                            # wikibooks, life-and-lemons, and testfaults, bench and mealdb (Site B) on our test
+                            # server
 ```
 
 Local only, not committed: `.env` (real settings), `.venv/` (Python environment), `docs/day_plan.md` (day plan),

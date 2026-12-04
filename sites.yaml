@@ -19,6 +19,8 @@
 #               menus, headers, footers and forms are always removed.
 #   title_prefix: text removed from the start of a document's title, if there
 #               (Wikibooks titles read "Cookbook:Guacamole I")
+#   render:     "browser" to fetch pages with headless Chromium, for sites whose pages are
+#               drawn by JavaScript (scraper/browser.py). Default: a plain HTTP request.
 #
 # Patterns are matched against normalized URLs (scraper/urls.py). A link that
 # matches neither follow nor pagination is ignored. A site with no patterns
@@ -97,3 +99,16 @@ bench:   # the scaling benchmark: 12 list pages, 600 numbered copies of two Wiki
   content: '#firstHeading, .mw-parser-output'   # cleaned exactly like the Wikibooks originals
   title_prefix: 'Cookbook:'
   remove: *wikibooks_remove
+
+mealdb:   # Site B: TheMealDB recipes on pages drawn by JavaScript, served by our test server
+  start_urls:
+    - http://spa:8080/spa/   # "spa": the test server's second host name, its own rate limit
+  render: browser
+  max_pages: 150   # 1 list page + 120 recipes
+  max_depth: 1
+  request_interval: 0.5   # each page also asks /spa/api/ for its data: ~2 requests per slot
+  follow:
+    - '^http://spa:8080/spa/recipe/[0-9]+$'
+  documents:
+    - '^http://spa:8080/spa/recipe/[0-9]+$'
+  content: '#app'

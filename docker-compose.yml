@@ -45,6 +45,10 @@ services:
       - "${TESTSERVER_PORT:-8080}:8080"  # laptop port : container port; http://localhost:8080/faults/
     restart: on-failure
     init: true
+    networks:
+      default:
+        aliases: [spa]   # a second host name for Site B (http://spa:8080/spa/), so its
+                         # rate limit (one per host) is separate from the other test sites'
 
   ui:
     build:

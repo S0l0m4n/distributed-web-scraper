@@ -128,3 +128,30 @@ Section "Copyright":
   a full recipe.
 - **Politeness:** robots.txt allows everything except `/wp-admin/`. The site is a small blog, so
   the 6c rate limit for this host will be at least as slow as for Wikibooks.
+
+## TheMealDB (themealdb.com), the data behind Site B
+
+Checked on 2026-12-04 (https://www.themealdb.com/api.php and /terms_of_use.php).
+
+### What they say
+
+- "You can use the test API key "1" during development of your app or for educational use"
+- "You can scrape, copy and modify any content returned from the API, as long as you use the
+  official end points."
+- "Please do not scrape our website"
+- "You cannot resell our API in any way without specific permission."
+- Artwork: "must mention us as the source of the data"; "Most of our artwork is custom and is
+  created by our users".
+
+### What we do
+
+- **One download through the official API**, with the free test key, for a course project:
+  `testserver/fetch_mealdb.py`, 2 requests (meals starting with a and b). Their website is
+  never scraped.
+- **The 120 recipes are copied into the repo** (`testserver/mealdb.json`, allowed: "copy and
+  modify any content returned from the API") and served by our own test server as Site B.
+  Steps are split into lines and only the fields we use are kept.
+- **Credit:** the README and report name TheMealDB as the source, with a link.
+- **Photos aren't copied:** the JSON keeps each photo's TheMealDB address. The scraper's
+  browser blocks requests to other hosts, so scrapes never fetch them; the UI shows them from
+  TheMealDB, as a link to them would.

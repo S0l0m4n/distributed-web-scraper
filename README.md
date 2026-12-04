@@ -111,3 +111,24 @@ curl -X POST localhost:8080/recipes/test-stew/edit
 python -m scraper.start testfaults --incremental
 ```
 "Test stew" now has version 2 (lamb, 45 min) and keeps version 1 (beef, 60 min).
+
+Site B: pages drawn by JavaScript
+---------------------------------
+Site B (`mealdb` in `sites.yaml`) is a recipe site whose pages are built in the browser: the
+server sends an empty page and a script, and the script fetches the recipe as JSON and draws it.
+A plain HTTP request sees no recipe and no links. Sites with `render: browser` are fetched with
+headless Chromium (Playwright, `scraper/browser.py`), which runs the script and hands the finished
+page to the usual cleaning. Other sites still use plain requests.
+
+The test server serves it at `http://spa:8080/spa/` (a second host name for the same container,
+so Site B has its own rate limit); from the laptop: http://localhost:8080/spa/.
+```
+python -m scraper.start mealdb
+```
+The 120 recipes come from [TheMealDB](https://www.themealdb.com)'s free API (copied with
+`python -m testserver.fetch_mealdb` into `testserver/mealdb.json`; their terms allow copying
+what the API returns, with credit). Photos stay on TheMealDB's servers and aren't fetched
+during a scrape.
+
+To run the browser tests on the laptop: `pip install -r requirements.txt` then
+`playwright install chromium` (they're skipped without Chromium).

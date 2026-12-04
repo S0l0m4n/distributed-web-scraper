@@ -115,3 +115,33 @@ def test_the_sites_follow_the_test_servers_links():
 def test_a_fault_page_is_the_same_every_time_it_answers(client):
     # Otherwise every re-scrape would make a new version of it.
     assert client.get("/faults/slow").text == client.get("/faults/slow").text
+
+
+# --- Site B (/spa/): pages drawn by JavaScript ---
+
+BAKEWELL = 52767  # the first recipe in testserver/mealdb.json
+
+
+def test_site_b_pages_hold_no_recipe_until_a_browser_runs_them(client):
+    # What a plain HTTP request gets: a shell and a script, no recipe text, no links.
+    index, page = client.get("/spa/"), client.get(f"/spa/recipe/{BAKEWELL}")
+    assert (index.status_code, page.status_code) == (200, 200)
+    assert extract_links(index.text, BASE + "/spa/") == []
+    assert "Bakewell" not in page.text and "<script>" in page.text
+    assert client.get("/spa/recipe/1").status_code == 404  # unknown recipe
+
+
+def test_site_b_data_comes_as_json(client):
+    recipes = client.get("/spa/api/recipes").json()
+    assert len(recipes) == 120 and recipes[0] == {"id": BAKEWELL, "name": "Bakewell tart"}
+    bakewell = client.get(f"/spa/api/recipe/{BAKEWELL}").json()
+    assert bakewell["ingredients"][0] == "175g/6oz plain flour" and bakewell["steps"]
+    assert client.get("/spa/api/recipe/1").status_code == 404
+
+
+def test_site_b_follows_recipe_pages_only():
+    site = load_sites()["mealdb"]
+    assert site["render"] == "browser"
+    assert link_kind(f"http://spa:8080/spa/recipe/{BAKEWELL}", site) == "content"
+    assert link_kind(f"http://spa:8080/spa/api/recipe/{BAKEWELL}", site) is None
+    assert link_kind(f"http://testserver:8080/spa/recipe/{BAKEWELL}", site) is None

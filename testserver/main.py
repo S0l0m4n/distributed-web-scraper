@@ -1,14 +1,16 @@
-"""Our own test site, for demos and the benchmark. Never a real site.
+"""Our own test site, for demos, the benchmark and Site B. Never a real site.
 
-    uvicorn testserver.main:app --port 8080      (in Compose: http://testserver:8080)
+    uvicorn testserver.main:app --port 8080      (in Compose: http://testserver:8080,
+                                                  and http://spa:8080 for Site B)
 
-Three parts:
+Four parts:
 - Fault pages (/faults/...): misbehave on cue, so every failure the workers must survive
   can be shown: slow replies, timeouts, 429 with Retry-After, 503, a page that always fails.
 - An editable recipe (/recipes/test-stew): POST .../edit changes it, so the next incremental
   scrape makes a new version.
 - Benchmark pages (/bench/...): 12 list pages linking 600 numbered copies of two real
   Wikibooks pages, each reply delayed by BENCH_DELAY seconds (standing in for the network).
+- Site B (/spa/...): TheMealDB recipes on pages drawn by JavaScript, for the browser fetcher.
 
 State (fault counters, the edit) is kept in memory: a restart or POST /reset clears it.
 Replies wait with asyncio.sleep, so one slow reply doesn't hold up the others.
@@ -178,3 +180,92 @@ def source_html(filename):
     if filename not in _sources:
         _sources[filename] = (FIXTURES / filename).read_text(encoding="utf-8")
     return _sources[filename]
+
+
+# --- Site B: a recipe site drawn by JavaScript (single-page app) ---
+#
+# /spa/ and /spa/recipe/{id} send an empty <div id="app"> and a script. The script asks
+# /spa/api/... for the data as JSON and draws the page in the browser, so a plain HTTP
+# client sees no recipe and no links: only a browser can scrape it. The recipes come from
+# TheMealDB (testserver/mealdb.json, saved by testserver/fetch_mealdb.py).
+
+MEALS_FILE = Path(__file__).resolve().parent / "mealdb.json"
+_meals = {}
+
+
+def meals():
+    """{id: recipe} from mealdb.json, read once."""
+    if not _meals:
+        for m in json.loads(MEALS_FILE.read_text(encoding="utf-8")):
+            _meals[m["id"]] = m
+    return _meals
+
+
+# Builds the page with createElement and textContent only, never innerHTML, so text from
+# the data can't inject markup.
+SPA_SCRIPT = """
+const app = document.getElementById("app");
+function add(parent, tag, text) {
+  const el = document.createElement(tag);
+  if (text !== undefined) el.textContent = text;
+  parent.appendChild(el);
+  return el;
+}
+async function draw() {
+  const m = location.pathname.match(/^\\/spa\\/recipe\\/(\\d+)$/);
+  if (!m) {
+    const list = await (await fetch("/spa/api/recipes")).json();
+    document.title = "Recipes";
+    add(app, "h1", "Recipes");
+    const ul = add(app, "ul");
+    for (const r of list) {
+      const a = add(add(ul, "li"), "a", r.name);
+      a.href = "/spa/recipe/" + r.id;
+    }
+  } else {
+    const r = await (await fetch("/spa/api/recipe/" + m[1])).json();
+    document.title = r.name;
+    add(app, "h1", r.name);
+    add(app, "p", r.category + " · " + r.area);
+    const img = add(app, "img");
+    img.src = r.image;
+    img.alt = r.name;
+    add(app, "h2", "Ingredients");
+    const ul = add(app, "ul");
+    for (const i of r.ingredients) add(ul, "li", i);
+    add(app, "h2", "Method");
+    const ol = add(app, "ol");
+    for (const s of r.steps) add(ol, "li", s);
+  }
+}
+draw();
+"""
+
+
+def spa_shell():
+    return HTMLResponse('<html><head><title>Loading</title></head><body><div id="app"></div>'
+                        f"<script>{SPA_SCRIPT}</script></body></html>")
+
+
+@app.get("/spa/", response_class=HTMLResponse)
+def spa_index():
+    return spa_shell()
+
+
+@app.get("/spa/recipe/{n}", response_class=HTMLResponse)
+def spa_recipe(n: int):
+    if n not in meals():
+        raise HTTPException(404)
+    return spa_shell()
+
+
+@app.get("/spa/api/recipes")
+def spa_api_recipes():
+    return [{"id": m["id"], "name": m["name"]} for m in meals().values()]
+
+
+@app.get("/spa/api/recipe/{n}")
+def spa_api_recipe(n: int):
+    if n not in meals():
+        raise HTTPException(404)
+    return meals()[n]

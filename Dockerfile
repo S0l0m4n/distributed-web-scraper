@@ -6,7 +6,13 @@ WORKDIR /app
 # Install libraries first: Docker caches this layer, so code edits
 # don't trigger a reinstall.
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir --default-timeout=120 -r requirements.txt
+# Headless Chromium for sites whose pages are drawn by JavaScript (render: browser),
+# plus the system libraries it needs. Large (~300 MB): its own cached layer.
+# libatomic1 first: Playwright's installer itself needs it, and the slim image lacks it.
+RUN apt-get update && apt-get install -y --no-install-recommends libatomic1 \
+    && playwright install --with-deps --only-shell chromium \
+    && rm -rf /var/lib/apt/lists/*
 
 COPY sites.yaml .
 COPY scraper/ scraper/

@@ -160,3 +160,53 @@ page costs about the same, so the runs are smoother than a real site's would be.
 
 **Not built:** dropped connections. The worker treats a connection error like a timeout, which
 the timeout page already shows.
+
+## Site B: pages drawn by JavaScript, fetched with a browser
+
+**What:** Site B is a recipe site whose pages arrive empty: the server sends a `<div>` and a
+script, and the script fetches the recipe as JSON and builds the page. A plain HTTP request gets
+no recipe and no links. It's served by our test server (`/spa/`) from 120 TheMealDB recipes
+copied through their API (terms: `docs/compliance/terms.md`).
+
+**How:** a per-site setting, `render: browser`. For those sites the worker loads the page in
+headless Chromium (Playwright, `scraper/browser.py`), waits until the page stops making requests
+("network idle"), and passes the finished HTML to the same cleaning, validation and storage as
+any page. Other sites keep plain `requests`: a browser costs about 0.5–1 s and 100+ MB of memory
+per worker, which only JavaScript sites need. One browser per worker process is started on the
+first such job and reused; each page gets its own tab. Requests to other hosts (photos,
+trackers) are blocked, so a scrape only ever talks to the host it chose.
+
+**Rate limit:** each browser page makes two requests, the page and its JSON. Only the first books
+a `domain_slots` slot, so the real rate is about twice the site's `request_interval` (0.5 s,
+so about 4 requests/s to our own server). For a real JavaScript site we'd double the interval.
+
+**Own host name:** Site B is reached as `http://spa:8080` (a Compose alias of the test
+server), so it has its own rate limit and never shares one with the fault or benchmark sites.
+
+**Lease:** unchanged at 30 s. A browser fetch takes about 0.7 s, plus about 1 s to start
+Chromium on a worker's first browser job, well within the lease and the 10 s page timeout.
+
+**Honest limits:** Site B is our own server, not a public site: chosen so the export can contain
+it, and so the scrape is repeatable. The page waits for "network idle", which suits most
+JavaScript sites but not ones that poll forever; those would need a per-site "wait for this
+element" setting.
+
+**Image size:** the browser grows the image from 177 MB to 994 MB:
+
+| Layer | Size |
+|---|---|
+| Python slim base | ~120 MB |
+| pip packages | 231 MB, of which ~170 MB is Playwright (it bundles its own Node.js driver) |
+| Chromium headless shell + its system libraries (fonts, graphics, NSS) | 643 MB |
+| Our code | < 1 MB |
+
+It's less costly than it looks. The worker, API and test server images share these layers,
+so the disk holds one copy. A worker on a plain-request site never starts Chromium, so its
+memory doesn't change; a browser worker adds about 100–150 MB while Chromium runs. Microsoft's
+official Playwright image is about 2 GB, so the headless-shell-only install is already the lean
+choice. The real cost is the first download and a slower CI image build.
+
+**Alternatives not taken:** a separate image without Playwright for the API and test server
+(~200 MB; saves no disk, since layers are shared, and only helps if the API were deployed on
+its own); hand-picked system libraries instead of `--with-deps` (perhaps 200 MB less, but a
+missing font library can quietly break rendering).
