@@ -63,11 +63,11 @@ flowchart LR
 | Container | Its job |
 |---|---|
 | `db` | The only thing the other containers share: queue, "seen" set, rate limits, documents and search index |
-| `worker` × N | The only component that scrapes. Claims a job, fetches, cleans, saves, repeats |
-| `api` | Login, roles and every read and admin action. Starting a scrape only adds rows to the database |
-| `ui` | Login, dashboard, search and document pages. Talks only to the API, so roles are enforced in one place |
+| `worker` × N | The only component that scrapes. Claims a job, fetches, cleans, saves, repeats. |
+| `api` | Login, roles and every read and admin action. Starting a scrape only adds rows to the database. |
+| `ui` | Login, dashboard, search and document pages. Talks only to the API, so roles are enforced in one place. |
 | `testserver` | Serves Site B, the pages that fail on cue and the benchmark pages |
-| `autoscaler` (optional) | Starts and stops workers based on the queue length (see section 6.5). Only runs if you ask for it |
+| `autoscaler` (optional) | Starts and stops workers based on the queue length (see section 6.5). Only runs if you ask for it. |
 
 As you can see, there is no separate container for the queue or the cache. Postgres does both jobs, as we explain in section 5. The only cache outside of Postgres is each worker's copy of the robots.txt rules, which it holds in memory for up to an hour. If a worker is killed, this copy is all that it loses, so the workers remain stateless.
 
@@ -141,6 +141,8 @@ If a site answers with 429 or 503, then it is asking us to slow down, so we paus
 
 <img src="images/dashboard.png" alt="UI dashboard" width="460">
 
+<p align="center"><em>The dashboard of the web UI, as an admin sees it</em></p>
+
 ## 3. A worker crashes mid-job
 
 Suppose that worker 1 is killed while it is fetching a page. This is what happens:
@@ -179,9 +181,9 @@ The main tables are shown below. We only include the columns that explain the de
 ```mermaid
 erDiagram
     scrapes ||--o{ jobs : "has"
-    scrapes ||--o{ fetches : "made"
-    pages ||--o{ fetches : "fetched as"
-    pages ||--o{ document_versions : "has versions"
+    scrapes ||--o{ fetches : "produces"
+    pages ||--o{ fetches : "has"
+    pages ||--o{ document_versions : "has"
     fetches ||--o{ document_versions : "source of"
     document_versions ||--o{ doc_tables : "contains"
     document_versions ||--o{ doc_links : "contains"
@@ -235,6 +237,25 @@ A page goes through the following steps:
 3. **Recipe fields:** We extract the same fields for every site: ingredients, steps, servings, times in minutes, category, cuisine, tags and image address. Life & Lemons makes this easy, because it embeds the fields in each page as JSON-LD, a standard format written for search engines. For Wikibooks and Site B, we get them from the blocks, e.g. the list under the "Ingredients" heading. If something is missing then we leave it empty; we never guess.
 4. **Validation:** Pydantic checks the whole document against our schema before it is saved. A document without a title, content or ingredients is rejected and the reason is logged and stored next to the raw page. Note that this still counts as a finished job, not a failure.
 
+Since all three sites share the same recipe fields, they are stored together in the `recipe` column, in the following shape. This is the Pydantic model that checks them:
+
+```python
+class Recipe(Strict):
+    ingredients: list[Text] = Field(min_length=1)  # required
+    steps: list[Text] = []
+    servings: str | None = None                    # e.g. "8-10", "1 loaf"
+    prep_min: Minutes | None = None
+    cook_min: Minutes | None = None
+    total_min: Minutes | None = None
+    category: str | None = None
+    cuisine: str | None = None
+    tags: list[str] = []
+    image_url: str | None = None
+    extra: dict[str, str] = {}                     # only one site has it
+```
+
+Only the ingredients are required. `Text` is a string that cannot be empty, `Minutes` is a whole number from 0 upwards, and `Strict` means that an unknown field is an error. The models for the whole document and its blocks are in `scraper/schema.py`.
+
 For our extra content type, we chose **tables**. They are stored as rows and columns, and the column names are kept separately if the table has them. All 197 of the Wikibooks documents contain at least one table.
 
 We also store the **links** in the content area of each version: the target address, the link text and the position on the page. The source page is found through the version.
@@ -262,23 +283,23 @@ Here are our main choices, each with an alternative that we rejected:
 
 | Choice | Rejected alternative | Why |
 |---|---|---|
-| **Python 3.12** (language) | TypeScript / Node | Python has mature libraries for every part of this project and we already knew some of it. Debugging an unfamiliar language under a deadline was the bigger risk |
+| **Python 3.12** (language) | TypeScript / Node | Python has mature libraries for every part of this project and I'm already familiar with it. Debugging an unfamiliar language under a deadline was the bigger risk. |
 | **Postgres as the job queue** | Redis with Celery | See below |
-| **Docker Compose** | Kubernetes | Kubernetes manages clusters of machines. This runs on one laptop and Compose already gives one-command start and `--scale` |
-| **Plain SQL with psycopg** | SQLAlchemy and Alembic | The queue depends on exact locking statements. Plain SQL shows them directly, with less to learn |
-| **requests** | httpx with async | Parallelism comes from containers, as the brief requires, and the per-host rate limit is the bottleneck. Async would add complexity for no gain |
+| **Docker Compose** | Kubernetes | Kubernetes manages clusters of machines. This runs on one laptop and Compose already gives one-command start and `--scale`. |
+| **Plain SQL with psycopg** | SQLAlchemy and Alembic | The queue depends on exact locking statements. Plain SQL shows them directly, with less to learn. |
+| **requests** | httpx with async | Parallelism comes from containers, as the brief requires, and the per-host rate limit is the bottleneck. Async would add complexity for no gain. |
 | **Playwright** (headless Chromium) | Selenium | Playwright is simpler to set up and can wait until a page stops making requests |
 | **BeautifulSoup with lxml** | Scrapy | Scrapy is a whole framework with its own scheduler, which would compete with our queue |
 | **Pydantic** | Database constraints alone | Constraints can't easily check inside the nested blocks and recipe fields, and their messages make poor rejection reasons |
-| **FastAPI** | Flask | FastAPI generates the Swagger documentation and checks inputs. Flask needs add-ons for both |
+| **FastAPI** | Flask | FastAPI generates the Swagger documentation and checks inputs. Flask needs add-ons for both. |
 | **Postgres full-text search** | A search server such as Elasticsearch | Another service to run and keep in step with the database, for a few hundred documents |
-| **Streamlit** | React | The UI is plain Python, with no JavaScript build. Function matters more than looks here |
+| **Streamlit** | React | The UI is plain Python, with no JavaScript build. Function matters more than looks here. |
 
 The most important choice here is **Postgres as the queue** and the deciding reason is the transaction. When a worker finishes a page, it has to save the page, queue the links and mark the job as done. With everything in one database, either all of this happens or none of it does. With Redis and Celery, the queue and the data would be in two separate stores, and a crash between writing to one and writing to the other could leave them disagreeing. Also, the recovery from a dead worker would be hidden away inside a library, whereas here it is a few lines of SQL that we can read and test.
 
 The downside is that every worker depends on the one database. We will see where this starts to matter in section 6.3.
 
-The other choice worth explaining is why we only use **the browser** for some sites. A page takes about 0.7 s to load in the browser and Chromium adds 100–150 MB of memory to a worker while it is running. Therefore, we only use it for sites marked with `render: browser` and a worker does not start Chromium until it gets its first such job. We do pay for it in the size of the image, though, which went up from 177 MB to 994 MB.
+The other choice worth explaining is **the browser**. The pages of Site B are drawn by JavaScript, so we need a real browser to see their content. This comes at a cost: a page takes about 0.7 s to load and Chromium adds 100–150 MB of memory to a worker while it is running. The other two sites send their content as plain HTML, so a simple request is enough for them. This is why the method is set for each site in `sites.yaml`. Only Site B is marked with `render: browser`, and a worker does not start Chromium until it gets its first such job. We still pay for it in the size of the image, which went up from 177 MB to 994 MB.
 
 ## 6. Fault tolerance and scaling
 
@@ -289,11 +310,11 @@ A worker can die after it has fetched a page but before it has saved it, so any 
 | Write | Why a repeat is harmless |
 |---|---|
 | Raw page | One row per page per scrape; a repeat overwrites it |
-| New version | Made only if the hash differs from the latest version. The page's row is locked meanwhile, so two workers can't both make version 3 |
-| Tables and links | Written only together with a new version |
+| New version | Made only if the hash differs from the latest version. The page's row is locked meanwhile, so two workers can't both make version 3. |
+| Tables&nbsp;and&nbsp;links | Written only together with a new version |
 | New jobs | The "seen" set refuses duplicates |
-| Finishing the job | Only the current owner can |
-| Progress figures | Counted from the jobs, never kept as running totals |
+| Finishing&nbsp;the&nbsp;job | Only the current owner can |
+| Progress&nbsp;figures | Counted from the jobs, never kept as running totals |
 
 ### 6.2 The failure scenarios
 
@@ -301,9 +322,9 @@ We ran all of these on our own test server, never on a real site. When an attemp
 
 | Scenario | What the test server does | Result in the database |
 |---|---|---|
-| Worker killed mid-job | Answers after 8 s, so `docker kill` lands mid-job | `done` on attempt 2, noted "worker lost (lease expired)". One raw page and one version stored |
+| Worker killed mid-job | Answers after 8 s, so `docker kill` lands mid-job | `done` on attempt 2, noted "worker lost (lease expired)". One raw page and one version stored. |
 | Network timeout | Waits 15 s on the first two requests (the worker's limit is 10 s), then answers | `done` on attempt 3 |
-| Throttling | Answers 429 with `Retry-After: 5` once | `done` on attempt 2. The whole host waits 5 s |
+| Throttling | Answers 429 with `Retry-After: 5` once | `done` on attempt 2. The whole host waits 5 s. |
 | Server unavailable | Answers 503 once | `done` on attempt 2 |
 | Page that always fails | Always answers 500 | `dead` after 5 attempts, with the error "HTTP 500" |
 
@@ -313,7 +334,7 @@ Other 4xx answers, e.g. 403, go to the dead-letter queue straight away, as repea
 
 ### 6.3 Scaling benchmark
 
-We scraped 612 pages from our test server with one, two and four workers. These consist of 12 list pages and 600 recipe pages. The recipe pages are numbered copies of two real Wikibooks pages, about 65 KB each, so that each one costs the worker as much as a real page would. The server waits 0.3 s before every reply to stand in for the network, and the rate limit is set to 50 requests/s, which we never reach.
+We scraped 612 pages from our test server with one, two and four workers. These consist of 12 list pages and 600 recipe pages. The recipe pages are numbered copies of two real Wikibooks pages, about 65 KB each, so that each one costs the worker as much as a real page would. The server waits 0.3 s before every reply to stand in for the network. We chose 0.3 s as a plausible response time; it is not a measurement of a real site. The choice matters, because a longer delay would make the speedup look better and a shorter one would make it look worse. We set the rate limit to 50 requests/s, far more than four workers can reach, so that we measure the workers and not the limit.
 
 Each run started from an empty database with new worker containers. We ran each worker count twice, in the order 1, 2, 4, 1, 2, 4, so that a slow change in the laptop's load would affect them all equally. The laptop has 8 cores, which the workers share with Postgres and the test server. Every run finished all 612 jobs with 0 retries.
 
@@ -325,11 +346,11 @@ Each run started from an empty database with new worker containers. We ran each 
 
 ![benchmark chart](images/benchmark.png)
 
-Let's look at where the time goes. A single worker spends about 0.47 s on each page. Of this, 0.3 s is spent waiting for the server and the other 0.17 s is our own work, i.e. parsing, cleaning and about five round trips to the database. The waiting scales perfectly, because each worker waits for its own reply, but our own work does not quite. With perfect scaling, four workers would take 71 s, whereas we took 84 s.
+Let's look at where the time goes. A single worker spends about 0.47 s on each page (285.8 s / 612 pages). Of this, 0.3 s is the delay that we built into the test server. We did not time the other 0.17 s directly, but it is everything else: mainly parsing and cleaning the page and saving it to the database. The waiting scales perfectly, because each worker waits for its own reply, but our own work does not quite. With perfect scaling, four workers would take 71 s, whereas we took 84 s.
 
 So where does the speedup stop growing and why? With four workers, it is already falling behind the ideal but it is still growing. We did not run more than four, so we cannot say exactly where it stops. These are the causes that we expect, although we have not measured them one by one:
 
-- **One host slot:** All 612 pages are on the same host, so every claim has to update the same row in `domain_slots`. If a worker arrives while another one is booking, it finds nothing to do and sleeps for at least 50 ms. This is the price we pay for a rate limit that holds across all workers.
+- **One host slot:** All 612 pages are on the same host, so every claim has to book its slot in the same row of `domain_slots`, even though we never reach the limit of 50 requests/s. If another worker is booking at that moment, or booked less than 20 ms ago, then there is nothing to claim. The worker sleeps for at least 50 ms before it asks again, so that it does not flood the database with queries. This is the price of sharing one rate limit between all of the workers.
 - **One database:** Every page costs several round trips and row locks, so with more workers there is more waiting on each other.
 - **Shared CPU:** The workers are parsing pages on the same 8 cores that Postgres and the test server are using.
 - **Start and end:** Each list page links to the next one, so there is not much work to share out at first. At the end, some of the workers are idle while the last pages finish.

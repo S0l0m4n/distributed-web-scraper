@@ -283,9 +283,11 @@ server, the UI and API containers. Chart: `bench/chart.html` (data: `bench/resul
 | 2 | 151.2 s, 156.1 s | 153.6 s | 239 | ×1.86 | 93 % |
 | 4 | 80.2 s, 87.9 s | 84.1 s | 438 | ×3.41 | 85 % |
 
-**Reading it:** one worker spends 0.47 s per page: 0.3 s waiting for the server, about 0.17 s
-of our own work (parsing and cleaning a 65 KB page, about five database round trips: claim, save
-the fetch, save the version, queue links, finish). Waiting scales perfectly (each worker waits
+**Reading it:** one worker spends 0.47 s per page (285.8 s / 612). 0.3 s of it is `BENCH_DELAY`, a
+plausible response time we chose, not a measurement of a real site: a longer delay would make the
+speedup look better. The other 0.17 s is a subtraction, not timed directly: mainly parsing and
+cleaning a 65 KB page and five database operations (claim, save the fetch, save the version,
+queue links, finish), each of one or more SQL statements. Waiting scales perfectly (each worker waits
 for its own replies); our own work doesn't quite, because the workers share one database and
 one laptop. Perfect scaling at 4 workers would be 71 s; we lose about 13 s.
 
@@ -295,7 +297,7 @@ one laptop. Perfect scaling at 4 workers would be 71 s; we lose about 13 s.
   skips it (`SKIP LOCKED`), finds nothing claimable, and sleeps at least 50 ms before asking
   again. More workers means more of these collisions. This is the price of a rate limit that
   holds across all workers.
-- **One database for everyone.** Every page costs about five round trips and several row locks
+- **One database for everyone.** Every page costs several round trips and row locks
   (the scrape's row while queueing links, the page's row while saving a version). Postgres
   serves them all; with more workers, more of them wait on each other.
 - **Shared CPU.** Four workers parsing pages at once compete with Postgres and the test server
