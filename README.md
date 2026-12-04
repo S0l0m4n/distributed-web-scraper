@@ -49,14 +49,15 @@ Web UI
 ------
 The `ui` container serves the web UI at http://localhost:8501 (started by the same
 `docker compose up` command). Log in as `admin` or `viewer` with the passwords from `.env`.
-- **Dashboard:** queue, running and dead jobs, active workers, recent scrapes with progress, the
-  errors and rejected documents of scrapes that have any, and the workers, updating every 5 s.
+- **Dashboard:** Queue, running and dead jobs, active workers, recent scrapes with progress (a
+  🔵 in the finished column while one is running), the errors and rejected documents of scrapes
+  that have any, and the workers, updating every 5 s.
   Admins also get **Start a scrape** and the **Dead-letter queue** with a Retry button per job.
-- **Search:** keywords with an optional site filter; with no words, every document is listed
+- **Search:** Keywords with an optional site filter; with no words, every document is listed
   (by site, then title). A result's title and its Open button open the document; its address
   opens the page on the site. Title matches rank highest, then ingredients and method, then
   the rest of the page.
-- **Document:** tabs for the recipe in one standard layout for every site, the full cleaned
+- **Document:** Tabs for the recipe in one standard layout for every site, the full cleaned
   page, the original page as fetched (scripts removed; styles and images from the live site
   unless you switch that off), and its HTML source; then the version history.
 
@@ -76,22 +77,22 @@ and the scaling benchmark, so none of them touch a real site. Workers reach it a
 `http://testserver:8080`; from the laptop it's http://localhost:8080/faults/. It keeps its
 state in memory; `curl -X POST localhost:8080/reset` starts the demos afresh.
 
-| Page | Behaviour |
-|---|---|
-| `/faults/slow` | answers after 8 s (the worker's timeout is 10 s) |
-| `/faults/timeout` | the first 2 requests take 15 s (the worker times out), then it answers |
-| `/faults/429` | the first request gets 429 with `Retry-After: 5`, then it answers |
-| `/faults/503` | the first request gets 503, then it answers |
-| `/faults/500` | always 500 |
-| `/recipes/test-stew` | a recipe; `POST /recipes/test-stew/edit` changes it (cook 60 → 45 min) |
-| `/bench/list/1` … `12` | the benchmark: 600 numbered copies of two real Wikibooks pages, 0.3 s per reply |
+| Page | Behaviour | Expected in the failure demo |
+|---|---|---|
+| `/faults/slow` | answers after 8 s (the worker's timeout is 10 s) | done on attempt 1; taken over by another worker if you kill its worker |
+| `/faults/timeout` | the first 2 requests take 15 s (the worker times out), then it answers | done on attempt 3 |
+| `/faults/429` | the first request gets 429 with `Retry-After: 5`, then it answers | done on attempt 2; the whole host waits 5 s |
+| `/faults/503` | the first request gets 503, then it answers | done on attempt 2 |
+| `/faults/500` | always 500 | dead after 5 attempts, in the dead-letter queue |
+| `/recipes/test-stew` | a recipe; `POST /recipes/test-stew/edit` changes it (cook 60 → 45 min) | done, version 1 (version 2 after the versioning demo) |
+| `/bench/list/1` … `12` | the benchmark: 600 numbered copies of two real Wikibooks pages, 0.3 s per reply | not part of the demo (see Benchmark) |
 
 Two sites in `sites.yaml` use it: `testfaults` (the fault pages and the test stew) and `bench`.
 They share the test server's rate limit, so don't run scrapes of both at the same time. Their stored
 addresses say `testserver:8080`, which only the containers can open.
 
-**Failure demos** (expected: 429 and 503 done on attempt 2, timeout on attempt 3, 500 dead after
-5 attempts and in the dead-letter queue, slow done):
+**Failure demos:** Start a scrape of the fault pages and watch the workers. Each page's expected
+outcome is in the table's last column; the dashboard shows the dead job in its dead-letter queue.
 ```
 curl -X POST localhost:8080/reset
 python -m scraper.start testfaults
