@@ -118,6 +118,7 @@ distributed-web-scraper/
 ├── Dockerfile              # one image for workers, API and test server: python:3.12-slim + requirements +
 │                           # headless Chromium + sites.yaml + code + the two fixture pages the benchmark copies
 ├── README.md               # quick start, how to run the tests, how to use the API and the UI
+├── REPORT.md               # report deliverable: sites, architecture, data model, choices, failures, benchmark
 ├── docker-compose.yml      # services: db (postgres:16, volume pgdata), worker (scaled with --scale), api (port 8000),
 │                           # testserver (port 8080; also host name spa for Site B), ui (port 8501)
 ├── pyproject.toml          # pytest and ruff settings
