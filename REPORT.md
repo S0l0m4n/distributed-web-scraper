@@ -1,6 +1,6 @@
-# Distributed Web Scraper: Phase 1 Report
+# Distributed Web Scraper: Phase 1
 
-- **Author:** Sam (`S0l0m4n`)
+- **Author:** Sam Abousaid (`S0l0m4n`)
 - **Date:** 4 December 2026
 - **Repository:** <https://github.com/S0l0m4n/distributed-web-scraper>
 
@@ -81,27 +81,29 @@ We did run into one problem with starting everything at once. Each container cre
 
 ### 2.2 The life of a URL
 
-A **job** is one URL in one scrape and is stored as a row in the `jobs` table. Let's follow a URL from the moment its link is found on a page:
+A **job** is one URL in one scrape and is stored as a row in the `jobs` table. Let's follow a URL from the moment its link is found on a page (the two circles marked 1 are the same point):
 
 ```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 25, "rankSpacing": 25}}}%%
 flowchart TD
-    N[Link found on a page] --> N1{Right host and pattern,<br/>within depth and page limits,<br/>not seen in this scrape?}
-    N1 -- no --> IGN[Not queued]
+    N[Link found on a page] --> N1{Right host and pattern,<br/>within depth and page<br/>limits, not seen<br/>in this scrape?}
     N1 -- yes --> Q[queued]
-    Q --> A[Worker claims the oldest job<br/>whose host is free,<br/>and books the host's next slot]
-    A --> B{Allowed by robots.txt?}
+    N1 -- no --> IGN[Not queued]
+    Q --> A[Worker claims the oldest<br/>job whose host is free,<br/>and books the host's<br/>next slot]
+    A --> B{Allowed by<br/>robots.txt?}
     B -- no --> S[skipped]
     B -- "can't be read" --> T
-    B -- yes --> F[Fetch: plain HTTP or browser]
+    B -- yes --> F[Fetch: plain HTTP<br/>or browser]
     F --> R{Result}
-    R -- "429, 5xx, timeout,<br/>connection error" --> T{Fifth attempt?}
+    R -- "429, 5xx, timeout,<br/>connection error" --> T{Fifth<br/>attempt?}
     T -- no --> W[Wait: Retry-After,<br/>or backoff with jitter]
     W --> Q
-    T -- yes --> D[dead:<br/>dead-letter queue]
     D -. admin retries .-> Q
-    R -- 404 or 410 --> RM[removed:<br/>page marked, versions kept]
+    R -- 404 or 410 --> RM[removed:<br/>page marked,<br/>versions kept]
     R -- other 4xx --> D
-    R -- 2xx --> P{Document URL?}
+    T -- yes --> D[dead:<br/>dead-letter queue]
+    R -- 2xx --> J1((1))
+    J2((1)) --> P{Document<br/>URL?}
     P -- no, a list page --> SAVE
     P -- yes --> C[Clean, extract<br/>and validate]
     C -- invalid --> X[Reason recorded] --> SAVE
@@ -115,14 +117,14 @@ flowchart TD
 The workers never talk to each other. Everything goes through the `jobs` table, using the following rules:
 
 - **Claiming:** A worker picks the oldest available job with `SELECT … FOR UPDATE SKIP LOCKED`. The database locks the row and any other worker skips over locked rows instead of waiting for them. In this way, two workers never get the same job.
-- **Lease:** A claim only lasts for 30 s, like a watchdog timer. If the worker dies, the lease runs out and another worker takes over the job. This counts as another attempt.
+- **Lease:** A claim only lasts for 30 s. If the worker dies, the lease runs out and another worker takes over the job. This counts as another attempt.
 - **Ownership:** Only the worker that owns a job can finish it. If a slow worker has had its job taken over, its late result is discarded.
 - **The "seen" set:** The database only allows a URL once per scrape (`UNIQUE (scrape_id, url)`), even if two workers find the same link at the same moment. We normalise each URL first, so that the same page always has the same spelling: absolute address, lower-case host, no fragment, no tracking parameters and a sorted query.
 - **One clock:** The leases, rate limits and retry times all use the database's clock, so the containers cannot disagree about the time.
 
 ### 2.4 The shared rate limit
 
-The `domain_slots` table has one row for each host, which holds the earliest time that the next request may go out. A worker can only claim a job if its host is free and it books the host's next slot in the same transaction. You can think of it as time slots on a shared bus, with the database as the arbiter. It is equivalent to a token bucket that only holds one token.
+The `domain_slots` table has one row for each host, which holds the earliest time that the next request may go out. A job can only be claimed once its host's time has passed. When a worker claims a job, it also sets the host's next time to one request interval from now. Both happen in the same transaction, so two workers can never use the same slot. This is equivalent to a token bucket that only holds one token.
 
 This means that the limit holds no matter how many workers are running. Also, a worker never sits around waiting for one host while another host has work ready.
 
@@ -231,7 +233,7 @@ A page goes through the following steps:
 1. **Raw page:** We store the HTML exactly as we received it, along with the status code and the fetch time. There is one row per page per scrape.
 2. **Cleaning:** We remove the scripts, styles, menus, headers, footers and forms, plus any clutter that is specific to the site. What remains becomes a list of **blocks** in page order, where each block is a heading (with its level), paragraph, list, table or image. We never flatten the page into one blob of text.
 3. **Recipe fields:** We extract the same fields for every site: ingredients, steps, servings, times in minutes, category, cuisine, tags and image address. Life & Lemons makes this easy, because it embeds the fields in each page as JSON-LD, a standard format written for search engines. For Wikibooks and Site B, we get them from the blocks, e.g. the list under the "Ingredients" heading. If something is missing then we leave it empty; we never guess.
-4. **Validation:** Pydantic checks the whole document, much like checking a received packet against its struct definition before using it. A document without a title, content or ingredients is rejected and the reason is logged and stored next to the raw page. Note that this still counts as a finished job, not a failure.
+4. **Validation:** Pydantic checks the whole document against our schema before it is saved. A document without a title, content or ingredients is rejected and the reason is logged and stored next to the raw page. Note that this still counts as a finished job, not a failure.
 
 For our extra content type, we chose **tables**. They are stored as rows and columns, and the column names are kept separately if the table has them. All 197 of the Wikibooks documents contain at least one table.
 
@@ -282,7 +284,7 @@ The other choice worth explaining is why we only use **the browser** for some si
 
 ### 6.1 Running a job twice is harmless
 
-A worker can die after it has fetched a page but before it has saved it, so any job might run twice. This means that every write has to be **idempotent**, i.e. doing it twice gives the same result as doing it once. In embedded terms, every write must be like `REG = 5` and never like `REG++`.
+A worker can die after it has fetched a page but before it has saved it, so any job might run twice. This means that every write has to be **idempotent**, i.e. doing it twice gives the same result as doing it once. For example, setting a job's status to `done` is safe to repeat, whereas adding 1 to a counter of finished jobs is not.
 
 | Write | Why a repeat is harmless |
 |---|---|
@@ -356,7 +358,7 @@ Every 5 s, it counts the jobs with the status `queued`, which is the same number
 
 - **How many workers:** We want one worker for every 20 queued jobs, rounded up. There is always at least one worker, so that a new scrape starts straight away, and never more than the number that `--scale` created.
 - **Scaling up:** If more workers are needed, they are all started at once.
-- **Scaling down:** A worker is only stopped if it has not been needed for 30 s, and we stop one at a time. In embedded terms, this is like the hysteresis on a thermostat. Without it, a queue that hovers around a limit would start and stop the same worker over and over again.
+- **Scaling down:** A worker is only stopped if it has not been needed for 30 s, and we stop one at a time. This is like the hysteresis on a thermostat. Without it, a queue that hovers around a limit would start and stop the same worker over and over again.
 
 **The autoscaler starts and stops containers but never creates or removes them.** With `--scale worker=4`, Compose creates four workers and the autoscaler decides how many of them are running. A stopped container uses no CPU or memory. The alternative was to create new containers through Docker, but then we would have to copy all of the settings that Compose gives a worker and keep the two in step. The downside is that the maximum is fixed until you run Compose again.
 
