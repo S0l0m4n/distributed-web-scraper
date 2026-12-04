@@ -47,6 +47,10 @@ distributed-web-scraper/
 │   └── worker.py           # the worker loop: claim, robots.txt check, fetch, build the document; then in one
 │                           # transaction save fetch + version (or rejection), queue links, finish. Failures: retry or
 │                           # dead. Heartbeat every 5 s in the workers table
+├── testserver/             # our own test site (Compose service testserver, port 8080), never a real site
+│   ├── __init__.py         # empty; marks testserver/ as a package
+│   └── main.py             # fault pages (slow, timeout, 429, 503, 500), an editable recipe, 600 benchmark pages
+│                           # (numbered copies of the two Wikibooks fixtures, BENCH_DELAY per reply); POST /reset
 ├── tests/                  # pytest; database tests use recipes_test, tables built once per run, emptied per test
 │   ├── conftest.py         # fixtures: conn (empty test database), conn2 (a second "worker" connection)
 │   ├── fixtures/
@@ -67,6 +71,8 @@ distributed-web-scraper/
 │   │                       # incremental scrape of known pages
 │   ├── test_store.py       # fetch overwrite per scrape, version 1 with tables and links, no new version for the same
 │   │                       # hash, version 2 keeps version 1, change back, rejection, removed pages, plain text
+│   ├── test_testserver.py  # the test server in-process: faults on cue, reset, page edit, benchmark lists and
+│   │                       # pages (valid, distinct documents), sites.yaml follows its links
 │   ├── test_ui.py          # the UI with a fake API: login, roles on the dashboard, search, document page and
 │   │                       # versions; scraped text and fetched pages shown safely
 │   ├── test_urls.py        # URL normalization rules
@@ -92,16 +98,18 @@ distributed-web-scraper/
 ├── .env.example            # template for .env: Postgres settings, JWT_SECRET, ADMIN_PASSWORD, VIEWER_PASSWORD
 ├── .gitignore              # .env, .venv/, __pycache__/, other files to ignore
 ├── CLAUDE.md               # working rules and context for Claude Code
-├── Dockerfile              # one image for workers and API: python:3.12-slim + requirements + sites.yaml + code
+├── Dockerfile              # one image for workers, API and test server: python:3.12-slim + requirements +
+│                           # sites.yaml + code + the two fixture pages the benchmark copies
 ├── README.md               # quick start, how to run the tests, how to use the API and the UI
 ├── docker-compose.yml      # services: db (postgres:16, volume pgdata), worker (scaled with --scale), api (port 8000),
-│                           # ui (port 8501)
+│                           # testserver (port 8080), ui (port 8501)
 ├── pyproject.toml          # pytest and ruff settings
 ├── requirements-dev.txt    # pytest, ruff, httpx, the UI's packages (development and CI only)
 ├── requirements.txt        # requests, psycopg, python-dotenv, PyYAML, beautifulsoup4, lxml, pydantic, fastapi,
 │                           # uvicorn, PyJWT, bcrypt, python-multipart (in the image)
 └── sites.yaml              # per site: start URLs, limits, request interval, follow / pagination / exclude / documents
-                            # URL patterns, content area and clutter selectors
+                            # URL patterns, content area and clutter selectors, title prefix; sites: wikibooks,
+                            # life-and-lemons, and testfaults and bench on our test server
 ```
 
 Local only, not committed: `.env` (real settings), `.venv/` (Python environment), `docs/day_plan.md` (day plan),

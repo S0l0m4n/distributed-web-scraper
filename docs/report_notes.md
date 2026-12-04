@@ -135,3 +135,28 @@ Postgres full-text search with weights: a match in the **title** counts most (A)
 its ingredients ranks above a page that only says "pairs perfectly with lemon pasta". The rank is
 divided by the log of the page's length, so long blog posts don't win by repeating a word. The
 weighted index is computed by Postgres from the stored recipe fields (`jsonb_to_tsvector`).
+
+## Test server: faults on cue, a page to edit, benchmark pages
+
+All failure demos, the versioning demo and the scaling benchmark use our own test server
+(`testserver/main.py`), never a real site: a real site can't be made to fail on cue, rarely
+changes within a week, and its rate limit would hide the scaling.
+
+**Faults:** a slow page (8 s, under the worker's 10 s timeout, to kill a worker mid-job), a page
+that times out twice then answers, 429 with `Retry-After: 5` once, 503 once, and a page that
+always answers 500. No worker code was written for them: they exercise the backoff, host pause,
+leases and dead-letter queue built earlier.
+
+**Benchmark pages:** 600 numbered copies of two real Wikibooks pages (Guacamole I and Banana
+Bread I, about 65 KB each, CC BY-SA), cleaned with the Wikibooks settings, so each page costs
+the worker what a real page costs. Each copy's title carries its number, so each is a distinct
+document with its own content hash. Every reply waits 0.3 s, standing in for network time; the
+site's rate limit is 50 requests/s, so the limit isn't what's measured.
+
+**Alternatives not taken:** tiny generated pages (cleaning would be nearly free, flattering the
+numbers); 600 real Wikibooks pages copied into the repo or downloaded per clone (600+ requests
+to a real site for a measurement, and pages that change between clones). The trade-off: every
+page costs about the same, so the runs are smoother than a real site's would be.
+
+**Not built:** dropped connections. The worker treats a connection error like a timeout, which
+the timeout page already shows.

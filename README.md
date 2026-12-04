@@ -69,3 +69,45 @@ The UI only talks to the API. To run it from the laptop instead (with the API on
 ```
 python -m streamlit run ui/app.py
 ```
+
+Test server
+-----------
+The `testserver` container is our own small site for the failure demos, the versioning demo
+and the scaling benchmark, so none of them touch a real site. Workers reach it at
+`http://testserver:8080`; from the laptop it's http://localhost:8080/faults/. It keeps its
+state in memory; `curl -X POST localhost:8080/reset` starts the demos afresh.
+
+| Page | Behaviour |
+|---|---|
+| `/faults/slow` | answers after 8 s (the worker's timeout is 10 s) |
+| `/faults/timeout` | the first 2 requests take 15 s (the worker times out), then it answers |
+| `/faults/429` | the first request gets 429 with `Retry-After: 5`, then it answers |
+| `/faults/503` | the first request gets 503, then it answers |
+| `/faults/500` | always 500 |
+| `/recipes/test-stew` | a recipe; `POST /recipes/test-stew/edit` changes it (cook 60 → 45 min) |
+| `/bench/list/1` … `12` | the benchmark: 600 numbered copies of two real Wikibooks pages, 0.3 s per reply |
+
+Two sites in `sites.yaml` use it: `testfaults` (the fault pages and the test stew) and `bench`.
+They share the test server's rate limit, so don't run scrapes of both at the same time. Their stored
+addresses say `testserver:8080`, which only the containers can open.
+
+**Failure demos** (expected: 429 and 503 done on attempt 2, timeout on attempt 3, 500 dead after
+5 attempts and in the dead-letter queue, slow done):
+```
+curl -X POST localhost:8080/reset
+python -m scraper.start testfaults
+docker compose logs -f worker
+```
+To kill a worker mid-job: when a log line shows a worker on `/faults/slow`, kill its container.
+The id in brackets is `<container id>-<process id>`: for `[678cb723d315-7]`, drop the `-7`:
+```
+docker kill 678cb723d315
+```
+Its job is taken over by another worker once its 30 s lease runs out.
+
+**Versioning demo:** after the scrape above, change the page and re-scrape:
+```
+curl -X POST localhost:8080/recipes/test-stew/edit
+python -m scraper.start testfaults --incremental
+```
+"Test stew" now has version 2 (lamb, 45 min) and keeps version 1 (beef, 60 min).

@@ -40,7 +40,7 @@ wikibooks:
     - '^https://en\.wikibooks\.org/wiki/Cookbook:[^?]+$'
   content: '#firstHeading, .mw-parser-output'   # the page title, then the article
   title_prefix: 'Cookbook:'
-  remove:
+  remove: &wikibooks_remove   # "&" names this list so the bench site can reuse it ("*")
     # The "Cookbook | Recipes | Ingredients | Equipment | Techniques ..." line on every page
     - 'p:has(> a[href="/wiki/Cookbook:Equipment"]):has(> a[href="/wiki/Cookbook:Cooking_Techniques"])'
     - 'sup.reference'       # footnote markers such as "[note 1]"
@@ -66,3 +66,34 @@ life-and-lemons:
   remove:
     - '.recipe-card-details'          # servings/prep grid: bare numbers, labels lost (JSON-LD has them)
     - '.no-print'                     # the recipe card's Pin and Print buttons
+
+# --- our own test server (testserver/main.py), reached as http://testserver:8080 in Compose.
+# Both sites share its host, so its rate limit is that of the scrape started last: don't run
+# scrapes of both at the same time.
+
+testfaults:   # pages that fail on cue, and the editable recipe (failure and versioning demos)
+  start_urls:
+    - http://testserver:8080/faults/
+  max_pages: 20
+  max_depth: 1
+  request_interval: 0.2
+  follow:
+    - '^http://testserver:8080/(faults|recipes)/[a-z0-9-]+$'
+  documents:
+    - '^http://testserver:8080/(faults|recipes)/[a-z0-9-]+$'
+
+bench:   # the scaling benchmark: 12 list pages, 600 numbered copies of two Wikibooks pages
+  start_urls:
+    - http://testserver:8080/bench/list/1
+  max_pages: 700   # 12 lists + 600 pages = 612 jobs
+  max_depth: 1
+  request_interval: 0.02   # 50 requests/s: never the bottleneck, even with 4 workers
+  follow:
+    - '^http://testserver:8080/bench/recipe/[0-9]+$'
+  pagination:
+    - '^http://testserver:8080/bench/list/[0-9]+$'
+  documents:
+    - '^http://testserver:8080/bench/recipe/[0-9]+$'
+  content: '#firstHeading, .mw-parser-output'   # cleaned exactly like the Wikibooks originals
+  title_prefix: 'Cookbook:'
+  remove: *wikibooks_remove

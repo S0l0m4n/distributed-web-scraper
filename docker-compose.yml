@@ -36,6 +36,16 @@ services:
     restart: on-failure
     init: true
 
+  testserver:
+    build: .                 # the same image again: our own test site (testserver/main.py)
+    command: ["uvicorn", "testserver.main:app", "--host", "0.0.0.0", "--port", "8080"]
+    environment:
+      BENCH_DELAY: ${BENCH_DELAY:-0.3}   # seconds each benchmark page waits before answering
+    ports:
+      - "${TESTSERVER_PORT:-8080}:8080"  # laptop port : container port; http://localhost:8080/faults/
+    restart: on-failure
+    init: true
+
   ui:
     build:
       context: .                   # the repo root, so the image can copy ui/
