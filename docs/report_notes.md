@@ -1,6 +1,7 @@
 # Report notes
 
 Points to work into the Phase 1 report: things not built, and why.
+Phase 2 notes are in `report_notes_phase2.md`.
 
 ## Not built: conditional requests (ETag / Last-Modified)
 

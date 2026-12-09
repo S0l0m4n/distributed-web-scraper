@@ -32,7 +32,8 @@ distributed-web-scraper/
 │   │   ├── terms.md        # each site's terms: quoted clauses and what we do about them
 │   │   └── wikibooks_robots_2026-12-02.txt
 │   ├── concept_sketch.md   # the design: where the build is heading and why
-│   ├── report_notes.md     # points for the final report: things not built, and why
+│   ├── report_notes.md     # points for the Phase 1 report: things not built, and why
+│   ├── report_notes_phase2.md  # points for the Phase 2 report
 │   └── repo_layout.md      # this file
 ├── dump/                   # SQL database backup files
 ├── scraper/                # our Python package; run modules from the repo root with `python -m scraper.<module>`
