@@ -216,6 +216,7 @@ def test_documents_list_filters_by_site_and_removed_and_paginates(client, conn, 
         body = client.get("/documents", params=params, headers=viewer).json()
         return body["total"], [d["title"] for d in body["documents"]]
 
+    assert titles() == (3, ["Banana Bread I", "Guacamole I", "Soup"])  # by title across sites
     assert titles(site="wikibooks") == (2, ["Banana Bread I", "Guacamole I"])
     assert titles(site="wikibooks", page_size=1, page=2) == (2, ["Guacamole I"])
     assert titles(removed=True) == (1, ["Banana Bread I"])

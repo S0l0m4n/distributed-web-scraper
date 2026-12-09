@@ -262,8 +262,8 @@ hand-written test pages don't.
 
 No side panel. The dashboard is the start page with a search button (magnifying glass) in the
 top-right corner; Search and each document have a back arrow in the same place (to the
-dashboard, and back to the same search). An empty search lists every document (by site and
-title), so there's always something to click. Log out is only on the dashboard. A document's
+dashboard, and back to the same search). An empty search lists every document (by title and
+site), so there's always something to click. Log out is only on the dashboard. A document's
 tabs load only when opened, so the slow parts (the original page with its live images) cost
 nothing until asked for. Running scrapes are marked with a blue dot on the dashboard.
 

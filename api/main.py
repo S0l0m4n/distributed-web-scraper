@@ -353,12 +353,12 @@ def list_documents(site: str | None = None,
                                                 "false: active only; empty: both"),
                    page: int = Query(1, ge=1), page_size: int = Query(20, ge=1, le=100),
                    conn=Depends(get_conn), user=Depends(require_viewer)):
-    """Cleaned documents (current versions), sorted by site and title."""
+    """Cleaned documents (current versions), sorted by title, then site."""
     params = {"site": site, "removed": removed, "limit": page_size,
               "offset": (page - 1) * page_size}
     total = conn.execute("SELECT count(*) " + DOCUMENT_FILTER, params).fetchone()[0]
     docs = fetch_all(conn, f"SELECT {SUMMARY_COLUMNS} {DOCUMENT_FILTER}"
-                           " ORDER BY p.site, v.title, v.page_id"
+                           " ORDER BY v.title, p.site, v.page_id"
                            " LIMIT %(limit)s OFFSET %(offset)s", params)
     return {"total": total, "page": page, "page_size": page_size, "documents": docs}
 

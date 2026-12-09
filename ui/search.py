@@ -1,5 +1,5 @@
 """Search: keywords, an optional site filter, snippets with the matches highlighted.
-With no words, every document is listed (by site, then title), so there is always
+With no words, every document is listed (by title, then site), so there is always
 something to open.
 
 The search lives in the URL (/search?q=lemon&site=wikibooks&page=2), so the browser's
@@ -68,7 +68,7 @@ def show(api, role):
         found = api.documents(site, page, PAGE_SIZE)
         total, cards = found["total"], found["documents"]
         st.caption(f"All {total} document{'s' if total != 1 else ''}"
-                   + (f" on {site}" if site else "") + ", by site and title")
+                   + (f" on {site}" if site else "") + ", by title")
 
     st.markdown(STYLE, unsafe_allow_html=True)
     with st.container(key="results"):
