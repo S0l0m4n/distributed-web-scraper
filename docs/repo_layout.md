@@ -34,6 +34,7 @@ distributed-web-scraper/
 │   ├── concept_sketch.md   # the design: where the build is heading and why
 │   ├── report_notes.md     # points for the final report: things not built, and why
 │   └── repo_layout.md      # this file
+├── dump/                   # SQL database backup files
 ├── scraper/                # our Python package; run modules from the repo root with `python -m scraper.<module>`
 │   ├── __init__.py         # empty; marks scraper/ as a package
 │   ├── browser.py          # fetch_rendered(): a page drawn by JavaScript, loaded in headless Chromium (Playwright);
