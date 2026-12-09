@@ -13,9 +13,12 @@ from ui.login import run_page
 from ui.safe import md, md_snippet
 
 PAGE_SIZE = 10
+PAGER_WINDOW = 10  # page buttons around the current page, besides the first and last
 ALL_SITES = "All sites"
 # Result titles larger and in the accent colour; the Open link drawn as a button in the same
-# colour. Scoped to the results (st.container key "results"). ACCENT is Streamlit's own red.
+# colour. Scoped to the results (st.container key "results"). The current page's button
+# (key "page-current") gets a thick border and bold text in the same colour: Streamlit draws
+# a disabled button greyed out, which hid it. ACCENT is Streamlit's own red.
 ACCENT = "rgb(197, 57, 72)"
 STYLE = """<style>
 .st-key-results [data-testid="stPageLink"] p { font-size: 1.25rem; font-weight: 600;
@@ -23,6 +26,10 @@ STYLE = """<style>
 .st-key-results [class*="st-key-open-"] a { background: ACCENT; border-radius: 0.5rem;
                                             justify-content: center; }
 .st-key-results [class*="st-key-open-"] p { color: white; font-size: 1rem; }
+.st-key-page-current button:disabled,
+.st-key-page-current button:disabled:hover { border: 3px solid ACCENT; color: ACCENT;
+                                             background: transparent; opacity: 1; }
+.st-key-page-current button p { font-weight: 700; }
 </style>""".replace("ACCENT", ACCENT)
 
 
@@ -75,11 +82,28 @@ def show(api, role):
         for card in cards:
             result(card)
 
-    pages = max(1, -(-total // PAGE_SIZE))  # rounded up
-    back_col, page_col, next_col = st.columns([1, 2, 1])
-    back_col.button("< Previous", disabled=page <= 1, on_click=turn, args=(page - 1,))
-    page_col.caption(f"page {page} of {pages}")
-    next_col.button("Next >", disabled=page >= pages, on_click=turn, args=(page + 1,))
+    pager(page, max(1, -(-total // PAGE_SIZE)))  # pages rounded up
+
+
+def pager(page, pages):
+    """< Previous  1 … 6 7 8 9 [10] 11 12 13 14 15 … 20  Next >: the first and last pages,
+    and a window of PAGER_WINDOW pages around the current one. The window slides rather than
+    shrinks near either end, and "…" marks a gap. Each button puts its page in the URL."""
+    first = min(max(1, page - (PAGER_WINDOW - 1) // 2), max(1, pages - PAGER_WINDOW + 1))
+    shown = range(first, min(pages, first + PAGER_WINDOW - 1) + 1)
+    numbers = [*([1, None] if first > 2 else [1] if first == 2 else []), *shown]
+    if shown[-1] < pages:
+        numbers += [None, pages] if shown[-1] < pages - 1 else [pages]
+    with st.container(horizontal=True, horizontal_alignment="center",
+                      vertical_alignment="center"):
+        st.button("< Previous", disabled=page <= 1, on_click=turn, args=(page - 1,))
+        for n in numbers:
+            if n is None:
+                st.markdown("…", width="content")
+            else:
+                st.button(str(n), key="page-current" if n == page else f"page-{n}",
+                          disabled=n == page, on_click=turn, args=(n,))
+        st.button("Next >", disabled=page >= pages, on_click=turn, args=(page + 1,))
 
 
 def result(hit):

@@ -68,6 +68,7 @@ class FakeApi:
     """Stands in for ui.client.Api: canned answers, and a record of every call made."""
     calls = []
     expired = False  # True: every call answers like an expired token
+    document_total = 12  # documents the list reports, for the page buttons
 
     def __init__(self, token):
         self.token = token
@@ -116,7 +117,8 @@ class FakeApi:
 
     def documents(self, site=None, page=1, page_size=10):
         FakeApi.calls.append(("documents", site, page, page_size))
-        return {"total": 12, "page": page, "page_size": page_size, "documents": [
+        return {"total": FakeApi.document_total, "page": page, "page_size": page_size,
+                "documents": [
             {"id": 7, "url": "https://example.com/lemon-pasta/", "site": "demo",
              "title": "Lemon Pasta", "version": 2, "content_hash": "3fa2" * 16,
              "scraped_at": "2026-12-03T12:05:00+00:00", "removed_at": None}]}
@@ -145,7 +147,7 @@ class FakeApi:
 
 @pytest.fixture(autouse=True)
 def fake_api(monkeypatch):
-    FakeApi.calls, FakeApi.expired = [], False
+    FakeApi.calls, FakeApi.expired, FakeApi.document_total = [], False, 12
     monkeypatch.setattr(client, "Api", FakeApi)
     monkeypatch.setattr(client, "login", fake_login)
     monkeypatch.setattr(login, "saved_token", lambda: None)  # no cookie, unless a test sets one
@@ -300,6 +302,17 @@ def test_a_second_search_uses_the_new_words_and_site():
 def test_a_search_in_the_url_is_run_again_on_the_page_of_results_asked_for():
     run("viewer", view="search.py", q="lemon", site="demo", page="2")  # as after Back
     assert ("search", "lemon", "demo", 10, 10) in FakeApi.calls
+
+
+def test_page_buttons_show_first_last_and_ten_around_the_current_page():
+    FakeApi.document_total = 200  # 20 pages
+    at = run("viewer", view="search.py", page="10")
+    numbers = [b for b in at.button if b.label.isdigit()]
+    assert [b.label for b in numbers] == ["1", *map(str, range(6, 16)), "20"]
+    assert [b.label for b in numbers if b.disabled] == ["10"]
+    labelled(at.button, "20").click().run()
+    assert at.query_params["page"] == "20"
+    assert ("documents", None, 20, 10) in FakeApi.calls
 
 
 # --- document ---
