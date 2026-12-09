@@ -32,6 +32,7 @@ distributed-web-scraper/
 │   │   ├── terms.md        # each site's terms: quoted clauses and what we do about them
 │   │   └── wikibooks_robots_2026-12-02.txt
 │   ├── concept_sketch.md   # the design: where the build is heading and why
+│   ├── phase2_plan.md      # plan of attack for Phase 2
 │   ├── report_notes.md     # points for the Phase 1 report: things not built, and why
 │   ├── report_notes_phase2.md  # points for the Phase 2 report
 │   └── repo_layout.md      # this file
