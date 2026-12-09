@@ -192,18 +192,19 @@ def queue_links(conn, job, links):
     Limits: a pagination link keeps the parent's depth, a content link adds 1, and
     nothing deeper than max_depth is queued; nothing at all once the scrape has
     max_pages jobs. A URL already in the scrape is skipped by the database.
-    An incremental scrape queues nothing.
+    An incremental scrape queues nothing. A seeded scrape follows no pagination links:
+    its seeds aren't list pages, so with max_depth 0 it queues nothing.
     """
     # Lock this scrape's row until our transaction ends: a second worker queueing
     # links for the same scrape waits here, so the count below can't go stale.
     # NO KEY UPDATE, not UPDATE: our own and other workers' saved fetches and jobs point at
     # this row (foreign keys), which holds a "key share" lock on it until commit. FOR UPDATE
     # would wait for those, and two workers each holding one would deadlock.
-    max_pages, max_depth, kind = conn.execute(
+    max_pages, max_depth, scrape_kind = conn.execute(
         "SELECT max_pages, max_depth, kind FROM scrapes WHERE id = %s FOR NO KEY UPDATE",
         (job.scrape_id,),
     ).fetchone()
-    if kind == "incremental":
+    if scrape_kind == "incremental":
         return 0  # re-checks known pages only; new pages are found by full scrapes
     count = conn.execute(
         "SELECT count(*) FROM jobs WHERE scrape_id = %s", (job.scrape_id,)
@@ -213,6 +214,8 @@ def queue_links(conn, job, links):
     for url, kind in links:
         if count >= max_pages:
             break
+        if kind == "pagination" and scrape_kind == "seeded":
+            continue
         depth = job.depth if kind == "pagination" else job.depth + 1
         if depth > max_depth:
             continue

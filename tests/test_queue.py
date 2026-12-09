@@ -249,6 +249,14 @@ def test_an_incremental_scrape_queues_no_links(conn):
     assert queued(conn) == []  # only the start job
 
 
+def test_a_seeded_scrape_with_max_depth_0_queues_no_links(conn):
+    sid = new_scrape(conn, max_depth=0)
+    conn.execute("UPDATE scrapes SET kind = 'seeded' WHERE id = %s", (sid,))
+    links = [("https://x.com/list?page=2", "pagination"), ("https://x.com/a", "content")]
+    assert queue_links(conn, parent(sid, 0), links) == 0  # not even the pagination link
+    assert queued(conn) == []  # only the seed
+
+
 def test_a_url_already_in_the_scrape_is_not_queued_again(conn):
     sid = new_scrape(conn)
     links = [("https://x.com/a", "content")]

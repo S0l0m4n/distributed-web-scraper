@@ -73,3 +73,51 @@ def test_incremental_scrape_needs_known_pages(conn):
     with pytest.raises(ValueError, match="run a full scrape first"):
         start_scrape(conn, "demo", SITES, incremental=True)
     assert conn.execute("SELECT count(*) FROM scrapes").fetchone()[0] == 0  # nothing created
+
+
+# --- seeded scrapes: an explicit list of URLs ---
+
+SEEDED_SITES = {
+    "demo": {
+        "start_urls": ["https://example.com/list"],
+        "max_pages": 50,
+        "max_depth": 1,
+        "follow": ["^https://example\\.com/recipes/"],
+        "exclude": ["^https://example\\.com/recipes/index$"],
+    }
+}
+
+
+def test_a_seeded_scrape_queues_exactly_its_new_seeds_at_depth_0(conn):
+    add_page(conn, "https://example.com/recipes/known")
+    seeds = [
+        "https://example.com/recipes/soup",
+        "HTTPS://Example.com/recipes/stew#top",   # normalized on the way in
+        "https://example.com/recipes/soup",       # a repeat
+        "https://example.com/recipes/known",      # already fetched in an earlier scrape
+        "https://other.com/recipes/pie",          # another host
+        "https://example.com/about",              # matches no follow pattern
+        "https://example.com/recipes/index",      # excluded
+        "mailto:cook@example.com",                # not a web page
+    ]
+    scrape_id = start_scrape(conn, "demo", SEEDED_SITES, seeds=seeds)
+
+    assert conn.execute(
+        "SELECT kind, max_pages, max_depth FROM scrapes WHERE id = %s", (scrape_id,)
+    ).fetchone() == ("seeded", 2, 0)  # room for the seeds only; no links followed
+    assert conn.execute("SELECT url, depth FROM jobs ORDER BY id").fetchall() == [
+        ("https://example.com/recipes/soup", 0), ("https://example.com/recipes/stew", 0)]
+
+
+def test_a_seeded_scrape_that_follows_links_needs_max_pages(conn):
+    seeds = ["https://example.com/recipes/soup"]
+    with pytest.raises(ValueError, match="needs --max-pages"):
+        start_scrape(conn, "demo", SEEDED_SITES, seeds=seeds, max_depth=1)
+    with pytest.raises(ValueError, match="no seed URL left"):
+        start_scrape(conn, "demo", SEEDED_SITES, seeds=["https://other.com/x"])
+    assert conn.execute("SELECT count(*) FROM scrapes").fetchone()[0] == 0  # nothing created
+
+    scrape_id = start_scrape(conn, "demo", SEEDED_SITES, seeds=seeds, max_depth=1, max_pages=10)
+    assert conn.execute(
+        "SELECT max_pages, max_depth FROM scrapes WHERE id = %s", (scrape_id,)
+    ).fetchone() == (10, 1)
