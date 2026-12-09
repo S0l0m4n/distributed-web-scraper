@@ -321,8 +321,10 @@ class LinkOut(BaseModel):
 
 class Document(DocumentSummary):
     scrape_id: int
+    doc_type: Literal["recipe", "reference"] = Field(
+        description="reference: an ingredient or technique page, with no recipe fields")
     blocks: list[Block]
-    recipe: Recipe
+    recipe: Recipe | None = Field(description="the recipe fields; null for a reference")
     tables: list[TableOut]
     links: list[LinkOut]
 
@@ -368,10 +370,12 @@ def list_documents(site: str | None = None,
 def get_document(page_id: int, version: int | None = Query(None, ge=1,
                  description="an older version; default: the current one"),
                  conn=Depends(get_conn), user=Depends(require_viewer)):
-    """One document in full: blocks in page order, recipe fields, tables, links."""
+    """One document in full: its type, blocks in page order, recipe fields (null for a
+    reference page), tables, links."""
     source = "current_versions" if version is None else "document_versions"
     doc = fetch_one(conn, f"""
-        SELECT {SUMMARY_COLUMNS}, v.id AS version_id, f.scrape_id, v.blocks, v.recipe
+        SELECT {SUMMARY_COLUMNS}, v.id AS version_id, f.scrape_id, v.doc_type, v.blocks,
+               v.recipe
         FROM {source} v JOIN pages p ON p.id = v.page_id JOIN fetches f ON f.id = v.fetch_id
         WHERE v.page_id = %s AND (%s::int IS NULL OR v.version = %s)""",
         (page_id, version, version))

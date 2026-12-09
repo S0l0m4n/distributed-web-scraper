@@ -3,7 +3,7 @@
     python -m scraper.export            (writes export/<site>.jsonl and export/README.md)
 
 One line per page: its URL, site, removal time (if gone) and every version, oldest first,
-each with its scrape time, content hash, title, recipe fields and content blocks.
+each with its scrape time, content hash, title, type, recipe fields and content blocks.
 export/ is git-ignored: Life & Lemons content is for private use and stays out of the repo.
 """
 import argparse
@@ -24,7 +24,8 @@ CREDITS = {
 }
 
 VERSIONS = """
-SELECT p.url, p.removed_at, v.version, f.fetched_at, v.content_hash, v.title, v.recipe, v.blocks
+SELECT p.url, p.removed_at, v.version, f.fetched_at, v.content_hash, v.title, v.doc_type,
+       v.recipe, v.blocks
 FROM pages p
 JOIN document_versions v ON v.page_id = p.id
 JOIN fetches f ON f.id = v.fetch_id
@@ -36,14 +37,14 @@ ORDER BY p.id, v.version
 def site_pages(conn, site):
     """Every page of `site` that has a document, as a dict with all its versions."""
     pages = {}
-    for url, removed_at, version, fetched_at, hash_, title, recipe, blocks in conn.execute(
-            VERSIONS, (site,)):
+    rows = conn.execute(VERSIONS, (site,))
+    for url, removed_at, version, fetched_at, hash_, title, doc_type, recipe, blocks in rows:
         page = pages.setdefault(url, {
             "url": url, "site": site,
             "removed_at": removed_at.isoformat() if removed_at else None, "versions": []})
         page["versions"].append({"version": version, "scraped_at": fetched_at.isoformat(),
-                                 "content_hash": hash_, "title": title, "recipe": recipe,
-                                 "blocks": blocks})
+                                 "content_hash": hash_, "title": title, "doc_type": doc_type,
+                                 "recipe": recipe, "blocks": blocks})  # recipe None: reference
     return list(pages.values())
 
 

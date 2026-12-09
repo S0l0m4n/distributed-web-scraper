@@ -9,7 +9,7 @@ import json
 from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, computed_field
+from pydantic import BaseModel, ConfigDict, Field, computed_field, model_validator
 
 Text = Annotated[str, Field(min_length=1)]  # a string that isn't empty
 Minutes = Annotated[int, Field(ge=0)]
@@ -78,23 +78,38 @@ class Link(Strict):
 
 class Document(Strict):
     """One page's cleaned content. Its id and version number are given when it's
-    saved, by the database."""
+    saved, by the database.
+
+    doc_type: "recipe", or "reference" for a page about an ingredient or a technique
+    (Wikibooks' Cookbook:Flour). A reference has no recipe fields: recipe is None."""
     url: Text
     site: Text
     title: Text
+    doc_type: Literal["recipe", "reference"] = "recipe"
     blocks: list[Block] = Field(min_length=1)
-    recipe: Recipe
+    recipe: Recipe | None  # None for a reference only
     links: list[Link]  # in page order, repeats kept
     scraped_at: datetime
+
+    @model_validator(mode="after")
+    def recipe_matches_doc_type(self):
+        """A recipe needs its recipe fields; a reference has none."""
+        if self.doc_type == "recipe" and self.recipe is None:
+            raise ValueError("a recipe document needs recipe fields")
+        if self.doc_type == "reference" and self.recipe is not None:
+            raise ValueError("a reference document has no recipe fields")
+        return self
 
     @computed_field
     @property
     def content_hash(self) -> str:
         """SHA-256 of the content: title, blocks, recipe fields and links. Not the URL
-        or the scrape time, so the same content always gives the same hash."""
+        or the scrape time, so the same content always gives the same hash. Not doc_type
+        either: it's derived from the page, and a recipe's hash must match versions
+        stored before the field existed."""
         content = {"title": self.title,
                    "blocks": [b.model_dump() for b in self.blocks],
-                   "recipe": self.recipe.model_dump(),
+                   "recipe": None if self.recipe is None else self.recipe.model_dump(),
                    "links": [link.model_dump() for link in self.links]}
         text = json.dumps(content, sort_keys=True, ensure_ascii=False)
         return hashlib.sha256(text.encode("utf-8")).hexdigest()

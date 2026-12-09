@@ -164,6 +164,31 @@ def test_a_page_without_ingredients_is_rejected_with_the_reason():
     assert [err["loc"] for err in e.value.errors()] == [("recipe", "ingredients")]
 
 
+# --- document type: recipe or reference (Wikibooks: by the Category:Recipes link) ---
+
+def test_a_wikibooks_recipe_is_typed_recipe_and_keeps_its_recipe_fields():
+    doc = wikibooks_doc()
+    assert doc.doc_type == "recipe"
+    assert doc.recipe.ingredients[0] == "4 avocados"
+
+
+def test_a_wikibooks_ingredient_page_is_a_reference_and_passes_without_ingredients():
+    # An unmodified copy of https://en.wikibooks.org/wiki/Cookbook:Flour
+    html = (FIXTURES / "wikibooks_flour.html").read_text(encoding="utf-8")
+    url = "https://en.wikibooks.org/wiki/Cookbook:Flour"
+    doc = make_document(html, url, "wikibooks", load_sites()["wikibooks"], NOW)
+    assert (doc.doc_type, doc.title, doc.recipe) == ("reference", "Flour", None)
+    assert doc.blocks  # the page's content is kept
+
+
+def test_a_wikibooks_recipe_without_ingredients_is_still_rejected():
+    html = (FIXTURES / "wikibooks_guacamole.html").read_text(encoding="utf-8")
+    html = html.replace('<h2 id="Ingredients">Ingredients', '<h2 id="Ingredients">Shopping')
+    with pytest.raises(ValidationError) as e:
+        make_document(html, WIKIBOOKS_URL, "wikibooks", load_sites()["wikibooks"], NOW)
+    assert [err["loc"] for err in e.value.errors()] == [("recipe", "ingredients")]
+
+
 def test_the_content_hash_changes_with_the_content_only():
     doc = wikibooks_doc()
     again = doc.model_copy(update={"scraped_at": datetime(2027, 1, 1, tzinfo=timezone.utc),

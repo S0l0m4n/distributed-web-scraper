@@ -21,6 +21,9 @@
 #               (Wikibooks titles read "Cookbook:Guacamole I")
 #   render:     "browser" to fetch pages with headless Chromium, for sites whose pages are
 #               drawn by JavaScript (scraper/browser.py). Default: a plain HTTP request.
+#   recipe_marker: CSS selector, matched against the whole page, that only recipes have.
+#               Documents without it are references (an ingredient or a technique): kept
+#               without recipe fields. Default: every document is a recipe.
 #
 # Patterns are matched against normalized URLs (scraper/urls.py). A link that
 # matches neither follow nor pagination is ignored. A site with no patterns
@@ -38,8 +41,11 @@ wikibooks:
     - '^https://en\.wikibooks\.org/wiki/Category:Recipes\?pagefrom='
   exclude:   # Cookbook navigation pages linked at the top of every category page
     - '^https://en\.wikibooks\.org/wiki/Cookbook:(Table_of_Contents|Recipes|Ingredients|Equipment|Cooking_Techniques|Requested_Recipes)$'
-  documents:   # recipe pages; Category:Recipes list pages are not documents
+  documents:   # every Cookbook: page, recipe or not; Category:Recipes list pages are not documents
     - '^https://en\.wikibooks\.org/wiki/Cookbook:[^?]+$'
+  # The recipe template files every recipe under Category:Recipes, in the category links at the
+  # page's foot. Ingredient pages (Cookbook:Flour) are in Category:Ingredients instead.
+  recipe_marker: '#catlinks a[href="/wiki/Category:Recipes"]'
   content: '#firstHeading, .mw-parser-output'   # the page title, then the article
   title_prefix: 'Cookbook:'
   remove: &wikibooks_remove   # "&" names this list so the bench site can reuse it ("*")

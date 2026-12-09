@@ -5,7 +5,8 @@ Which document and version is open lives in the URL (/document?id=7&version=1), 
 browser's back button returns to the previous one.
 
 Every recipe uses the same summary, in the same order: facts (a dash when the page didn't
-give one), labels (left out when empty), ingredients, method.
+give one), labels (left out when empty), ingredients, method. A reference page (an
+ingredient or technique) has no recipe fields: its summary is the source line only.
 """
 import streamlit as st
 
@@ -97,11 +98,14 @@ def raw_page(api, page_id, scrape_id):
 
 def recipe_summary(doc, live):
     recipe = doc["recipe"]
-    st.markdown(f"{md(doc['site'])} · {link(doc['url'])} · version {doc['version']} · "
-                f"scraped {when(doc['scraped_at'])}")
+    st.markdown(f"{md(doc['site'])} · {link(doc['url'])} · {doc['doc_type']} · "
+                f"version {doc['version']} · scraped {when(doc['scraped_at'])}")
     if doc["removed_at"]:
         st.warning(f"The site removed this page ({when(doc['removed_at'])}). "
                    "This is the last version we saw.")
+    if recipe is None:  # a reference page: an ingredient or technique, no recipe fields
+        st.caption("A reference page, not a recipe: see the Full cleaned page tab.")
+        return
 
     facts = [("Serves", recipe["servings"] or DASH), ("Prep", minutes(recipe["prep_min"])),
              ("Cook", minutes(recipe["cook_min"])), ("Total", minutes(recipe["total_min"]))]

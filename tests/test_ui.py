@@ -49,7 +49,7 @@ def document(version):
         "id": 7, "url": "https://example.com/lemon-pasta/", "site": "demo", "title": "Lemon Pasta",
         "version": version, "content_hash": VERSIONS[version - 1]["content_hash"],
         "scraped_at": VERSIONS[version - 1]["scraped_at"], "removed_at": None,
-        "scrape_id": VERSIONS[version - 1]["scrape_id"],
+        "scrape_id": VERSIONS[version - 1]["scrape_id"], "doc_type": "recipe",
         "recipe": {"ingredients": ["200 g spaghetti", "1 lemon"],
                    "steps": ["Boil the pasta.", "Add the *lemon*."],
                    "servings": "4", "prep_min": None, "cook_min": 15, "total_min": 25,

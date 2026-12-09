@@ -99,6 +99,16 @@ def test_a_rejected_document_keeps_its_reason_on_the_fetch_and_has_no_version(co
     assert versions(conn) == []
 
 
+def test_a_reference_document_is_saved_with_its_type_and_no_recipe_fields(conn):
+    html = "<html><body><h1>Flour</h1><p>Ground grain.</p></body></html>"
+    site = {"recipe_marker": "#catlinks"}  # this page has no marker: a reference
+    doc = make_document(html, URL, "demo", site, NOW)
+    page_id, fetch_id = save_fetch(conn, URL, "demo", new_scrape(conn), 200, NOW, html)
+    assert save_version(conn, page_id, fetch_id, doc) == 1
+    assert conn.execute("SELECT doc_type, recipe FROM document_versions").fetchone() \
+        == ("reference", None)
+
+
 def test_content_that_changes_back_is_compared_with_the_latest_version(conn):
     edited_html = SOUP.replace("<li>Water</li>", "<li>Stock</li>")
     for html in (SOUP, edited_html, SOUP):  # A, then B, then A again

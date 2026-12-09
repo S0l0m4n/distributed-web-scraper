@@ -91,17 +91,23 @@ CREATE TABLE IF NOT EXISTS document_versions (
     content_hash TEXT NOT NULL,
     title        TEXT NOT NULL,
     blocks       JSONB NOT NULL,                 -- the content blocks, in page order
-    recipe       JSONB NOT NULL,                 -- the recipe fields
+    recipe       JSONB,                          -- the recipe fields; NULL for a reference
     fetch_id     INTEGER NOT NULL REFERENCES fetches (id),  -- the raw HTML it came from
     created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
     text         TEXT NOT NULL DEFAULT '',       -- plain text of the blocks, for search
     -- Full-text search (SEARCH_EXPRESSION), kept up to date by Postgres itself.
     search       TSVECTOR GENERATED ALWAYS AS ({SEARCH_EXPRESSION}) STORED,
+    doc_type     TEXT NOT NULL DEFAULT 'recipe'  -- or reference: an ingredient or technique page
+                 CHECK (doc_type IN ('recipe', 'reference')),
     UNIQUE (page_id, version)
 );
 ALTER TABLE document_versions ADD COLUMN IF NOT EXISTS text TEXT NOT NULL DEFAULT '';
 ALTER TABLE document_versions ADD COLUMN IF NOT EXISTS search TSVECTOR GENERATED ALWAYS AS (
     {SEARCH_EXPRESSION}) STORED;
+-- Rows stored before doc_type existed are all recipes: the default fills them in.
+ALTER TABLE document_versions ADD COLUMN IF NOT EXISTS doc_type TEXT NOT NULL DEFAULT 'recipe'
+    CHECK (doc_type IN ('recipe', 'reference'));
+ALTER TABLE document_versions ALTER COLUMN recipe DROP NOT NULL;
 -- GIN index: from each word stem to the versions containing it, like a book's index.
 CREATE INDEX IF NOT EXISTS document_versions_search ON document_versions USING GIN (search);
 

@@ -36,8 +36,11 @@ def make_document(html, url, site_name, site, scraped_at):
     if the page doesn't fit (no title, no content, no ingredients ...).
     """
     blocks = clean(html, url, site)
+    doc_type = page_type(html, site)
     data = jsonld_recipe(html)
-    if data is not None:
+    if doc_type == "reference":
+        recipe, title = None, None  # no recipe fields to look for
+    elif data is not None:
         recipe, title = recipe_from_jsonld(data), text(data.get("name"))
     else:
         recipe, title = recipe_from_blocks(blocks), None
@@ -46,8 +49,18 @@ def make_document(html, url, site_name, site, scraped_at):
                       if b["type"] == "heading" and b["level"] == 1), "")
     title = title.removeprefix(site.get("title_prefix", "")).strip()
     links = [{"url": u, "text": t} for u, t in content_links(html, url, site)]
-    return Document(url=url, site=site_name, title=title, blocks=blocks,
+    return Document(url=url, site=site_name, title=title, doc_type=doc_type, blocks=blocks,
                     recipe=recipe, links=links, scraped_at=scraped_at)
+
+
+def page_type(html, site):
+    """"recipe" or "reference". A site with a recipe_marker (a CSS selector, sites.yaml)
+    has recipes only where the marker matches the whole page; every other page of it is a
+    reference. A site without one has recipes only."""
+    marker = site.get("recipe_marker")
+    if marker is None or BeautifulSoup(html, "lxml").select_one(marker) is not None:
+        return "recipe"
+    return "reference"
 
 
 def rejection_reason(error):

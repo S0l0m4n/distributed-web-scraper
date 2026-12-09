@@ -38,8 +38,8 @@ WHERE page_id = %s ORDER BY version DESC LIMIT 1;
 
 SAVE_VERSION = """
 INSERT INTO document_versions
-    (page_id, version, content_hash, title, blocks, recipe, fetch_id, text)
-VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+    (page_id, version, content_hash, title, doc_type, blocks, recipe, fetch_id, text)
+VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
 RETURNING id;
 """
 
@@ -93,8 +93,9 @@ def save_version(conn, page_id, fetch_id, doc):
         version = 1 if latest is None else latest[0] + 1
 
         version_id = conn.execute(SAVE_VERSION, (
-            page_id, version, doc.content_hash, doc.title,
-            Jsonb([b.model_dump() for b in doc.blocks]), Jsonb(doc.recipe.model_dump()),
+            page_id, version, doc.content_hash, doc.title, doc.doc_type,
+            Jsonb([b.model_dump() for b in doc.blocks]),
+            None if doc.recipe is None else Jsonb(doc.recipe.model_dump()),  # SQL NULL
             fetch_id, blocks_text(doc.blocks),
         )).fetchone()[0]
 
