@@ -66,6 +66,7 @@ distributed-web-scraper/
 │                           # the document; then in one
 │                           # transaction save fetch + version (or rejection), queue links, finish. Failures: retry or
 │                           # dead. Heartbeat every 5 s in the workers table. SIGTERM: finish the job, then exit
+├── specs/                  # Prompts for Claude to make substantial code changes (currently not tracked)
 ├── testserver/             # our own test site (Compose service testserver, port 8080), never a real site
 │   ├── __init__.py         # empty; marks testserver/ as a package
 │   ├── fetch_mealdb.py     # one-off download of 120 TheMealDB recipes into mealdb.json
