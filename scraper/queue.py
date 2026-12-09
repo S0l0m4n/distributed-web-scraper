@@ -227,3 +227,18 @@ def queue_links(conn, job, links):
         count += cur.rowcount  # 0 if the URL was already in this scrape
         added += cur.rowcount
     return added
+
+
+def queue_redirect(conn, job, url):
+    """Queue `url`, the real page that `job`'s URL turned out to be another name for, at
+    the job's depth in the same scrape. Returns 1 if queued, 0 if already in the scrape.
+
+    Unlike queue_links, in every kind of scrape and past max_pages: it stands in for the
+    alias job, which made no document. It can't loop: the real page names itself, and the
+    seen set queues a URL once per scrape. Call inside the transaction that finishes the job.
+    """
+    return conn.execute(
+        "INSERT INTO jobs (scrape_id, site, host, url, depth) VALUES (%s, %s, %s, %s, %s)"
+        " ON CONFLICT (scrape_id, url) DO NOTHING",
+        (job.scrape_id, job.site, urlsplit(url).netloc, url, job.depth),
+    ).rowcount

@@ -25,6 +25,16 @@ def extract_links(html, base_url):
     return list(seen)
 
 
+def canonical_url(html, base_url):
+    """The page's own name for itself, from <link rel="canonical" href="...">, normalized
+    (so a "#Section" is dropped), or None if the page doesn't give one.
+
+    A MediaWiki redirect (Cookbook:Agar_jelly) answers HTTP 200 at its own URL with the
+    target page's content; only this link names the real page (Cookbook:Agar_Jelly)."""
+    tag = BeautifulSoup(html, "lxml").find("link", rel="canonical", href=True)
+    return normalize(tag["href"], base_url) if tag else None
+
+
 def link_kind(url, site):
     """Classify a link using the site's settings from sites.yaml.
 

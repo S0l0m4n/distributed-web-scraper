@@ -16,11 +16,20 @@ from scraper.browser import BrowserError, fetch_rendered
 from scraper.config import USER_AGENT, load_sites
 from scraper.db import connect, create_tables
 from scraper.extract import make_document, rejection_reason
-from scraper.links import extract_links, is_document, link_kind
-from scraper.queue import LostJob, claim, finish, queue_links, retry, seconds_until_free
+from scraper.links import canonical_url, extract_links, is_document, link_kind
+from scraper.queue import (
+    LostJob,
+    claim,
+    finish,
+    queue_links,
+    queue_redirect,
+    retry,
+    seconds_until_free,
+)
 from scraper.retries import outcome, retry_delay
 from scraper.robots import RobotsUnavailable, allowed
 from scraper.store import reject, save_fetch, save_version
+from scraper.urls import normalize
 
 # A name for this worker, e.g. "stickerbrush-12345" (computer name + process id).
 WORKER_ID = f"{socket.gethostname()}-{os.getpid()}"
@@ -52,6 +61,23 @@ def document_or_reason(resp, url, site_name, site, fetched_at):
         return make_document(resp.text, url, site_name, site, fetched_at), None
     except ValidationError as e:
         return None, rejection_reason(e)
+
+
+def alias_of(resp, url, site):
+    """The real page's URL if this document URL is another name for it, else None.
+
+    The real URL is the page's canonical link, else where an HTTP redirect ended. Only
+    document URLs are checked (a category's page 2 names page 1 as canonical), and only a
+    real URL that is itself a document of the site counts: a canonical link to another
+    host or a list page never discards a document."""
+    if site is None or not is_document(url, site) or "html" not in resp.headers.get(
+        "Content-Type", ""
+    ):
+        return None
+    real = canonical_url(resp.text, resp.url) or normalize(resp.url)
+    if real and real != url and is_document(real, site):
+        return real
+    return None
 
 
 def stop_on_sigterm():
@@ -160,6 +186,19 @@ def main():
                     continue
 
                 site = sites.get(job.site)
+                real = alias_of(resp, url, site)
+                if real is not None:
+                    # Another name for a page (a MediaWiki redirect): keep the fetch as a
+                    # record, make no document, and fetch the real page under its own URL.
+                    with conn.transaction():
+                        save_fetch(conn, url, job.site, job.scrape_id, resp.status_code,
+                                   datetime.now(timezone.utc), resp.text)
+                        added = queue_redirect(conn, job, real) if link_kind(real, site) else 0
+                        finish(conn, job_id, WORKER_ID, "skipped", f"alias of {real}")
+                    print(f"[{WORKER_ID}] job {job_id}: alias of {real}, "
+                          f"{'queued' if added else 'not queued'}")
+                    continue
+
                 links = links_to_queue(resp, site)
                 fetched_at = datetime.now(timezone.utc)
                 # Clean and check before the transaction: no locks held while parsing.

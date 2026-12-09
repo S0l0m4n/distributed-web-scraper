@@ -2,7 +2,7 @@
 from pathlib import Path
 
 from scraper.config import load_sites
-from scraper.links import extract_links, is_document, link_kind
+from scraper.links import canonical_url, extract_links, is_document, link_kind
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -80,3 +80,10 @@ def test_life_and_lemons_posts_list_pages_and_site_pages():
                 "https://life-and-lemons.com/about/",
                 "https://www.instagram.com/life_and_lemons_foodblog/"]:
         assert link_kind(url, site) is None, url
+
+
+def test_canonical_url_is_normalized_and_none_without_one():
+    html = '<head><link rel="canonical" href="https://en.wikibooks.org/wiki/Cookbook:Sugar#Source">'
+    base = "https://en.wikibooks.org/wiki/Cookbook:Palm_Sugar"
+    assert canonical_url(html, base) == "https://en.wikibooks.org/wiki/Cookbook:Sugar"
+    assert canonical_url("<head><title>No link</title></head>", base) is None

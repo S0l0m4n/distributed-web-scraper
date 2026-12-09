@@ -11,6 +11,7 @@ from scraper.queue import (
     claim,
     finish,
     queue_links,
+    queue_redirect,
     retry,
     seconds_until_free,
 )
@@ -255,6 +256,14 @@ def test_a_seeded_scrape_with_max_depth_0_queues_no_links(conn):
     links = [("https://x.com/list?page=2", "pagination"), ("https://x.com/a", "content")]
     assert queue_links(conn, parent(sid, 0), links) == 0  # not even the pagination link
     assert queued(conn) == []  # only the seed
+
+
+def test_an_aliases_real_page_is_queued_at_its_depth_even_in_a_full_seeded_scrape(conn):
+    sid = new_scrape(conn, max_pages=1, max_depth=0)  # full already: the seed is job 1 of 1
+    conn.execute("UPDATE scrapes SET kind = 'seeded' WHERE id = %s", (sid,))
+    assert queue_redirect(conn, parent(sid, 0), "https://x.com/real") == 1
+    assert queue_redirect(conn, parent(sid, 0), "https://x.com/real") == 0  # seen: once only
+    assert queued(conn) == [("https://x.com/real", 0)]
 
 
 def test_a_url_already_in_the_scrape_is_not_queued_again(conn):
