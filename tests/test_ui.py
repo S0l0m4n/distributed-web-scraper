@@ -285,6 +285,18 @@ def test_search_passes_the_site_filter_and_shows_highlighted_snippets():
     assert r"Add the <mark>lemon</mark> &amp; \*zest\*\." in texts(at.markdown)
 
 
+def test_a_second_search_uses_the_new_words_and_site():
+    at = run("viewer", view="search.py")
+    at.text_input[0].input("lemon")
+    labelled(at.button, "Search").click().run()
+    at.text_input[0].input("pasta")
+    labelled(at.selectbox, "Site").select("wikibooks")
+    labelled(at.button, "Search").click().run()
+    assert FakeApi.calls[-1] == ("search", "pasta", "wikibooks", 10, 0)
+    assert (at.query_params["q"], at.query_params["site"]) == ("pasta", "wikibooks")
+    assert at.text_input[0].value == "pasta"
+
+
 def test_a_search_in_the_url_is_run_again_on_the_page_of_results_asked_for():
     run("viewer", view="search.py", q="lemon", site="demo", page="2")  # as after Back
     assert ("search", "lemon", "demo", 10, 10) in FakeApi.calls

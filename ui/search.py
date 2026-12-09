@@ -32,11 +32,19 @@ def show(api, role):
     q, site = params.get("q", ""), params.get("site")
     page = int(params.get("page", "1")) if params.get("page", "1").isdigit() else 1
     sites = [ALL_SITES, *api.sites()]
+    # The boxes have fixed keys and are filled from the URL only when it changes (Back, a
+    # link) or Streamlit has dropped them (after another page). Passing value=q instead
+    # would make a new widget whenever q changed, which threw away what was just typed.
+    state = st.session_state
+    if state.get("search_url") != (q, site) or "search_words" not in state:
+        state.search_words = q
+        state.search_site = site if site in sites else ALL_SITES
+        state.search_url = (q, site)
     with st.form("search_form"):
         words_col, site_col, button_col = st.columns([4, 2, 1], vertical_alignment="bottom")
-        typed = words_col.text_input("Words", value=q,
+        typed = words_col.text_input("Words", key="search_words",
                                      placeholder='lemon pasta, "red cabbage", soup -tomato')
-        chosen = site_col.selectbox("Site", sites, index=sites.index(site) if site in sites else 0)
+        chosen = site_col.selectbox("Site", sites, key="search_site")
         submitted = button_col.form_submit_button("Search")
     if submitted:
         new = {}  # no words: list every document (of the chosen site)
@@ -46,6 +54,7 @@ def show(api, role):
             new["site"] = chosen
         st.query_params.from_dict(new)  # a new URL: a new entry in the browser's history
         q, site, page = new.get("q", ""), new.get("site"), 1
+        state.search_url = (q, site)
     # For the document page's back button: this search, as its URL says.
     st.session_state.last_search = {k: v for k, v in (("q", q), ("site", site)) if v}
     if page > 1:
