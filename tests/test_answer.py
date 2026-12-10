@@ -4,7 +4,16 @@ import json
 import pytest
 
 from scraper import models
-from scraper.answer import REFUSAL, Reply, checked, normalise, queue_answer
+from scraper.answer import (
+    REFUSAL,
+    Reply,
+    checked,
+    interleave,
+    named_sites,
+    normalise,
+    queue_answer,
+    sources,
+)
 from scraper.queue import claim
 from scraper.worker import WORKER_ID, run_job
 from tests.test_models import FakeClaude
@@ -114,3 +123,52 @@ def test_an_answer_job_for_a_question_not_embedded_is_dead_without_waiting(conn,
     assert status == "dead" and "isn't embedded" in error
     assert claude.sent == []
     assert conn.execute("SELECT count(*) FROM jobs").fetchone()[0] == 1  # no job queued
+
+
+def test_the_sites_a_question_names_are_found_in_the_order_it_names_them():
+    assert named_sites("How is the aubergine charred in the Life & Lemons baba ganoush and"
+                       " in TheMealDB's baba ghanoush?") == ["life-and-lemons", "mealdb"]
+    assert named_sites("Does the Wikibooks soup differ from Life and Lemons'?") == [
+        "wikibooks", "life-and-lemons"]
+    assert named_sites("What is the total time for French toast?") == []
+
+
+def test_interleave_takes_one_from_each_list_in_turn():
+    assert interleave([[1, 2, 3], ["a"], [True, False]]) == [1, "a", True, 2, False, 3]
+    assert interleave([]) == []
+
+
+def add_site_chunks(conn):
+    """Life & Lemons has five chunks nearer the question than TheMealDB's one; Wikibooks
+    has the nearest of all."""
+    for i in range(5):
+        add_version(conn, f"https://life-and-lemons.com/dip-{i}",
+                    [(f"Dip {i} > Method\nChar the aubergine", vec(d0=1, d1=i / 10))],
+                    site="life-and-lemons")
+    add_version(conn, "http://spa:8080/spa/recipe/1",
+                [("Dip > Method\nGrill the aubergine", vec(d0=1, d1=2))], site="mealdb")
+    add_version(conn, "https://en.wikibooks.org/wiki/Dip",
+                [("Dip > Method\nRoast the aubergine", vec(d0=1))])
+
+
+def test_two_named_sites_each_get_an_equal_share_of_the_sources(conn):
+    add_site_chunks(conn)
+    question = "How do Life & Lemons and TheMealDB char the aubergine?"
+    cache(conn, question, vec(d0=1), "query")
+    chunks, urls = sources(conn, question)
+    assert [c["site"] for c in chunks[:2]] == ["life-and-lemons", "mealdb"]
+    assert {c["site"] for c in chunks} == {"life-and-lemons", "mealdb"}  # Wikibooks: not named
+    assert urls[:2] == ["https://life-and-lemons.com/dip-0", "http://spa:8080/spa/recipe/1"]
+
+
+def test_one_named_site_is_searched_alone_and_a_site_filter_overrides_names(conn):
+    add_site_chunks(conn)
+    question = "How does TheMealDB char the aubergine?"
+    cache(conn, question, vec(d0=1), "query")
+    assert sources(conn, question)[1] == ["http://spa:8080/spa/recipe/1"]
+    assert sources(conn, question, site="wikibooks")[1] == ["https://en.wikibooks.org/wiki/Dip"]
+    unnamed = "How do you char the aubergine?"
+    cache(conn, unnamed, vec(d0=1), "query")
+    assert {c["site"] for c in sources(conn, unnamed)[0]} == {
+        "life-and-lemons", "mealdb", "wikibooks"}  # no site named: every site
+

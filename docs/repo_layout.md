@@ -45,6 +45,7 @@ distributed-web-scraper/
 │   ├── __init__.py         # empty; marks scraper/ as a package
 │   ├── answer.py           # cited answers: ask() runs the embed_query job, then the answer job (top 8 chunks to the
 │   │                       # LLM, prompts/answer.md); citations kept only if their quote is in the cited chunk;
+│   │                       # sites named in the question: one is searched alone, two or more share the sources;
 │   │                       # `python -m scraper.answer "question"` prints the answer
 │   ├── browser.py          # fetch_rendered(): a page drawn by JavaScript, loaded in headless Chromium (Playwright);
 │   │                       # one browser per worker, other hosts' requests blocked

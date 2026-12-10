@@ -14,6 +14,10 @@ sentence shown has a checked citation. A refusal ("refused": the sources don't a
 the question) keeps its checked claims as the explanation of what the sources do say; a
 refusal with none, or an answer left with no claims, gets the fixed REFUSAL text.
 
+Sites named in the question steer retrieval (unless a site filter is given): one site
+named searches only that site; two or more get the top chunks of each, so every recipe
+compared is in the sources.
+
 Run from the repo root: python -m scraper.answer "question" [--site S] [--setting large]
 """
 import argparse
@@ -42,6 +46,14 @@ CONTEXT_CHUNKS = 8  # sources sent to the LLM: ~1,600 tokens of small chunks
 ANSWER_WAIT = 60  # seconds to wait for a worker to answer
 PROMPT = Path(__file__).resolve().parent.parent / "prompts" / "answer.md"
 REFUSAL = "The scraped pages don't answer this."
+URLS = 5  # distinct source URLs reported as retrieved (Recall@5)
+
+# How questions name each site (sites.yaml's names), matched in lower case.
+SITE_NAMES = {
+    "wikibooks": ["wikibooks"],
+    "life-and-lemons": ["life & lemons", "life and lemons", "lifeandlemons"],
+    "mealdb": ["themealdb", "the meal db", "mealdb"],
+}
 
 
 class NotAnswered(Exception):
@@ -132,13 +144,39 @@ def checked(reply, chunks):
     return {"answer": " ".join(sentences), "refused": reply.refused, "citations": citations}
 
 
+def named_sites(question):
+    """The sites the question names, in the order it first names them."""
+    text = question.lower()
+    found = [(min(i for name in names if (i := text.find(name)) >= 0), site)
+             for site, names in SITE_NAMES.items() if any(name in text for name in names)]
+    return [site for _, site in sorted(found)]
+
+
+def interleave(lists):
+    """One from each list in turn: [a1, b1, a2, b2, ...], the rest of a longer list last."""
+    out = []
+    for i in range(max(map(len, lists), default=0)):
+        out += [items[i] for items in lists if i < len(items)]
+    return out
+
+
+def sources(conn, question, site=None, setting="small"):
+    """The chunks to send (at most CONTEXT_CHUNKS) and the first URLS distinct source URLs.
+    A given site is searched alone. Otherwise the sites the question names decide: one is
+    searched alone; two or more take turns, so each gets an equal share of the sources."""
+    names = [site] if site else named_sites(question)
+    found = [hybrid(conn, question, site=s, setting=setting)[0] for s in names or [None]]
+    ranked = interleave(found)
+    urls = list(dict.fromkeys(c["source_url"] for c in ranked))[:URLS]
+    return ranked[:CONTEXT_CHUNKS], urls
+
+
 def answer(conn, question, site=None, setting="small", job_id=None):
     """The checked answer to the question: what an answer job does. The question must be
     embedded already: a worker never waits for another job."""
     if not is_cached(conn, question_hash(question)):
         raise Permanent("the question isn't embedded: run its embed_query job first")
-    chunks, urls = hybrid(conn, question, site=site, setting=setting)
-    chunks = chunks[:CONTEXT_CHUNKS]
+    chunks, urls = sources(conn, question, site, setting)
     reply = Reply.model_validate(
         models.complete(conn, prompt(question, chunks), "answer", SCHEMA, job_id=job_id))
     return checked(reply, chunks) | {"retrieved_urls": urls}
