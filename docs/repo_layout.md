@@ -78,36 +78,9 @@ distributed-web-scraper/
 │   └── mealdb.json         # 120 recipes from TheMealDB's free API (credited in the README)
 ├── tests/                  # pytest; database tests use recipes_test, tables built once per run, emptied per test
 │   ├── conftest.py         # fixtures: conn (empty test database), conn2 (a second "worker" connection)
-│   ├── fixtures/
-│   │   ├── wikibooks_banana_bread.html      # Cookbook:Banana Bread I, unmodified: ingredients in a table (CC BY-SA)
-│   │   ├── wikibooks_category_recipes.html  # Category:Recipes as saved on 1 Dec 2026 (CC BY-SA)
-│   │   ├── wikibooks_flour.html             # Cookbook:Flour, unmodified: a reference page, not a recipe (CC BY-SA)
-│   │   └── wikibooks_guacamole.html         # Cookbook:Guacamole I, unmodified (CC BY-SA)
-│   ├── test_api.py         # every endpoint: login and roles, health, scrapes, documents, search, dead-letter queue
-│   ├── test_autoscaler.py  # queue length, workers needed, up at once and down after 30 s, which containers start
-│   │                       # and stop (stand-in containers, no Docker)
-│   ├── test_browser.py     # headless Chromium on Site B: the list's links, a recipe page to a document (skipped
-│   │                       # without Chromium)
-│   ├── test_clean.py       # cleaning the saved Wikibooks recipe and small hand-written pages
-│   ├── test_db.py          # table creation waits while another container holds the schema lock
-│   ├── test_export.py      # a page with two versions is one line, oldest first; a site with no documents
-│   ├── test_extract.py     # recipe fields from the saved Wikibooks recipe and hand-written pages (JSON-LD, tables),
-│   │                       # steps (JSON-LD sections, method headings), rejection, content hash
-│   ├── test_links.py       # link extraction and classification: Wikibooks (saved page), Life & Lemons; documents
-│   ├── test_queue.py       # claiming, lease expiry and reclaim, finishing only while owner, retries and dead jobs,
-│   │                       # per-host rate limit, queue_links limits, incremental scrapes
-│   ├── test_retries.py     # status-code outcomes, backoff doubling and cap, Retry-After in seconds or as a date
-│   ├── test_robots.py      # robots.txt rules of both sites, 1-hour cache, missing file, server error
-│   ├── test_start.py       # starting a scrape: scrape row, start jobs, max_pages override, host request interval,
-│   │                       # incremental scrape of known pages
-│   ├── test_store.py       # fetch overwrite per scrape, version 1 with tables and links, no new version for the same
-│   │                       # hash, version 2 keeps version 1, change back, rejection, removed pages, plain text
-│   ├── test_testserver.py  # the test server in-process: faults on cue, reset, page edit, benchmark lists and
-│   │                       # pages (valid, distinct documents), Site B shells and JSON, sites.yaml follows its links
-│   ├── test_ui.py          # the UI with a fake API: login, roles on the dashboard, search, document page and
-│   │                       # versions; scraped text and fetched pages shown safely
-│   ├── test_urls.py        # URL normalization rules
-│   └── test_worker.py      # the worker's heartbeat in the workers table
+│   ├── fixtures/           # saved Wikibooks pages, unmodified (CC BY-SA): two recipes, Flour, Category:Recipes
+│   └── test_<name>.py      # tests for the module of that name: test_queue.py for scraper/queue.py,
+│                           # test_autoscaler.py for autoscaler/, test_ui.py for the UI (against a fake API)
 ├── ui/                     # the web UI (Streamlit): `python -m streamlit run ui/app.py`; talks only to the API
 │   ├── Dockerfile          # the UI's own image: python:3.12-slim + ui/requirements.txt + ui/
 │   ├── __init__.py         # empty; marks ui/ as a package

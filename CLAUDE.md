@@ -29,7 +29,7 @@ If late, cut in the order given in `docs/phase2_plan.md`. The plan's steps and d
 - `.github/workflows/ci.yml` — on push: ruff, pytest (Postgres service), worker, UI and autoscaler image builds.
 - `docker-compose.yml` — `db` (postgres:16), `worker` (scaled with `--scale`), `api` (port 8000; same image as the workers), `ui` (port 8501) and `autoscaler` (optional profile).
 - `.env` (git-ignored) holds DB settings; laptop scripts use `POSTGRES_HOST=localhost`, containers use `db`.
-- `docs/repo_layout.md` – update in any commit that adds, moves or removes a file.
+- `docs/repo_layout.md` – lists the important files only (modules, entry points, prompts, deliverables), not every test or fixture. Update it when a commit adds, moves or removes one of those.
 
 ## Common commands
 ```bash
