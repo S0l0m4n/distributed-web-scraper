@@ -15,7 +15,6 @@ import json
 import os
 import time
 
-import anthropic
 import requests
 
 VOYAGE_URL = "https://api.voyageai.com/v1/embeddings"
@@ -126,6 +125,9 @@ _client = None
 def llm_client():
     """The Anthropic client, made on first use (so importing this needs no key).
     Tests replace this function."""
+    # Imported here, not at the top: it takes seconds to load, and most commands that
+    # import this module (embedding, retrieval) never call the LLM.
+    import anthropic
     global _client
     if _client is None:
         _client = anthropic.Anthropic(max_retries=0, timeout=COMPLETE_TIMEOUT)
@@ -140,6 +142,7 @@ def complete(conn, prompt, kind, schema=None, effort="low", max_tokens=4096, job
     effort: how hard the model thinks before answering (low, medium, high); thinking
     tokens are billed as output and count towards max_tokens.
     """
+    import anthropic  # for its error classes; loaded on first use (see llm_client)
     model = os.environ.get("ANTHROPIC_MODEL", "claude-haiku-5-5")
     price(model)
     output_config = {"effort": effort}
