@@ -43,6 +43,9 @@ distributed-web-scraper/
 │                           # pages.url), related_urls (Recall@5 ignores them), depends_on for link-only hops
 ├── scraper/                # our Python package; run modules from the repo root with `python -m scraper.<module>`
 │   ├── __init__.py         # empty; marks scraper/ as a package
+│   ├── answer.py           # cited answers: ask() runs the embed_query job, then the answer job (top 8 chunks to the
+│   │                       # LLM, prompts/answer.md); citations kept only if their quote is in the cited chunk;
+│   │                       # `python -m scraper.answer "question"` prints the answer
 │   ├── browser.py          # fetch_rendered(): a page drawn by JavaScript, loaded in headless Chromium (Playwright);
 │   │                       # one browser per worker, other hosts' requests blocked
 │   ├── chunk.py            # chunk_document(): a version's blocks into chunks (small ~200, large ~600 tokens),
@@ -68,9 +71,9 @@ distributed-web-scraper/
 │   │                       # call logged in model_calls with tokens, cost and duration; provider errors become
 │   │                       # RateLimited, Temporary or Permanent
 │   ├── queue.py            # claim() (highest priority first; lease 30 s for a fetch, 120 s for a model job;
-│   │                       # per-host rate limit); enqueue() a model job; finish() and retry() (LostJob if taken
-│   │                       # over; dead after 5 attempts); queue_links() within limits, none in incremental scrapes;
-│   │                       # requeue_dead() for the dead-letter queue
+│   │                       # per-host rate limit); enqueue() a model job; finish() (with a model job's result) and
+│   │                       # retry() (LostJob if taken over; dead after 5 attempts); queue_links() within limits,
+│   │                       # none in incremental scrapes; requeue_dead() for the dead-letter queue
 │   ├── retrieve.py         # hybrid(): keyword (full-text, any word) + vector (cosine, exact) chunk search, fused
 │   │                       # by rank (RRF); current versions only, testfaults only if named; the question is
 │   │                       # embedded by an embed_query job; `python -m scraper.retrieve "question"` prints it
@@ -86,11 +89,13 @@ distributed-web-scraper/
 │   └── worker.py           # the worker loop: claim a job, run_job() hands it to the handler for its kind
 │                           # (HANDLERS; unknown kind: dead; model errors: retry, pause the host or dead).
 │                           # run_chunk(): store a version's chunks, queue their embeds. run_embed(): embed, cache.
-│                           # run_embed_query(): embed a question, cache it.
+│                           # run_embed_query(): embed a question, cache it. run_answer(): a cited answer.
 │                           # run_fetch(): robots.txt check, fetch (plain or browser, per site), build the document;
 │                           # then in one transaction save fetch + version (or rejection), queue links, finish.
 │                           # Failures: retry or dead. Heartbeat every 5 s in the workers table. SIGTERM: finish
-│                           # the job, then exit
+│                           # the job, then exit. Loads the LLM client at start (warm_up)
+├── prompts/                # the LLM prompt templates (the brief asks for them in the repo)
+│   └── answer.md           # answer from numbered sources only, in claims citing quotes; refuse when not stated
 ├── specs/                  # Prompts for Claude to make substantial code changes (currently not tracked)
 ├── testserver/             # our own test site (Compose service testserver, port 8080), never a real site
 │   ├── __init__.py         # empty; marks testserver/ as a package
@@ -131,8 +136,8 @@ distributed-web-scraper/
 ├── .gitignore              # .env, .venv/, __pycache__/, export/, other files to ignore
 ├── CLAUDE.md               # working rules and context for Claude Code
 ├── Dockerfile              # one image for workers, API and test server: python:3.12-slim + headless Chromium +
-│                           # requirements (pip cache kept between builds) + sites.yaml + code + the two fixture
-│                           # pages the benchmark copies
+│                           # requirements (pip cache kept between builds) + sites.yaml + code + prompts + the two
+│                           # fixture pages the benchmark copies
 ├── README.md               # quick start, how to run the tests, how to use the API and the UI
 ├── REPORT.md               # report deliverable: sites, architecture, data model, choices, failures, benchmark
 ├── docker-compose.yml      # services: db (Postgres 16 + pgvector, volume pgdata), worker (scaled with --scale),

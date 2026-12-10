@@ -60,14 +60,14 @@ def wait_for(conn, job_id, timeout=QUERY_WAIT):
     timeout seconds passed."""
     deadline = time.monotonic() + timeout
     while True:
-        status, error = conn.execute(
-            "SELECT status, last_error FROM jobs WHERE id = %s", (job_id,)).fetchone()
+        kind, status, error = conn.execute(
+            "SELECT kind, status, last_error FROM jobs WHERE id = %s", (job_id,)).fetchone()
         if status == "done":
             return
         if status == "dead":
-            raise QueryNotEmbedded(f"embed_query job {job_id} failed: {error}")
+            raise QueryNotEmbedded(f"{kind} job {job_id} failed: {error}")
         if time.monotonic() >= deadline:
-            raise QueryNotEmbedded(f"embed_query job {job_id} not done after {timeout} s")
+            raise QueryNotEmbedded(f"{kind} job {job_id} not done after {timeout:.0f} s")
         time.sleep(POLL_EVERY)
 
 

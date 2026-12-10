@@ -1,0 +1,116 @@
+"""Tests for cited answers (scraper/answer.py and the answer job), with a fake Claude."""
+import json
+
+import pytest
+
+from scraper import models
+from scraper.answer import REFUSAL, Reply, checked, normalise, queue_answer
+from scraper.queue import claim
+from scraper.worker import WORKER_ID, run_job
+from tests.test_models import FakeClaude
+from tests.test_retrieve import add_version, cache, vec
+
+CHUNKS = [
+    {"source_url": "https://x.org/toast", "page_id": 1, "heading_path": "Toast > Details",
+     "text": "Toast > Details\nTotal Time: 25 min\nServes 2"},
+    {"source_url": "https://x.org/cake", "page_id": 2, "heading_path": "Cake > Method",
+     "text": "Cake > Method\nBake for 45 minutes, until golden."},
+]
+
+
+def reply(*claims, refused=False):
+    """A Reply from (text, [(source, quote), ...]) pairs."""
+    return Reply.model_validate({"refused": refused, "claims": [
+        {"text": text, "citations": [{"source": s, "quote": q} for s, q in cites]}
+        for text, cites in claims]})
+
+
+def test_quotes_match_whatever_the_case_spacing_quote_marks_and_dashes():
+    assert normalise("“Bake  for 45\nMINUTES” – golden") == '"bake for 45 minutes" - golden'
+
+
+def test_citations_of_sources_not_sent_or_quotes_not_in_their_source_are_dropped():
+    result = checked(reply(
+        ("Total time is 25 minutes.", [(1, "total time:  25 MIN")]),  # kept: same words
+        ("It bakes for 15 minutes.", [(2, "Bake for 15 minutes")]),  # dropped: wrong number
+        ("It serves 4.", [(3, "Serves 4")]),  # dropped: there is no source 3
+        ("Bake until golden.", [(2, "until golden"), (9, "golden")]),  # one of two kept
+    ), CHUNKS)
+    assert result["answer"] == "Total time is 25 minutes. [1] Bake until golden. [2]"
+    assert [(c["n"], c["url"], c["quote"]) for c in result["citations"]] == [
+        (1, "https://x.org/toast", "total time:  25 MIN"),
+        (2, "https://x.org/cake", "until golden")]
+    assert result["refused"] is False
+
+
+def test_citations_are_numbered_in_order_of_first_use_and_reused():
+    result = checked(reply(("Bake it.", [(2, "Bake for 45 minutes")]),
+                           ("Serve it.", [(1, "Serves 2"), (2, "Bake for 45 minutes")])),
+                     CHUNKS)
+    assert result["answer"] == "Bake it. [1] Serve it. [2][1]"
+    assert [c["page_id"] for c in result["citations"]] == [2, 1]
+
+
+def test_no_checked_claim_left_or_a_refusal_from_the_model_is_a_refusal():
+    unsupported = checked(reply(("It is gluten-free.", [(1, "gluten-free")])), CHUNKS)
+    bare = checked(reply(refused=True), CHUNKS)
+    for result in (unsupported, bare):
+        assert result == {"answer": REFUSAL, "refused": True, "citations": []}
+
+
+def test_a_refusal_keeps_its_checked_claims_as_the_explanation():
+    result = checked(reply(("The sources don't say.", [(1, "Serves 2")]),
+                           ("It is gluten-free.", [(1, "gluten-free")]),  # dropped: unsupported
+                           refused=True), CHUNKS)
+    assert result["refused"] is True
+    assert result["answer"] == "The sources don't say. [1]"
+    assert [c["quote"] for c in result["citations"]] == ["Serves 2"]
+
+
+@pytest.fixture
+def claude(conn, monkeypatch):
+    """A fake Claude whose reply cites source 1 of whatever it's sent."""
+    fake = FakeClaude(text=json.dumps({"refused": False, "claims": [
+        {"text": "The stew uses lamb.", "citations": [{"source": 1, "quote": "500 g lamb"}]}]}))
+    monkeypatch.setattr(models, "llm_client", lambda: fake)
+    conn.execute("INSERT INTO domain_slots (host, interval_s) VALUES ('anthropic:interactive', 0)")
+    return fake
+
+
+def run_all(conn):
+    while (job := claim(conn, WORKER_ID)) is not None:
+        run_job(conn, job, sites={})
+
+
+def test_an_answer_job_sends_the_numbered_chunks_and_stores_the_checked_answer(conn, claude):
+    add_version(conn, "https://x.org/stew", [("Stew > Ingredients\n500 g lamb", vec(d0=1))])
+    add_version(conn, "https://x.org/soup", [("Soup > Ingredients\n1 l water", vec(d1=1))])
+    cache(conn, "What meat is in the stew?", vec(d0=1), "query")
+    job_id = queue_answer(conn, "What meat is in the stew?")
+    run_all(conn)
+
+    [request] = claude.sent
+    prompt = request["messages"][0]["content"]
+    assert "Question: What meat is in the stew?" in prompt
+    assert "[1] (https://x.org/stew)\nStew > Ingredients\n500 g lamb" in prompt
+    assert "[2] (https://x.org/soup)" in prompt
+    assert request["output_config"]["format"]["schema"]["required"] == ["refused", "claims"]
+
+    kind, host, priority, status, result = conn.execute(
+        "SELECT kind, host, priority, status, result FROM jobs WHERE id = %s",
+        (job_id,)).fetchone()
+    assert (kind, host, priority, status) == ("answer", "anthropic:interactive", 10, "done")
+    assert result["answer"] == "The stew uses lamb. [1]"
+    assert result["citations"][0]["url"] == "https://x.org/stew"
+    assert result["retrieved_urls"] == ["https://x.org/stew", "https://x.org/soup"]
+    assert conn.execute("SELECT kind FROM model_calls").fetchall() == [("answer",)]
+
+
+def test_an_answer_job_for_a_question_not_embedded_is_dead_without_waiting(conn, claude):
+    job_id = queue_answer(conn, "Never embedded?")
+    run_all(conn)
+    status, error = conn.execute("SELECT status, last_error FROM jobs WHERE id = %s",
+                                 (job_id,)).fetchone()
+    assert status == "dead" and "isn't embedded" in error
+    assert claude.sent == []
+    assert conn.execute("SELECT count(*) FROM jobs").fetchone()[0] == 1  # no job queued

@@ -87,7 +87,8 @@ WHERE EXISTS (SELECT 1 FROM jobs j WHERE j.host = s.host AND {CLAIMABLE})
 FINISH = """
 UPDATE jobs
 SET status = %(status)s, finished_at = now(), lease_until = NULL,
-    last_error = COALESCE(%(error)s, last_error)  -- keep an earlier note, e.g. 'worker lost'
+    last_error = COALESCE(%(error)s, last_error),  -- keep an earlier note, e.g. 'worker lost'
+    result = COALESCE(%(result)s, result)
 WHERE id = %(id)s AND worker_id = %(worker)s AND status = 'running';
 """
 
@@ -162,10 +163,13 @@ def seconds_until_free(conn):
     return conn.execute(UNTIL_FREE).fetchone()[0]
 
 
-def finish(conn, job_id, worker_id, status, error=None):
-    """Mark our job as finished. Raises LostJob if we no longer own it."""
+def finish(conn, job_id, worker_id, status, error=None, result=None):
+    """Mark our job as finished. Raises LostJob if we no longer own it.
+
+    result: a model job's output (JSON-ready), for the API waiting on it."""
     cur = conn.execute(
-        FINISH, {"status": status, "error": error, "id": job_id, "worker": worker_id}
+        FINISH, {"status": status, "error": error, "id": job_id, "worker": worker_id,
+                 "result": None if result is None else Jsonb(result)}
     )
     if cur.rowcount == 0:
         raise LostJob()

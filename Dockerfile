@@ -25,6 +25,7 @@ RUN --mount=type=cache,target=/root/.cache/pip \
 COPY sites.yaml .
 COPY scraper/ scraper/
 COPY api/ api/
+COPY prompts/ prompts/
 COPY testserver/ testserver/
 # The two real Wikibooks pages the test server's benchmark copies (also used by the tests).
 COPY tests/fixtures/wikibooks_guacamole.html tests/fixtures/wikibooks_banana_bread.html \

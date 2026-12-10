@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 import requests
 from pydantic import ValidationError
 
+from scraper.answer import answer
 from scraper.browser import BrowserError, fetch_rendered
 from scraper.chunk import store_chunks
 from scraper.config import USER_AGENT, load_sites
@@ -19,7 +20,7 @@ from scraper.db import connect, create_tables
 from scraper.embed import queue_version_embeds, save_vectors, uncached
 from scraper.extract import make_document, rejection_reason
 from scraper.links import canonical_url, extract_links, is_document, link_kind
-from scraper.models import Permanent, RateLimited, Temporary, embed
+from scraper.models import Permanent, RateLimited, Temporary, embed, llm_client
 from scraper.queue import (
     LostJob,
     claim,
@@ -253,9 +254,19 @@ def run_embed_query(conn, job, sites):
           else f"[{WORKER_ID}] job {job.id}: question already cached")
 
 
+def run_answer(conn, job, sites):
+    """An answer job: retrieve, ask the LLM, check the citations (scraper/answer.py). The
+    result is stored on the job, for the API polling it."""
+    p = job.payload
+    result = answer(conn, p["question"], p.get("site"), p.get("setting", "small"), job.id)
+    finish(conn, job.id, WORKER_ID, "done", result=result)
+    print(f"[{WORKER_ID}] job {job.id}: answered with {len(result['citations'])} citations"
+          if not result["refused"] else f"[{WORKER_ID}] job {job.id}: refused")
+
+
 # Job kind -> the function that does it.
 HANDLERS = {"fetch": run_fetch, "chunk": run_chunk, "embed": run_embed,
-            "embed_query": run_embed_query}
+            "embed_query": run_embed_query, "answer": run_answer}
 
 
 def run_job(conn, job, sites):
@@ -302,10 +313,20 @@ def failed(conn, job, error):
         retry_later(conn, job, f"{type(error).__name__}: {error}")
 
 
+def warm_up():
+    """Load the LLM client now (seconds: the Anthropic SDK is big), so the first question
+    a worker answers doesn't wait for it. Commands that never call the LLM skip this."""
+    try:
+        llm_client()
+    except Exception as e:  # no key, say: answer jobs will fail with the real error
+        print(f"[{WORKER_ID}] LLM client not loaded: {e}")
+
+
 def main():
     print(f"[{WORKER_ID}] started")
     asked_to_stop = stop_on_sigterm()
     sites = load_sites()
+    warm_up()
     with connect() as conn:
         create_tables(conn)
         last_heartbeat = 0.0

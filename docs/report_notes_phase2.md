@@ -154,3 +154,19 @@ The large setting averages well under its 600-token limit because sections are n
 
 **Workers never wait on the queue:** If a worker's job queued another job and waited for it, two workers would be tied up per question, and with every worker waiting, none would be left to do the jobs they wait for (a deadlock until the timeouts). So the caller outside the worker pool (the API) runs the chain: for `/ask`, first the question's `embed_query` job, then the `answer` job, which finds the question's vector already cached. Each job makes one provider's calls, under that provider's rate limit.
 
+## Cited answers
+
+**Prompt** (`prompts/answer.md`): The top 8 chunks are sent as numbered sources, each with its URL and its text (which starts with the page title and section). The model must use only what the sources state, answer in one-sentence claims, and cite each claim with a source number and a quote copied from it. It refuses when the sources don't answer, and a fact not stated counts as unknown, not as "no" (aimed at questions such as "is it gluten-free?"). The reply is JSON, guaranteed by structured outputs and parsed with Pydantic.
+
+**Citation check:** Code checks every citation: the number must be one of the sources sent, and the quote must appear in that source's text after normalising both (lower case, single spaces, one kind of quote mark and dash). A citation failing either is dropped; a claim with none left is dropped; no claims left means a refusal ("The scraped pages don't answer this.").
+
+**Informative refusals:** The first prompt had the model either refuse with no claims, or answer "the part it could" and say what wasn't stated. For Q28 (is the Amok Trey gluten-free?) it chose the second: "The sources do not state whether the Amok Trey … is gluten-free", then the bought ingredients (fish sauce, stock, curry paste) whose gluten content no page gives. That is the expected answer word for word, but flagged as answered, so the evaluation would have counted it wrong. Now a refusal may carry cited claims about what the sources do state, as long as none answers the question; the result is `refused: true` with that explanation, so the refusal is both counted and useful. The answer shown is built from the claims that survive, so every sentence has a checked citation; in the plan, a free-text answer next to the claims would have kept a dropped claim's sentence, uncited. Citations are renumbered [1], [2] ... in order of first use.
+
+**Exact rather than fuzzy matching:** A fuzzy match (an edit-distance score above a threshold) would also accept paraphrases, but in recipes the facts are mostly numbers, and "Bake for 15 minutes" against a source saying 45 is a one-character edit: about 95% similar, so a fuzzy check would pass exactly the error it exists to catch. Exact matching after normalising fails safe: a correct claim the model paraphrased loses its citation and is dropped, making the answer more cautious, never wrong. Step 6 counts how often that happens.
+
+**The answer job:** On `anthropic:interactive` at priority 10. It only runs once the question's `embed_query` job is done; a worker that finds the question not embedded marks the job dead at once rather than queueing an embedding and waiting for it. Its result is saved in `jobs.result` in the same statement that marks the job done.
+
+**First answers:** Q1 (cinnamon banana French toast total time) answered "25 minutes", citing the Life & Lemons page: 2,272 tokens in, 71 out, $0.00026, Claude 2.9 s. An answer takes about 3 s, nearly all of it the LLM call; retrieval adds 0.2 s.
+
+**Warm-up:** Each worker's first answer took 10 to 11 s: 7 to 8 s more than later ones, spent loading the Anthropic SDK (imported on first use, so commands that never call the LLM start fast) and opening the first HTTPS connection. Workers now create the LLM client when they start, so that cost falls at container start, when no one is waiting.
+
