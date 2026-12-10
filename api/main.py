@@ -23,6 +23,7 @@ from api.auth import check_login, make_token, require_admin, require_viewer, see
 from scraper.config import load_sites
 from scraper.db import connect, create_tables
 from scraper.queue import requeue_dead
+from scraper.retrieve import QueryNotEmbedded, hybrid
 from scraper.schema import Block, Recipe
 from scraper.start import start_scrape
 
@@ -467,6 +468,55 @@ def search(q: str = Query(min_length=1, description='words to find, e.g. lemon p
         r["snippet"] = (html.escape(r["snippet"], quote=False)
                         .replace(MARK_START, "<mark>").replace(MARK_END, "</mark>"))
     return {"total": total, "results": rows}
+
+
+class HybridChunk(BaseModel):
+    id: int = Field(description="the chunk's id")
+    page_id: int = Field(description="its page: GET /documents/{page_id}")
+    source_url: str
+    site: str
+    document_version: int
+    heading_path: str = Field(description="title > section > subsection")
+    text: str = Field(description="the chunk as stored, starting with its heading path")
+    keyword_rank: int | None = Field(description="1 = best keyword match; "
+                                                 "null if the keyword side didn't find it")
+    keyword_score: float | None = Field(description="ts_rank: more matching words, higher")
+    vector_rank: int | None = Field(description="1 = nearest in meaning; "
+                                                "null if not among the vector side's best")
+    distance: float | None = Field(description="cosine distance to the question: "
+                                               "0 = same direction, lower is nearer")
+    score: float = Field(description="fused: 1/(60 + keyword_rank) + 1/(60 + vector_rank)")
+
+
+class HybridResults(BaseModel):
+    urls: list[str] = Field(description="the first k distinct source URLs, best first")
+    chunks: list[HybridChunk]
+
+
+@app.get("/search/hybrid", summary="Hybrid search (keywords + meaning)",
+         response_model=HybridResults, tags=["search"],
+         responses={504: {"description": "the question couldn't be embedded in time "
+                                         "(no worker free, or the embedding call failed)"}})
+def search_hybrid(q: str = Query(min_length=1, description="a question or words, e.g. "
+                                 "hard crack stage"),
+                  site: str | None = Query(None, description="one site only; testfaults is "
+                                           "searched only when named here"),
+                  k: int = Query(5, ge=1, le=20, description="distinct source URLs to return"),
+                  setting: Literal["small", "large"] = Query("small", description="chunk size"),
+                  limit: int = Query(10, ge=1, le=100, description="chunks to return"),
+                  conn=Depends(get_conn), user=Depends(require_viewer)):
+    """The chunks of current documents that best match q, ranked two ways and fused:
+    keywords (full-text search, any of the words) and meaning (the question's embedding
+    against each chunk's, cosine distance). Each list's rank adds 1/(60 + rank) to a chunk's
+    score, so a chunk both sides rank highly comes first.
+
+    A question not asked before is embedded by a worker (an embed_query job): this waits
+    for it, up to 30 s."""
+    try:
+        chunks, urls = hybrid(conn, q, site=site, k=k, setting=setting)
+    except QueryNotEmbedded as e:
+        raise HTTPException(status.HTTP_504_GATEWAY_TIMEOUT, str(e)) from e
+    return {"urls": urls, "chunks": chunks[:limit]}
 
 
 # --- dead-letter queue ---

@@ -12,12 +12,14 @@ from fastapi.routing import APIRoute
 from fastapi.testclient import TestClient
 
 import api.auth
+import scraper.retrieve
 from api.auth import require_admin, require_viewer
 from api.main import app, get_conn, get_conn_or_none
 from scraper.config import load_sites
 from scraper.extract import make_document
 from scraper.queue import claim
 from scraper.store import save_fetch, save_version
+from tests.test_retrieve import add_version, cache, vec
 
 FIXTURES = Path(__file__).parent / "fixtures"
 NOW = datetime(2026, 12, 3, 9, 0, tzinfo=timezone.utc)
@@ -117,7 +119,7 @@ def test_swagger_labels_match_the_role_each_endpoint_needs(client):
             else:  # viewer: no label
                 assert not summary.endswith(tuple(labels.values())), (method, route.path, summary)
             roles[role] = roles.get(role, 0) + 1
-    assert roles == {"public": 2, "viewer": 9, "admin": 3}
+    assert roles == {"public": 2, "viewer": 10, "admin": 3}
 
 
 def test_viewers_cannot_use_admin_endpoints_but_admins_can_use_viewer_ones(client, viewer, admin):
@@ -368,3 +370,31 @@ def test_a_dead_model_job_is_listed_by_its_kind_without_a_url_and_can_be_retried
     [job] = client.get("/dlq", headers=admin).json()["jobs"]
     assert (job["id"], job["kind"], job["url"], job["scrape_id"]) == (job_id, "embed", None, None)
     assert client.post(f"/dlq/{job_id}/retry", headers=admin).json()["status"] == "queued"
+
+
+def test_hybrid_search_returns_ranked_chunks_with_both_scores_and_the_urls(client, conn, viewer):
+    add_version(conn, "https://x.org/sugar", [("hard crack sugar", vec(d0=1))])
+    add_version(conn, "https://x.org/eggs", [("hard cooked eggs", vec(d1=1))])
+    cache(conn, "hard crack", vec(d0=1), "query")
+    assert client.get("/search/hybrid", params={"q": "hard crack"}).status_code == 401
+    body = client.get("/search/hybrid", params={"q": "hard crack", "k": 1},
+                      headers=viewer).json()
+    assert body["urls"] == ["https://x.org/sugar"]
+    first = body["chunks"][0]
+    assert (first["text"], first["keyword_rank"], first["vector_rank"], first["distance"]) == (
+        "hard crack sugar", 1, 1, 0)
+    assert first["score"] == pytest.approx(2 / 61)
+    assert first["page_id"] == conn.execute(
+        "SELECT id FROM pages WHERE url = 'https://x.org/sugar'").fetchone()[0]
+    assert len(body["chunks"]) == 2
+
+
+def test_hybrid_search_is_504_when_no_worker_embeds_the_question(client, conn, viewer,
+                                                                 monkeypatch):
+    real_wait = scraper.retrieve.wait_for
+    monkeypatch.setattr(scraper.retrieve, "wait_for",
+                        lambda conn, job_id, timeout: real_wait(conn, job_id, 0.1))
+    resp = client.get("/search/hybrid", params={"q": "never asked"}, headers=viewer)
+    assert resp.status_code == 504
+    assert "not done after" in resp.json()["detail"]
+    assert conn.execute("SELECT kind, status FROM jobs").fetchall() == [("embed_query", "queued")]

@@ -115,7 +115,7 @@ vector AS (
     WHERE q.vector IS NOT NULL AND {CANDIDATE_FILTER}
     ORDER BY vector_rank LIMIT %(candidates)s
 )
-SELECT c.id, c.source_url, c.site, c.document_version, c.heading_path, c.text,
+SELECT c.id, c.page_id, c.source_url, c.site, c.document_version, c.heading_path, c.text,
        k.keyword_rank, k.keyword_score, v.vector_rank, v.distance,
        coalesce(1.0 / (%(rrf_k)s + k.keyword_rank), 0)
          + coalesce(1.0 / (%(rrf_k)s + v.vector_rank), 0) AS score
@@ -128,9 +128,9 @@ ORDER BY score DESC, c.id
 
 def hybrid(conn, question, site=None, k=5, setting="small", timeout=QUERY_WAIT):
     """The chunks matching the question, best first (up to 2 x CANDIDATES), and the first
-    k distinct source URLs among them. Each chunk is a dict: its id, source_url, site,
-    heading_path and text; keyword_rank/keyword_score and vector_rank/distance (None if
-    that side didn't find it); and score, the fused one."""
+    k distinct source URLs among them. Each chunk is a dict: its id, page_id, source_url,
+    site, document_version, heading_path and text; keyword_rank/keyword_score and
+    vector_rank/distance (None if that side didn't find it); and score, the fused one."""
     embed_question(conn, question, timeout)
     with conn.cursor(row_factory=dict_row) as cur:
         chunks = cur.execute(HYBRID, {
