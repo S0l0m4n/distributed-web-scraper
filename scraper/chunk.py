@@ -12,8 +12,12 @@ Works on a version's stored blocks (dicts, as in document_versions.blocks):
   4. A recipe also gets a "recipe details" chunk from its fields (times, servings, tags):
      on some sites those values appear only in the fields, not in the text.
 """
+import hashlib
 import re
 from dataclasses import dataclass
+
+from scraper.db import connect, create_tables
+from scraper.models import Permanent
 
 # The two chunk sizes compared in the evaluation: the most tokens a chunk may have.
 SETTINGS = {"small": 200, "large": 600}
@@ -212,3 +216,67 @@ def chunk_document(title, blocks, recipe, max_tokens):
         budget = max_tokens - tokens(SEP.join(path) + "\n")
         chunks += [render([(path, text)]) for text in split_lines(lines, budget)]
     return chunks
+
+
+# --- storing chunks ---
+
+VERSION = """
+SELECT v.title, v.blocks, v.recipe, v.page_id, v.version, p.url, p.site
+FROM document_versions v JOIN pages p ON p.id = v.page_id
+WHERE v.id = %s
+"""
+
+SAVE_CHUNK = """
+INSERT INTO chunks (version_id, page_id, document_version, source_url, site, setting,
+                    position, heading_path, text, content_hash, token_count)
+VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+ON CONFLICT (version_id, setting, position) DO NOTHING
+"""
+
+
+def store_chunks(conn, version_id):
+    """Chunk one document version in every setting and store the chunks. Returns how
+    many were new: 0 if they were already stored (a chunk job that ran twice)."""
+    row = conn.execute(VERSION, (version_id,)).fetchone()
+    if row is None:
+        raise Permanent(f"no document version {version_id}")
+    title, blocks, recipe, page_id, version, url, site = row
+    added = 0
+    for setting, max_tokens in SETTINGS.items():
+        for position, chunk in enumerate(chunk_document(title, blocks, recipe, max_tokens)):
+            content_hash = hashlib.sha256(chunk.text.encode("utf-8")).hexdigest()
+            added += conn.execute(SAVE_CHUNK, (
+                version_id, page_id, version, url, site, setting, position,
+                chunk.heading_path, chunk.text, content_hash, chunk.token_count,
+            )).rowcount
+    return added
+
+
+# A chunk job for every current version that has never had one (and no chunks). Not
+# "every version without chunks": a page with no text (a category page) never gets any,
+# and would be queued again on every run. A dead chunk job is retried from the DLQ.
+QUEUE_MISSING = """
+INSERT INTO jobs (kind, host, payload)
+SELECT 'chunk', 'local', jsonb_build_object('version_id', v.id)
+FROM current_versions v
+WHERE NOT EXISTS (SELECT 1 FROM chunks c WHERE c.version_id = v.id)
+  AND NOT EXISTS (SELECT 1 FROM jobs j
+                  WHERE j.kind = 'chunk' AND (j.payload ->> 'version_id')::int = v.id)
+"""
+
+
+def queue_missing(conn):
+    """Queue chunk jobs for the current versions that never had one. Returns how many."""
+    return conn.execute(QUEUE_MISSING).rowcount
+
+
+def main():
+    """`python -m scraper.chunk`: chunk every current document not chunked yet. New
+    versions are queued for chunking when they're saved; this catches up the rest."""
+    with connect() as conn:
+        create_tables(conn)
+        print(f"queued {queue_missing(conn)} chunk jobs")
+
+
+if __name__ == "__main__":
+    main()

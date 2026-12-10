@@ -13,6 +13,7 @@ import requests
 from pydantic import ValidationError
 
 from scraper.browser import BrowserError, fetch_rendered
+from scraper.chunk import store_chunks
 from scraper.config import USER_AGENT, load_sites
 from scraper.db import connect, create_tables
 from scraper.extract import make_document, rejection_reason
@@ -211,7 +212,15 @@ def run_fetch(conn, job, sites):
           f"{added} new jobs from {len(links)} links")
 
 
-HANDLERS = {"fetch": run_fetch}  # job kind -> the function that does it
+def run_chunk(conn, job, sites):
+    """A chunk job: cut one document version into chunks, in both sizes, and store them."""
+    with conn.transaction():  # the chunks and the job's end together, or neither
+        added = store_chunks(conn, job.payload["version_id"])
+        finish(conn, job.id, WORKER_ID, "done")
+    print(f"[{WORKER_ID}] job {job.id}: {added} chunks stored")
+
+
+HANDLERS = {"fetch": run_fetch, "chunk": run_chunk}  # job kind -> the function that does it
 
 
 def run_job(conn, job, sites):

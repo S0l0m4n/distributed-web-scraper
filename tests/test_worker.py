@@ -7,6 +7,7 @@ from scraper.config import load_sites
 from scraper.models import Permanent, RateLimited
 from scraper.queue import claim, enqueue, seconds_until_free
 from scraper.worker import HANDLERS, HEARTBEAT_EVERY, WORKER_ID, alias_of, heartbeat, run_job
+from tests.test_chunk import save_bread
 
 FIXTURES = Path(__file__).parent / "fixtures"
 WIKI = "https://en.wikibooks.org/wiki/"
@@ -57,6 +58,15 @@ def test_a_model_job_whose_handler_fails_is_queued_for_a_retry(conn, monkeypatch
     job = claim_new_job(conn, "chunk")
     run_job(conn, job, sites={})
     assert job_state(conn, job.id) == ("queued", 1, "RuntimeError: bad answer")
+
+
+def test_a_chunk_job_stores_the_versions_chunks_and_is_done(conn):
+    conn.execute("INSERT INTO domain_slots (host, interval_s) VALUES ('local', 0)")
+    version_id = save_bread(conn)  # queues the chunk job
+    run_job(conn, claim(conn, WORKER_ID), sites={})
+    assert conn.execute("SELECT status FROM jobs").fetchall() == [("done",)]
+    assert conn.execute("SELECT count(*) FROM chunks WHERE version_id = %s",
+                        (version_id,)).fetchone()[0] > 0
 
 
 def test_a_rate_limited_model_job_pauses_its_pseudo_host(conn, monkeypatch):

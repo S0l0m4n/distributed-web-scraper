@@ -157,3 +157,14 @@ def test_the_version_keeps_its_plain_text_for_search(conn):
     assert text.split("\n") == ["Soup", "Ingredients", "Salt", "Water", "Method",
                                  "Step", "Minutes", "Boil", "10", "Add more salt to taste."]
     assert text == blocks_text(doc.blocks)
+
+
+def test_a_new_version_is_queued_for_chunking_and_an_unchanged_page_is_not(conn):
+    scrape_id = new_scrape(conn)
+    page_id, fetch_id = save_fetch(conn, URL, "demo", scrape_id, 200, NOW, SOUP)
+    save_version(conn, page_id, fetch_id, document())
+    save_version(conn, page_id, fetch_id, document())  # same content: no new version
+    version_id = conn.execute("SELECT id FROM document_versions").fetchone()[0]
+    assert conn.execute("SELECT kind, host, payload, status FROM jobs").fetchall() == [
+        ("chunk", "local", {"version_id": version_id}, "queued")]
+

@@ -46,13 +46,15 @@ distributed-web-scraper/
 │   │                       # one browser per worker, other hosts' requests blocked
 │   ├── chunk.py            # chunk_document(): a version's blocks into chunks (small ~200, large ~600 tokens),
 │   │                       # each headed by its heading path; tables split between rows with the header repeated;
-│   │                       # a "Recipe details" chunk from the recipe fields
+│   │                       # a "Recipe details" chunk from the recipe fields; store_chunks() for a chunk job;
+│   │                       # `python -m scraper.chunk` queues chunk jobs for current versions not chunked yet
 │   ├── clean.py            # clean(): page HTML to content blocks (heading, paragraph, list, table, image), clutter
 │   │                       # removed; content_links(): (url, text) in page order
 │   ├── config.py           # USER_AGENT for every request; load_sites() reads sites.yaml into a dict
 │   ├── db.py               # connect() from .env settings; tables (pages, scrapes, jobs, domain_slots, fetches,
-│   │                       # document_versions with search index, doc_tables, doc_links, users, workers,
-│   │                       # model_calls) and the current_versions view, created under a lock; model pseudo-hosts
+│   │                       # document_versions with search index, doc_tables, doc_links, chunks, users,
+│   │                       # workers, model_calls) and the current_versions view, created under a lock; model
+│   │                       # pseudo-hosts
 │   ├── export.py           # `python -m scraper.export`: every document version, one JSON Lines file per site,
 │   │                       # plus a README with counts and credits, into export/ (git-ignored)
 │   ├── extract.py          # make_document(): clean + recipe fields (embedded JSON-LD, else the blocks) + validation;
@@ -72,10 +74,11 @@ distributed-web-scraper/
 │   │                       # its start URLs (or every known page), sets the host's rate limit
 │   ├── store.py            # save_fetch() (raw page per scrape; 404/410 marks the page removed, other codes active),
 │   │                       # save_version() (new version only on a new content hash, with tables, links and plain
-│   │                       # text for search), reject()
+│   │                       # text for search; queues a chunk job for it), reject()
 │   ├── urls.py             # normalize(): one spelling per URL, plus the Wikibooks pagination-link rewrite
 │   └── worker.py           # the worker loop: claim a job, run_job() hands it to the handler for its kind
 │                           # (HANDLERS; unknown kind: dead; model errors: retry, pause the host or dead).
+│                           # run_chunk(): store a version's chunks.
 │                           # run_fetch(): robots.txt check, fetch (plain or browser, per site), build the document;
 │                           # then in one transaction save fetch + version (or rejection), queue links, finish.
 │                           # Failures: retry or dead. Heartbeat every 5 s in the workers table. SIGTERM: finish

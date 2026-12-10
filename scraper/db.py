@@ -155,6 +155,24 @@ CREATE TABLE IF NOT EXISTS doc_links (
     UNIQUE (version_id, position)
 );
 
+-- A version's content cut into pieces for retrieval (scraper/chunk.py), in two sizes.
+-- A chunk job running twice adds nothing: the same version, size and position is one row.
+CREATE TABLE IF NOT EXISTS chunks (
+    id               SERIAL PRIMARY KEY,
+    version_id       INTEGER NOT NULL REFERENCES document_versions (id),
+    page_id          INTEGER NOT NULL REFERENCES pages (id),
+    document_version INTEGER NOT NULL,         -- the page's version number: 1, 2, 3 ...
+    source_url       TEXT NOT NULL,            -- for citations, without a join
+    site             TEXT NOT NULL,            -- for the site filter (and leaving out testfaults)
+    setting          TEXT NOT NULL,            -- small or large (chunk.SETTINGS)
+    position         INTEGER NOT NULL,         -- 0 = the version's first chunk
+    heading_path     TEXT NOT NULL,            -- e.g. Banana Bread > Ingredients
+    text             TEXT NOT NULL,            -- starts with the heading path
+    content_hash     TEXT NOT NULL,            -- SHA-256 of text
+    token_count      INTEGER NOT NULL,         -- estimated
+    UNIQUE (version_id, setting, position)
+);
+
 -- API logins. Created from .env (ADMIN_PASSWORD, VIEWER_PASSWORD) when the API starts.
 CREATE TABLE IF NOT EXISTS users (
     name          TEXT PRIMARY KEY,

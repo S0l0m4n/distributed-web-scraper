@@ -5,6 +5,7 @@ finishes its job, so either everything is saved or nothing is.
 """
 from psycopg.types.json import Jsonb
 
+from scraper.queue import enqueue
 from scraper.retries import outcome
 
 # The page's row, created the first time we see its URL, and whether it's gone.
@@ -81,7 +82,8 @@ def save_version(conn, page_id, fetch_id, doc):
     """Store doc (a scraper.schema.Document) as the page's next version, with its
     tables and links, unless its content hash equals the latest version's.
 
-    Returns the new version number, or None if the content hasn't changed.
+    Returns the new version number, or None if the content hasn't changed. A new version
+    is queued for chunking in the same transaction, so none is ever left unchunked.
     """
     with conn.transaction():
         # Lock the page's row until our transaction ends: a second worker saving the
@@ -111,4 +113,5 @@ def save_version(conn, page_id, fetch_id, doc):
                 "INSERT INTO doc_links (version_id, position, url, text) VALUES (%s, %s, %s, %s)",
                 [(version_id, i, link.url, link.text) for i, link in enumerate(doc.links)],
             )
+        enqueue(conn, "chunk", "local", {"version_id": version_id})
     return version

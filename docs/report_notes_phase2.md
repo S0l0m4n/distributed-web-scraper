@@ -110,3 +110,17 @@ Embeddings live in the same PostgreSQL database, through the pgvector extension 
 
 **Tuned on the real data before storing anything:** A first version merged any neighbouring sections that fit, and put the end of a story, the recipe card's introduction, the ingredients and the method into one 570-token chunk under the bare title. Wikibooks' level-1 heading ("Cookbook:Lamb and Mutton", where the stored title is "Lamb and Mutton") also slipped into every path and made all of a page's sections look like siblings. Both were found by running the chunker over all 1,105 documents and reading the output, and fixed before any chunk was stored.
 
+**Counts (all 1,105 current documents, chunked as 1,105 queued jobs on two workers):**
+
+| Site | Small: chunks | Small: avg tokens | Large: chunks | Large: avg tokens |
+|---|---|---|---|---|
+| Life & Lemons (254) | 3,333 | 121 | 1,990 | 191 |
+| TheMealDB (120) | 470 | 87 | 363 | 110 |
+| Wikibooks (246 recipes, 480 references) | 4,755 | 106 | 3,343 | 148 |
+| testfaults (5) | 15 | 15 | 15 | 15 |
+| **Total** | **8,573** | | **5,711** | |
+
+The large setting averages well under its 600-token limit because sections are never merged across headings that share only the title: many sections (an ingredient list, a short method) are smaller than 600 tokens on their own. The two settings differ most on long sections, such as Life & Lemons' stories and Wikibooks' reference pages. One page has no chunks: a Wikibooks category page with nothing but a heading.
+
+**Re-indexing:** A new page version is queued for chunking in the same transaction that saves it, so no version can be left unchunked. A catch-up command (`python -m scraper.chunk`) queues versions saved before chunking existed; it skips any version that has ever had a chunk job, so the page with no text isn't queued again on every run.
+

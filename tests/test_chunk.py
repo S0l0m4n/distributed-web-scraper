@@ -1,10 +1,12 @@
-"""Tests for the chunker (scraper/chunk.py): blocks in, chunks out. No database."""
+"""Tests for the chunker (scraper/chunk.py): blocks in, chunks out; then storing chunks
+and queueing chunk jobs, against the test database."""
 from datetime import datetime, timezone
 from pathlib import Path
 
-from scraper.chunk import chunk_document, tokens
+from scraper.chunk import chunk_document, queue_missing, store_chunks, tokens
 from scraper.config import load_sites
 from scraper.extract import make_document
+from scraper.store import save_fetch, save_version
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -106,3 +108,54 @@ def test_the_banana_bread_page_keeps_its_ingredient_table_whole_in_one_chunk():
     assert ingredients[1] == "Ingredient | Count | Volume | Weight | Baker's % (optional)"
     assert "White sugar |  | 1 cup | 200 g | 80%" in ingredients
     assert all(c.text.strip() and c.token_count <= 200 for c in chunks)
+
+
+# --- storing chunks and queueing chunk jobs ---
+
+BREAD_URL = "https://en.wikibooks.org/wiki/Cookbook:Banana_Bread_I"
+
+
+def save_bread(conn):
+    """Save the banana bread page as a new version, as a scrape would. Returns its id."""
+    html = (FIXTURES / "wikibooks_banana_bread.html").read_text(encoding="utf-8")
+    scrape_id = conn.execute("INSERT INTO scrapes (site, max_pages, max_depth)"
+                             " VALUES ('wikibooks', 10, 1) RETURNING id").fetchone()[0]
+    page_id, fetch_id = save_fetch(conn, BREAD_URL, "wikibooks", scrape_id, 200,
+                                   datetime.now(timezone.utc), html)
+    save_version(conn, page_id, fetch_id, make_document(
+        html, BREAD_URL, "wikibooks", load_sites()["wikibooks"], datetime.now(timezone.utc)))
+    return conn.execute("SELECT id FROM document_versions WHERE page_id = %s",
+                        (page_id,)).fetchone()[0]
+
+
+def test_store_chunks_stores_both_settings_once(conn):
+    version_id = save_bread(conn)
+    added = store_chunks(conn, version_id)
+    rows = conn.execute("SELECT setting, position, source_url, site, document_version,"
+                        " heading_path FROM chunks ORDER BY setting, position").fetchall()
+    assert added == len(rows) > 0
+    assert {r[0] for r in rows} == {"small", "large"}
+    assert all(r[2:5] == (BREAD_URL, "wikibooks", 1) for r in rows)
+    small = [r for r in rows if r[0] == "small"]
+    assert [r[1] for r in small] == list(range(len(small)))  # positions 0, 1, 2 ...
+    assert small[-1][5] == "Banana Bread I > Recipe details"
+
+    assert store_chunks(conn, version_id) == 0  # a chunk job that ran twice adds nothing
+
+
+def test_catching_up_queues_only_versions_that_never_had_a_chunk_job(conn):
+    version_id = save_bread(conn)  # saving queued a chunk job already
+    assert queue_missing(conn) == 0
+
+    conn.execute("DELETE FROM jobs")  # as for versions saved before chunking existed
+    assert queue_missing(conn) == 1
+    assert queue_missing(conn) == 0  # its job is waiting
+
+    # Done, but no chunks: a page with no text. Not queued again.
+    conn.execute("UPDATE jobs SET status = 'done'")
+    assert queue_missing(conn) == 0
+
+    conn.execute("DELETE FROM jobs")
+    store_chunks(conn, version_id)
+    assert queue_missing(conn) == 0  # already chunked
+
