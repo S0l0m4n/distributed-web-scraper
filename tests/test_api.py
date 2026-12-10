@@ -3,6 +3,7 @@
 TestClient calls the app in-process, without a server. The app's database connection is
 swapped for the test's `conn`, and documents are built from the saved Wikibooks pages.
 """
+import json
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -12,13 +13,17 @@ from fastapi.routing import APIRoute
 from fastapi.testclient import TestClient
 
 import api.auth
+import scraper.answer
 import scraper.retrieve
 from api.auth import require_admin, require_viewer
 from api.main import app, get_conn, get_conn_or_none
+from scraper import models
 from scraper.config import load_sites
 from scraper.extract import make_document
 from scraper.queue import claim
 from scraper.store import save_fetch, save_version
+from scraper.worker import WORKER_ID, run_job
+from tests.test_models import FakeClaude
 from tests.test_retrieve import add_version, cache, vec
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -27,6 +32,7 @@ WIKI = "https://en.wikibooks.org/wiki/"
 GUACAMOLE = WIKI + "Cookbook:Guacamole_I"
 BANANA = WIKI + "Cookbook:Banana_Bread_I"
 SECRET = "test-secret-at-least-32-bytes-long"
+REAL_WAIT = scraper.answer.wait_for
 
 
 @pytest.fixture
@@ -119,7 +125,7 @@ def test_swagger_labels_match_the_role_each_endpoint_needs(client):
             else:  # viewer: no label
                 assert not summary.endswith(tuple(labels.values())), (method, route.path, summary)
             roles[role] = roles.get(role, 0) + 1
-    assert roles == {"public": 2, "viewer": 10, "admin": 3}
+    assert roles == {"public": 2, "viewer": 11, "admin": 3}
 
 
 def test_viewers_cannot_use_admin_endpoints_but_admins_can_use_viewer_ones(client, viewer, admin):
@@ -398,3 +404,52 @@ def test_hybrid_search_is_504_when_no_worker_embeds_the_question(client, conn, v
     assert resp.status_code == 504
     assert "not done after" in resp.json()["detail"]
     assert conn.execute("SELECT kind, status FROM jobs").fetchall() == [("embed_query", "queued")]
+
+
+def run_jobs_then_wait(conn, job_id, timeout):
+    """Stands in for answer.wait_for: do the queued jobs here, as a worker would."""
+    while (job := claim(conn, WORKER_ID)) is not None:
+        run_job(conn, job, sites={})
+    REAL_WAIT(conn, job_id, timeout)
+
+
+@pytest.fixture
+def answerable(conn, monkeypatch):
+    """A stew page, the question's vector cached, and a fake Claude citing the stew."""
+    add_version(conn, "https://x.org/stew", [("Stew > Ingredients\n500 g lamb", vec(d0=1))])
+    cache(conn, "What meat is in the stew?", vec(d0=1), "query")
+    fake = FakeClaude(text=json.dumps({"refused": False, "claims": [
+        {"text": "The stew uses lamb.", "citations": [{"source": 1, "quote": "500 g lamb"}]}]}))
+    monkeypatch.setattr(models, "llm_client", lambda: fake)
+    conn.execute("INSERT INTO domain_slots (host, interval_s) VALUES ('anthropic:interactive', 0)")
+
+
+def test_ask_answers_with_checked_citations(client, conn, viewer, answerable, monkeypatch):
+    monkeypatch.setattr(scraper.answer, "wait_for", run_jobs_then_wait)
+    question = {"question": "What meat is in the stew?"}
+    assert client.post("/ask", json=question).status_code == 401
+    assert client.post("/ask", json=question | {"mode": "graph"}, headers=viewer).status_code == 422
+    body = client.post("/ask", json=question, headers=viewer).json()
+    assert body["answer"] == "The stew uses lamb. [1]"
+    assert body["refused"] is False
+    assert [(c["n"], c["url"], c["quote"]) for c in body["citations"]] == [
+        (1, "https://x.org/stew", "500 g lamb")]
+    assert body["retrieved_urls"] == ["https://x.org/stew"]
+
+
+def test_ask_is_504_when_no_worker_answers(client, conn, viewer, answerable, monkeypatch):
+    monkeypatch.setattr(scraper.answer, "wait_for",
+                        lambda conn, job_id, timeout: REAL_WAIT(conn, job_id, 0.1))
+    resp = client.post("/ask", json={"question": "What meat is in the stew?"}, headers=viewer)
+    assert resp.status_code == 504
+    assert "answer job" in resp.json()["detail"]
+
+
+def test_ask_rejects_an_unknown_site_and_swagger_offers_the_question_alone(client, viewer):
+    resp = client.post("/ask", json={"question": "Any?", "site": "string"}, headers=viewer)
+    assert resp.status_code == 422
+    assert "unknown site 'string'" in resp.json()["detail"]
+    schema = client.get("/openapi.json").json()["components"]["schemas"]["Question"]
+    assert schema["examples"] == [
+        {"question": "What is the total time for cinnamon banana French toast?"}]
+

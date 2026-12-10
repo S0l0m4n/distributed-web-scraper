@@ -20,6 +20,7 @@ from psycopg.rows import dict_row
 from pydantic import BaseModel, Field
 
 from api.auth import check_login, make_token, require_admin, require_viewer, seed_users
+from scraper.answer import ANSWER_WAIT, NotAnswered, ask
 from scraper.config import load_sites
 from scraper.db import connect, create_tables
 from scraper.queue import requeue_dead
@@ -517,6 +518,56 @@ def search_hybrid(q: str = Query(min_length=1, description="a question or words,
     except QueryNotEmbedded as e:
         raise HTTPException(status.HTTP_504_GATEWAY_TIMEOUT, str(e)) from e
     return {"urls": urls, "chunks": chunks[:limit]}
+
+
+# --- questions ---
+
+class Question(BaseModel):
+    # The example Swagger's "Try it out" starts from: the question only. Without it,
+    # Swagger fills every field with a placeholder, and "site": "string" is a real value.
+    model_config = {"json_schema_extra": {"examples": [
+        {"question": "What is the total time for cinnamon banana French toast?"}]}}
+
+    question: str = Field(min_length=1)
+    mode: Literal["rag"] = Field("rag", description="rag: retrieved chunks only "
+                                                    "(graph mode comes later)")
+    site: str | None = Field(None, description="search this site only; otherwise sites named "
+                                               "in the question steer the search")
+    setting: Literal["small", "large"] = Field("small", description="chunk size")
+
+
+class AnswerCitation(BaseModel):
+    n: int = Field(description="the number used in the answer: [n]")
+    url: str
+    page_id: int = Field(description="GET /documents/{page_id}")
+    heading_path: str
+    quote: str = Field(description="the cited words, checked to be in that source")
+
+
+class Answer(BaseModel):
+    answer: str = Field(description="sentences, each ending in the numbers of its citations")
+    refused: bool = Field(description="true if the scraped pages don't answer the question; "
+                                      "the answer then says what they do state, if anything")
+    citations: list[AnswerCitation]
+    retrieved_urls: list[str] = Field(description="the first 5 distinct source URLs retrieved")
+
+
+@app.post("/ask", summary="Ask a question", response_model=Answer, tags=["questions"],
+          responses={504: {"description": f"no answer within {ANSWER_WAIT} s (no worker free, "
+                                          "or a model call failed)"}})
+def ask_question(body: Question, conn=Depends(get_conn), user=Depends(require_viewer)):
+    """Answer a question from the scraped pages, with citations. Workers do the model calls:
+    one embeds the question, then one retrieves the best chunks and asks the LLM. Each
+    citation's quote is checked to be in the source it cites; claims without a checked
+    citation are dropped. Waits for the answer, up to 60 s."""
+    sites = load_sites()
+    if body.site is not None and body.site not in sites:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT,
+                            f"unknown site {body.site!r}: one of {', '.join(sites)}")
+    try:
+        return ask(conn, body.question, body.site, body.setting)
+    except NotAnswered as e:
+        raise HTTPException(status.HTTP_504_GATEWAY_TIMEOUT, str(e)) from e
 
 
 # --- dead-letter queue ---

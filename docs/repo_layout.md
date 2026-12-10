@@ -14,7 +14,7 @@ distributed-web-scraper/
 │   ├── auth.py             # bcrypt passwords, users from .env, JWT login tokens, admin/viewer role checks
 │   └── main.py             # endpoints: login, health, workers, sites, scrapes, raw pages, documents and versions,
 │                           # full-text search with highlighted snippets, hybrid search over chunks (waits for the
-│                           # question's embed_query job), dead-letter queue
+│                           # question's embed_query job), cited answers (POST /ask), dead-letter queue
 ├── autoscaler/             # optional container (Compose profile autoscale): as many workers as the queue needs
 │   ├── Dockerfile          # its own image: python:3.12-slim + autoscaler/requirements.txt + scraper/db.py
 │   ├── __init__.py         # empty; marks autoscaler/ as a package

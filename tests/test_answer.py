@@ -172,3 +172,12 @@ def test_one_named_site_is_searched_alone_and_a_site_filter_overrides_names(conn
     assert {c["site"] for c in sources(conn, unnamed)[0]} == {
         "life-and-lemons", "mealdb", "wikibooks"}  # no site named: every site
 
+
+def test_with_nothing_retrieved_the_answer_is_a_refusal_without_asking_the_llm(conn, claude):
+    cache(conn, "What meat is in the stew?", vec(d0=1), "query")  # and no pages at all
+    job_id = queue_answer(conn, "What meat is in the stew?")
+    run_all(conn)
+    result = conn.execute("SELECT result FROM jobs WHERE id = %s", (job_id,)).fetchone()[0]
+    assert result == {"answer": REFUSAL, "refused": True, "citations": [], "retrieved_urls": []}
+    assert claude.sent == []
+

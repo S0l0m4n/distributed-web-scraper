@@ -177,6 +177,8 @@ def answer(conn, question, site=None, setting="small", job_id=None):
     if not is_cached(conn, question_hash(question)):
         raise Permanent("the question isn't embedded: run its embed_query job first")
     chunks, urls = sources(conn, question, site, setting)
+    if not chunks:  # nothing to answer from: no need to ask
+        return {"answer": REFUSAL, "refused": True, "citations": [], "retrieved_urls": []}
     reply = Reply.model_validate(
         models.complete(conn, prompt(question, chunks), "answer", SCHEMA, job_id=job_id))
     return checked(reply, chunks) | {"retrieved_urls": urls}
