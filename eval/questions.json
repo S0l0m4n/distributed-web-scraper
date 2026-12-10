@@ -1,0 +1,330 @@
+[
+  {
+    "id": 1,
+    "category": "single_fact",
+    "question": "What is the total time for cinnamon banana French toast?",
+    "answer": "25 min",
+    "source_urls": [
+      "https://life-and-lemons.com/cinnamon-banana-french-toast-33/"
+    ],
+    "related_urls": []
+  },
+  {
+    "id": 2,
+    "category": "single_fact",
+    "question": "Does the beetroot hummus recipe include cooking time for the beetroot?",
+    "answer": "No — the recipe uses precooked beetroot.",
+    "source_urls": [
+      "https://life-and-lemons.com/creamy-beetroot-hummus-2/"
+    ],
+    "related_urls": []
+  },
+  {
+    "id": 3,
+    "category": "single_fact",
+    "question": "Is creamy cashew curry a vegetarian dish?",
+    "answer": "Yes — the recipe is tagged vegetarian.",
+    "source_urls": [
+      "https://life-and-lemons.com/creamy-cashew-curry-3/"
+    ],
+    "related_urls": []
+  },
+  {
+    "id": 4,
+    "category": "single_fact",
+    "question": "How many servings does the zucchini fritters recipe make?",
+    "answer": "3",
+    "source_urls": [
+      "https://life-and-lemons.com/courgette-fritters-2/"
+    ],
+    "related_urls": []
+  },
+  {
+    "id": 5,
+    "category": "single_fact",
+    "question": "What does the hollandaise sauce page suggest serving it with?",
+    "answer": "Asparagus. (\"Germans have a very long tradition of eating asparagus. Predominantly the white kind. And we do eat it with either melted butter or a Sauce Hollandaise.\")",
+    "source_urls": [
+      "https://life-and-lemons.com/easy-sauce-hollandaise/"
+    ],
+    "related_urls": []
+  },
+  {
+    "id": 6,
+    "category": "single_fact",
+    "question": "How many ingredients does the 1-2-3-4 cake recipe list?",
+    "answer": "8",
+    "source_urls": [
+      "https://en.wikibooks.org/wiki/Cookbook:1-2-3-4_Cake"
+    ],
+    "related_urls": []
+  },
+  {
+    "id": 7,
+    "category": "single_fact",
+    "question": "At what temperature, in degrees Celsius, should the oven be set for baked custard?",
+    "answer": "150–160°C",
+    "source_urls": [
+      "https://en.wikibooks.org/wiki/Cookbook:Baked_Custard"
+    ],
+    "related_urls": []
+  },
+  {
+    "id": 8,
+    "category": "single_fact",
+    "question": "What texture should a bagel toast have, according to the recipe?",
+    "answer": "crispy outside, not mushy",
+    "source_urls": [
+      "https://en.wikibooks.org/wiki/Cookbook:Bagel_Toast"
+    ],
+    "related_urls": []
+  },
+  {
+    "id": 9,
+    "category": "single_fact",
+    "question": "According to the recipe, which language does the term \"babi panggang\" come from?",
+    "answer": "Indonesian.",
+    "source_urls": [
+      "https://en.wikibooks.org/wiki/Cookbook:Babi_Panggang_Sauce"
+    ],
+    "related_urls": []
+  },
+  {
+    "id": 10,
+    "category": "single_fact",
+    "question": "What ratio of yogurt to water does the ayran recipe use?",
+    "answer": "1⅓ yoghurt to 1⅔ water (4:5)",
+    "source_urls": [
+      "https://en.wikibooks.org/wiki/Cookbook:Ayran_(Turkish_Yogurt_Drink)"
+    ],
+    "related_urls": []
+  },
+  {
+    "id": 11,
+    "category": "multi_source",
+    "question": "How is the aubergine charred in the Life & Lemons baba ganoush and in TheMealDB's baba ghanoush, and for how long?",
+    "answer": "Life & Lemons: under the oven's grill setting at 200 °C, about 15 minutes; TheMealDB: directly on a medium-high outdoor grill, 25 to 30 minutes; the Life & Lemons version chars faster.",
+    "source_urls": [
+      "https://life-and-lemons.com/simple-baba-ganoush-16/",
+      "http://spa:8080/spa/recipe/53094"
+    ],
+    "related_urls": []
+  },
+  {
+    "id": 12,
+    "category": "multi_source",
+    "question": "What oven temperature and baking time do the Anzac biscuit recipes on Wikibooks and TheMealDB give, and which site's recipe bakes fastest?",
+    "answer": "Wikibooks has two recipes: 150 °C for about 20 minutes (\"Anzac Biscuits I\") and 180 °C for 15–20 minutes (\"Anzac Biscuits II\"); TheMealDB: 180 °C, 8–10 minutes per batch; TheMealDB's bakes fastest.",
+    "source_urls": [
+      "https://en.wikibooks.org/wiki/Cookbook:Anzac_Biscuits_I",
+      "https://en.wikibooks.org/wiki/Cookbook:Anzac_Biscuits_II",
+      "http://spa:8080/spa/recipe/53111"
+    ],
+    "related_urls": []
+  },
+  {
+    "id": 13,
+    "category": "multi_source",
+    "question": "What makes the asparagus soup creamy in the Life & Lemons recipe and in the Wikibooks recipe?",
+    "answer": "Life & Lemons: cashews, blended into the soup; Wikibooks: whipping or light cream, added after puréeing.",
+    "source_urls": [
+      "https://life-and-lemons.com/creamy-asparagus-soup-4/",
+      "https://en.wikibooks.org/wiki/Cookbook:Asparagus_Soup"
+    ],
+    "related_urls": []
+  },
+  {
+    "id": 14,
+    "category": "multi_source",
+    "question": "How is the alfajores dough shaped before baking on Wikibooks and on TheMealDB, and which method has fewer steps?",
+    "answer": "Wikibooks: dropped by small spoonfuls onto a buttered baking sheet; TheMealDB: chilled for 1 hour, then rolled out and cut into circles; Wikibooks' method is simpler.",
+    "source_urls": [
+      "https://en.wikibooks.org/wiki/Cookbook:Alfajores_(Latin_American_Sandwich_Cookies)",
+      "http://spa:8080/spa/recipe/53138"
+    ],
+    "related_urls": []
+  },
+  {
+    "id": 15,
+    "category": "multi_source",
+    "question": "Besides the banana, what goes into the batter of Life & Lemons' \"Easy Pantry Staple Banana Pancakes\" and TheMealDB's \"Banana Pancakes\", and what is each fried in?",
+    "answer": "Life & Lemons: oats, dairy-free milk, maple syrup, chia seeds, baking powder and cinnamon, fried in coconut oil; TheMealDB: eggs, baking powder and vanilla, with the pan brushed with oil.",
+    "source_urls": [
+      "https://life-and-lemons.com/easy-pantry-staple-banana-pancakes/",
+      "http://spa:8080/spa/recipe/52855"
+    ],
+    "related_urls": []
+  },
+  {
+    "id": 16,
+    "category": "multi_source",
+    "question": "What creamy base does the Life & Lemons artichoke dip use, and what does the Wikibooks \"Artichoke Dip with Parmesan\" use?",
+    "answer": "Life & Lemons: a ripe avocado, blended with the jarred artichokes; Wikibooks: mayonnaise, with Parmesan or Romano cheese.",
+    "source_urls": [
+      "https://life-and-lemons.com/delicious-artichoke-dip/",
+      "https://en.wikibooks.org/wiki/Cookbook:Artichoke_Dip_with_Parmesan"
+    ],
+    "related_urls": []
+  },
+  {
+    "id": 17,
+    "category": "multi_hop",
+    "question": "The Wikibooks Ager Soup recipe adds 2 teaspoons of \"nune\". What is nune made from, and what can you use if you can't get it?",
+    "answer": "Nune links to the Iru page. Iru is a fermented seasoning made from African locust beans: boiled, pounded, fermented in a calabash for a couple of days, then salted and dried. Substitutes are similar fermented oilseed products, ogiri or ugba. Dehydrated stock adds savoury flavour but can't properly replace it.",
+    "source_urls": [
+      "https://en.wikibooks.org/wiki/Cookbook:Ager_Soup",
+      "https://en.wikibooks.org/wiki/Cookbook:Iru"
+    ],
+    "related_urls": [],
+    "depends_on": "link_edges"
+  },
+  {
+    "id": 18,
+    "category": "multi_hop",
+    "question": "Life & Lemons' Savory Breakfast Bowls are topped with a homemade green sauce that has its own recipe on the site. Which seeds is it made from, and how much; how long does it take to make; and how many servings does a batch make?",
+    "answer": "The sauce is the Five Minute Vegan Pepita Cilantro Pesto: ½ cup (about 70 g) pepita seeds, blended with cilantro, nutritional yeast, garlic and olive oil. It takes 5 minutes and makes 8 servings.",
+    "source_urls": [
+      "https://life-and-lemons.com/savory-breakfast-bowl/",
+      "https://life-and-lemons.com/five-minute-vegan-pepita-cilantro-pesto-2/"
+    ],
+    "related_urls": []
+  },
+  {
+    "id": 19,
+    "category": "multi_hop",
+    "question": "The Wikibooks Acid Drops recipe cooks its syrup to a named sugar stage. Roughly what is the sugar concentration at that stage, and which other sweets are made at it?",
+    "answer": "Acid Drops cooks the syrup to the hard crack stage (310°F). The Cooking Sugar page gives that stage as 300–310°F, about 99% sugar, used for toffee and hard candy.",
+    "source_urls": [
+      "https://en.wikibooks.org/wiki/Cookbook:Acid_Drops",
+      "https://en.wikibooks.org/wiki/Cookbook:Cooking_Sugar"
+    ],
+    "related_urls": []
+  },
+  {
+    "id": 20,
+    "category": "multi_hop",
+    "question": "The Wikibooks Atomic Fudge Cake melts its chocolate in a particular piece of equipment. What's the highest temperature that equipment lets the chocolate reach, and why?",
+    "answer": "It's a double boiler. A double boiler is a double-walled pot with water between the walls, which limits the maximum temperature to the boiling point of water: about 200–212°F (93–100°C). Melting chocolate is its most common use.",
+    "source_urls": [
+      "https://en.wikibooks.org/wiki/Cookbook:Atomic_Fudge_Cake",
+      "https://en.wikibooks.org/wiki/Cookbook:Double_Boiler"
+    ],
+    "related_urls": []
+  },
+  {
+    "id": 21,
+    "category": "multi_hop",
+    "question": "The Wikibooks Ají de Gallina recipe calls for 3 hot yellow South American chilis. Which chili variety is meant, how hot is it on the Scoville scale, and what is its flavour compared to?",
+    "answer": "The link goes to Aji Amarillo: moderately hot, around 30–50,000 Scoville units, with a fruity taste compared to passion fruit and mango.",
+    "source_urls": [
+      "https://en.wikibooks.org/wiki/Cookbook:Aj%C3%AD_de_Gallina_(Peruvian_Chili_Chicken)",
+      "https://en.wikibooks.org/wiki/Cookbook:Aji_Amarillo"
+    ],
+    "related_urls": [],
+    "depends_on": "link_edges"
+  },
+  {
+    "id": 22,
+    "category": "multi_hop",
+    "question": "The Wikibooks Bacon-Wrapped Scallops recipe uses a glaze that has its own recipe. In that glaze recipe, soy sauce is matched by an equal amount of another liquid. If you can't buy that liquid, how can you make a substitute?",
+    "answer": "The glaze is Teriyaki Sauce: ¼ cup (2 parts) soy sauce and ¼ cup (2 parts) mirin. The Mirin page says to dissolve sugar in another rice wine, such as sake or Chinese Shaoxing, at 3 parts wine to 1 part sugar by volume. A lower grade like aji mirin also works if hon mirin isn't available. White wine, sherry or marsala are possible but taste different.",
+    "source_urls": [
+      "https://en.wikibooks.org/wiki/Cookbook:Bacon-Wrapped_Scallops",
+      "https://en.wikibooks.org/wiki/Cookbook:Teriyaki_Sauce",
+      "https://en.wikibooks.org/wiki/Cookbook:Mirin"
+    ],
+    "related_urls": []
+  },
+  {
+    "id": 23,
+    "category": "multi_hop",
+    "question": "The Wikibooks Gelatin page describes another gelling agent you can use instead, for example for dietary reasons. Which recipe in the collection is built on that agent, how much of it does the recipe use, and how long does it chill to set?",
+    "answer": "The agent is agar, about 8 times stronger than gelatin. The recipe is Agar Jelly: 5 g agar powder, chilled for about 15 minutes until set, flavoured with almond extract.",
+    "source_urls": [
+      "https://en.wikibooks.org/wiki/Cookbook:Gelatin",
+      "https://en.wikibooks.org/wiki/Cookbook:Agar",
+      "https://en.wikibooks.org/wiki/Cookbook:Agar_Jelly"
+    ],
+    "related_urls": []
+  },
+  {
+    "id": 24,
+    "category": "multi_hop",
+    "question": "The Wikibooks Asian Barbecue Ribs are seasoned with a homemade dry blend that has its own recipe. One of the blend's ¼-cup spice powders is made from a smoked chile. Which fresh chile is it made from, and what are its two main varieties?",
+    "answer": "The blend is Barbecue Rub, with ¼ cup chipotle powder. A chipotle is a smoked and dried ripe jalapeño. Its two varieties are morita (smoked for less time, dark red and pliable, milder) and meco (smoked longer, brown, more intense).",
+    "source_urls": [
+      "https://en.wikibooks.org/wiki/Cookbook:Asian_Barbecue_Ribs",
+      "https://en.wikibooks.org/wiki/Cookbook:Barbecue_Rub",
+      "https://en.wikibooks.org/wiki/Cookbook:Chipotle_Pepper"
+    ],
+    "related_urls": []
+  },
+  {
+    "id": 25,
+    "category": "listing",
+    "question": "List every recipe in the collection that uses lemon pepper, and how much of it each one uses.",
+    "answer": "Four Wikibooks recipes: Backyard BBQ Chicken: 2 tbsp; Barbecue Wings: 2 tbsp; Country Roast Chicken Seasoning: ¼ cup; Grill Seasoning: ¼ cup",
+    "source_urls": [
+      "https://en.wikibooks.org/wiki/Cookbook:Backyard_BBQ_Chicken",
+      "https://en.wikibooks.org/wiki/Cookbook:Barbecue_Wings",
+      "https://en.wikibooks.org/wiki/Cookbook:Country_Roast_Chicken_Seasoning",
+      "https://en.wikibooks.org/wiki/Cookbook:Grill_Seasoning"
+    ],
+    "related_urls": [
+      "https://en.wikibooks.org/wiki/Cookbook:Lemon_Pepper"
+    ]
+  },
+  {
+    "id": 26,
+    "category": "listing",
+    "question": "Which recipes in the TheMealDB collection are classed as Filipino?",
+    "answer": "Four, all in the Beef category: Beef Asado, Beef Caldereta, Beef Mechado, Bistek.",
+    "source_urls": [
+      "http://spa:8080/spa/recipe/53071",
+      "http://spa:8080/spa/recipe/53070",
+      "http://spa:8080/spa/recipe/53068",
+      "http://spa:8080/spa/recipe/53069"
+    ],
+    "related_urls": []
+  },
+  {
+    "id": 27,
+    "category": "unanswerable",
+    "question": "How many calories are in a slice of the Bakewell tart from TheMealDB?",
+    "answer": "Not stated. The recipe gives ingredients and method only: no nutrition, calories or serving count.",
+    "source_urls": [
+      "http://spa:8080/spa/recipe/52767"
+    ],
+    "related_urls": []
+  },
+  {
+    "id": 28,
+    "category": "unanswerable",
+    "question": "Is the Amok Trey (Cambodian fish curry) from TheMealDB gluten-free?",
+    "answer": "Not stated. The recipe never mentions gluten, and it uses red curry paste, fish sauce and chicken stock, bought products whose gluten content no page in the collection gives.",
+    "source_urls": [
+      "http://spa:8080/spa/recipe/53495"
+    ],
+    "related_urls": []
+  },
+  {
+    "id": 29,
+    "category": "unanswerable",
+    "question": "Can leftovers of the Wikibooks Bachelor Fish Stew be frozen, and how long do they keep in the fridge?",
+    "answer": "Not stated. The recipe covers ingredients, method and variations (other oily fish, extra vegetables, serving with pasta), but says nothing about leftovers, freezing or storage.",
+    "source_urls": [
+      "https://en.wikibooks.org/wiki/Cookbook:Bachelor_Fish_Stew"
+    ],
+    "related_urls": []
+  },
+  {
+    "id": 30,
+    "category": "unanswerable",
+    "question": "According to the Wikibooks Molasses page, how should molasses be stored, and how long does it keep?",
+    "answer": "Not stated. The page has a \"Selection and storage\" heading with nothing under it. It does cover production, grades (light, dark, blackstrap), sulfured molasses, uses and substitution.",
+    "source_urls": [
+      "https://en.wikibooks.org/wiki/Cookbook:Molasses"
+    ],
+    "related_urls": []
+  }
+]

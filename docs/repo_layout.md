@@ -37,6 +37,9 @@ distributed-web-scraper/
 │   ├── report_notes_phase2.md  # points for the Phase 2 report
 │   └── repo_layout.md      # this file
 ├── dump/                   # SQL database backup files
+├── eval/                   # the evaluation (Part B)
+│   └── questions.json      # the 30 test questions: category, question, expected answer, source URLs (as in
+│                           # pages.url), related_urls (Recall@5 ignores them), depends_on for link-only hops
 ├── scraper/                # our Python package; run modules from the repo root with `python -m scraper.<module>`
 │   ├── __init__.py         # empty; marks scraper/ as a package
 │   ├── browser.py          # fetch_rendered(): a page drawn by JavaScript, loaded in headless Chromium (Playwright);
