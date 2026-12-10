@@ -4,19 +4,22 @@
 * **Track:** 1 (GraphRAG). `phase2-notes.md` already fixes the ontology and the questions need graph hops.
 * **Order:** every milestone leaves something submittable. M1 (step 6) = Part A + Part B done with plain RAG. M2 (step 12) = Track 1 working. Bonuses only if ahead.
 * **How to use:** feed one step at a time to Claude Code. Each step says what to build, how to check it, and what to append to `docs/report_notes_phase2.md` (so the report is mostly assembled by the end).
-* **Assumption:** no Phase 2 code exists yet except `eval/questions.json` and the seeded scrape of 651 reference pages. Step 0 checks this; adjust later steps if wrong.
+* **Starting point (audited):** no Phase 2 code exists. The seeded scrape of 651 linked pages is done. `eval/questions.json` doesn't exist yet: the 30 questions are only in `../phase2-notes.md`, and step 0a converts them.
 
 ## Points vs hours
 
 | Area | Points | Steps | Hours |
 |---|---|---|---|
-| A. RAG core | 25 | 1–5 | 6.25 |
-| B. Evaluation | 15 | 6 | 1.5 |
-| C. Track 1 GraphRAG | 30 | 7–11, 13 | 6.75 |
-| API and UI | 10 | 5, 9, 12 | (inside steps) + 1.25 |
-| Engineering (jobs, cache, cost) | 5 | 1–2 | (inside steps) |
+| A. RAG core | 25 | 0–5 | 6.75 |
+| B. Evaluation | 15 | 0a, 6 | 1.75 |
+| C. Track 1 GraphRAG | 30 | 7–11, 13 | 7.25 |
+| API and UI | 10 | 5, 9, 12 | (inside steps) + 0.75 |
+| Engineering (jobs, cache, cost) | 5 | 0–2 | (inside steps) |
 | Report | 15 (incl. video) | 14 | 2 |
+| **Total without bonus** | | | **18.5** |
 | Bonus: link edges / re-rank | 4 + 4 | 15, 16 | only if ahead |
+
+The core steps run 0.5 h over the 18 h budget. If behind, apply the cut order below from graph-view polish onwards (the bonuses are outside the 18 h already).
 
 **Cut order if behind:** re-rank → link edges → graph-view polish → chunking comparison on correctness (keep it on Recall@5 only) → UI graph view (keep the endpoint).
 
@@ -24,10 +27,10 @@
 
 | Tech | What it is | Why we need it |
 |---|---|---|
-| **Embedding model** (hosted, e.g. OpenAI `text-embedding-3-small` or Voyage) | A function: text in, ~1,000 numbers out. Texts with similar meaning give nearby numbers. | Vector search: find chunks that *mean* the question, even with different words ("aubergine" vs "eggplant"). |
+| **Embedding model** (hosted: Voyage; exact model and vector size chosen in step 0) | A function: text in, ~1,000 numbers out. Texts with similar meaning give nearby numbers. | Vector search: find chunks that *mean* the question, even with different words ("aubergine" vs "eggplant"). |
 | **pgvector** | A Postgres extension adding a `vector` column type and a "nearest neighbours" index (HNSW). | Our vector store. Same database, same transactions as everything else, no new service. Rejected alternative: Qdrant (separate service to keep in step with Postgres, for a few thousand chunks). |
-| **LLM** (hosted, cheap tier: e.g. Claude Haiku or an OpenAI mini model) | Reads retrieved text and writes an answer; also extracts entities/edges as JSON. | Answers (Part A) and graph extraction (Part C). One interface (`scraper/models.py`) so the model can be swapped. |
-| **Reciprocal Rank Fusion (RRF)** | Merges two ranked lists: each item scores `1/(60 + rank)` in each list, summed. | Combines Phase 1 keyword search with vector search without having to compare their incompatible scores. |
+| **LLM** (hosted: Anthropic, Claude Haiku 5.5 `claude-haiku-5-5`) | Reads retrieved text and writes an answer; also extracts entities/edges as JSON. | Answers (Part A) and graph extraction (Part C). One interface (`scraper/models.py`) so the model can be swapped. |
+| **Reciprocal Rank Fusion (RRF)** | Merges two ranked lists: each item scores `1/(60 + rank)` in each list, summed. | Combines keyword search (Phase 1's full-text method, run on chunks) with vector search without having to compare their incompatible scores. |
 | **WITH RECURSIVE** | SQL that repeats a join until no new rows: a loop in a query. | Walks graph edges several hops (Recipe → sub-recipe → ingredient). |
 | **st-link-analysis** | A Streamlit component wrapping Cytoscape.js (a JavaScript graph-drawing library). | The graph view, without writing JavaScript. |
 | **LLM judge** | A second LLM call that compares our answer with the expected answer and says correct/incorrect. | Grades 30 questions × 2 modes × several runs; you hand-check 10 to report agreement. |
@@ -35,26 +38,39 @@
 
 ## Design decisions to settle once (step 0 records them)
 
-1. **Model calls are jobs.** The brief says all embedding and LLM work runs as queued jobs, never inside an API request. So the `jobs` table gets a `kind` (`fetch`, `chunk`, `embed`, `extract`, `answer`, `embed_query`) and a JSON `payload`. Workers dispatch on `kind`; retries, backoff and DLQ are reused unchanged. `POST /ask` and `GET /search/hybrid` enqueue a job and wait for it (poll the row, up to ~60 s), then return the result. Report this as our reading of the brief.
-2. **Model rate limit reuses `domain_slots`.** The model provider is a pseudo-host (e.g. `llm:openai`) with its own request interval, so the Phase 1 shared rate limit also protects the API quota. A 429 from the provider pauses the "host" exactly as for a website.
+1. **Model calls are jobs.** The brief says all embedding and LLM work runs as queued jobs, never inside an API request. Today's `jobs` table only fits fetching, so it changes:
+   - `kind` (`fetch`, `chunk`, `embed`, `extract`, `answer`, `embed_query`) and a JSON `payload`. Workers dispatch on `kind`; retries, backoff and DLQ are reused unchanged.
+   - `result JSONB`: the worker stores the job's output there (the answer, the query vector) for the API to read.
+   - `scrape_id`, `url` and `depth` become nullable: a model job belongs to no scrape and has no URL. `/dlq` (`DeadJob` in `api/main.py` declares both as required) and the dashboard must handle such rows.
+   - `priority`: jobs are claimed highest priority first, then oldest (`ORDER BY priority DESC, id`), so `answer` and `embed_query` jobs never wait behind a bulk `embed` or `extract` backlog.
+   - A lease per kind (30 s for fetches, about 120 s for model jobs), so a slow LLM call isn't taken over by another worker mid-call.
+
+   `POST /ask` and `GET /search/hybrid` enqueue a job, poll its row until it's finished (up to ~60 s), then return its `result`. Report this as our reading of the brief.
+2. **Model rate limits reuse `domain_slots`.** Each provider gets two pseudo-hosts, one for interactive work and one for bulk work (`anthropic:interactive`, `anthropic:bulk`, `voyage:interactive`, `voyage:bulk`), so a bulk backlog can't take the slots answers need. Their intervals together stay under the provider's quota. A 429 from the provider pauses the pseudo-host exactly as for a website. The rows are created with the schema: `scraper/start.py` only adds rows for the sites it scrapes.
 3. **Cache by content hash.** `embedding_cache(text_hash, model) → vector` and `extraction_cache(chunk_hash, model, prompt_version) → JSON`. Unchanged chunks are never sent twice. Every call is logged in `model_calls` (kind, model, tokens in/out, cost) so the total cost is one SQL query.
-4. **Current version only.** Chunks and graph evidence belong to a document version. Retrieval joins on each page's latest version, so old chunks stop being retrieved without being deleted.
-5. **Postgres image:** switch `postgres:16` to `pgvector/pgvector:pg16` (same Postgres, plus the extension). Back up first: `docker compose exec db pg_dump -U pancakes -d recipes -Fc > backup_phase1.dump`.
+4. **Current version only.** Chunks and graph evidence belong to a document version. Retrieval joins on each page's latest version, so old chunks stop being retrieved without being deleted. Retrieval also skips removed pages (`removed_at` set) and the `testfaults` site, unless the site filter names it (the test stew lives there).
+5. **Postgres image:** switch `postgres:16` to `pgvector/pgvector:pg16` (same Postgres, plus the extension) in `docker-compose.yml` and in `.github/workflows/ci.yml`, or `CREATE EXTENSION vector` fails in CI. Back up first: `docker compose exec db pg_dump -U pancakes -d recipes -Fc > backup_phase1.dump`.
+6. **Providers:** Anthropic for the LLM (Claude Haiku 5.5), Voyage for embeddings. Keys `ANTHROPIC_API_KEY` and `VOYAGE_API_KEY` in `.env`, with empty placeholders in `.env.example`; model names in `.env` too, so they can be swapped.
 
 ---
 
 ## Steps
 
-### 0. Audit and foundations (0.5 h)
-**Prompt:** Read `docs/`, `scraper/db.py`, `scraper/worker.py`, `scraper/queue.py`, `api/`, `eval/questions.json`. Report what Phase 2 work exists. Then: switch the db image to `pgvector/pgvector:pg16` and enable the extension in the schema; add `kind` + `payload` to `jobs` and make the worker dispatch on `kind` (existing fetch jobs = `fetch`); add `scraper/models.py` with `embed(texts) -> list[vector]` and `complete(prompt, json_schema=None) -> str`, provider and model names from `.env`, each call logged to `model_calls` with tokens and cost; add the provider pseudo-host to `domain_slots`. Declare Track 1 in the README.
-**Done when:** existing tests pass; a test enqueues a dummy model job that is claimed, rate-limited and retried like a fetch job.
+### 0. Foundations (1 h)
+**Audit:** done. Its findings are folded into this plan: design decisions 1–6 and steps 0a, 1, 3, 4 and 8.
+**Prompt:** Switch the db image to `pgvector/pgvector:pg16` in Compose and CI, and enable the extension in the schema. Make the `jobs` changes from design decision 1 (`kind`, `payload`, `result`, `priority`, nullable `scrape_id`/`url`/`depth`, lease per kind); `claim()` returns `kind` and `payload`, and the worker dispatches on `kind` (existing jobs = `fetch`). Create the pseudo-host rows from decision 2 with the schema. Make `DeadJob` and the dashboard handle jobs with no scrape or URL. Add `scraper/models.py` with `embed(texts) -> list[vector]` (Voyage) and `complete(prompt, json_schema=None) -> str` (Anthropic), model names from `.env`, each call logged to `model_calls` with tokens and cost. Declare Track 1 in the README.
+**Done when:** existing tests pass; a test enqueues a dummy model job that is claimed, rate-limited and retried like a fetch job; a high-priority job is claimed before older low-priority ones; a dead model job shows in `/dlq`.
 `docker compose exec db psql -U pancakes -d recipes -c "SELECT kind, status, count(*) FROM jobs GROUP BY 1,2 ORDER BY 1,2;"`
 
+### 0a. `eval/questions.json` (0.25 h)
+**Prompt:** Convert the 30 questions in `../phase2-notes.md` into `eval/questions.json`: one object per question with id, category (`single_fact`, `multi_source`, `multi_hop`, `listing`, `unanswerable`), question, expected answer and source URLs copied exactly as stored in `pages.url`, plus `depends_on: "link_edges"` for 17 and 21. Check that every URL is in `pages`.
+**Done when:** 30 entries, 10/6/8/2/4 per category, every URL found.
+
 ### 1. Chunking (1.25 h)
-**Prompt:** Create `chunks` (id, page_id, document_version, source_url, site, heading_path, text, content_hash, setting, token_count). Structure-aware chunker in `scraper/chunk.py` working on the Phase 1 blocks: start a new chunk at each heading, keep the heading path ("Banana Bread > Ingredients"); merge small sections up to a max size, split big ones at block then sentence boundaries; a table is never split mid-row (if too big, split between rows and repeat the header). Prefix each chunk's text with "title > heading path" before embedding (contextual header). Two settings for the comparison: `small` (~200 tokens) and `large` (~600 tokens), stored side by side via the `setting` column. Chunking runs as `chunk` jobs, one per document version, enqueued for every current version (and by the worker whenever it saves a new version).
-**Done when:** unit tests on saved fixtures (table not split, heading path right, never empty); all current versions chunked.
+**Prompt:** Create `chunks` (id, page_id, document_version, source_url, site, heading_path, text, content_hash, setting, token_count). Structure-aware chunker in `scraper/chunk.py` working on the Phase 1 blocks: start a new chunk at each heading, keep the heading path ("Banana Bread > Ingredients"); merge small sections up to a max size, split big ones at block then sentence boundaries; a table is never split mid-row (if too big, split between rows and repeat the header). Prefix each chunk's text with "title > heading path" before embedding (contextual header). Each recipe also gets one **recipe facts** chunk built from its `recipe` fields (total/prep/cook time, servings, tags, category, cuisine), heading path "Title > Recipe details": Life & Lemons' recipe card is removed when cleaning, so those values exist only in the fields, and Q1, Q3, Q4 and Q18 depend on them. Two settings for the comparison: `small` (~200 tokens) and `large` (~600 tokens), stored side by side via the `setting` column. Chunking runs as `chunk` jobs, one per document version, enqueued for every current version (and by the worker whenever it saves a new version).
+**Done when:** unit tests on saved fixtures (table not split, heading path right, never empty, recipe facts chunk present); all current versions chunked; the French toast's recipe facts chunk says 25 min.
 `docker compose exec db psql -U pancakes -d recipes -c "SELECT site, setting, count(*), round(avg(token_count)) FROM chunks GROUP BY 1,2 ORDER BY 1,2;"`
-**Report note:** chunking rules, the two settings, chunk counts.
+**Report note:** chunking rules, the two settings, chunk counts; the recipe facts chunk as the Phase 1 gap fixed (recipe card values held only in fields, not in the text).
 
 ### 2. Embeddings and re-indexing (1.25 h)
 **Prompt:** `chunk_embeddings(chunk_id, model, embedding vector(N))` with an HNSW index (cosine). `embed` jobs take a batch of chunk ids (e.g. 64), look up `embedding_cache` by text hash first, call `models.embed` only for misses. When a page gets a new version: chunk the new version, embed only its chunks; retrieval uses only the latest version's chunks. Test with the test stew (scrape, edit, re-scrape): only the stew's chunks are new, and a query for "beef" stops returning the stew.
@@ -63,11 +79,12 @@
 **Report note:** model choice and one alternative, vector store justification (pgvector vs Qdrant), cost so far, re-indexing evidence.
 
 ### 3. Hybrid retrieval (1 h)
-**Prompt:** `scraper/retrieve.py`: `hybrid(query, site=None, k=5, setting=...)`. Keyword side: a `tsvector` on chunks (weighted like Phase 1: heading path A, text B) ranked with `ts_rank_cd`. Vector side: nearest chunks by cosine. Take top 50 of each, fuse with RRF (k=60), filter by site, return chunks with both sub-scores and the fused score. Also return the top-k distinct source URLs (Recall@5 is per URL). `GET /search/hybrid?q=&site=&k=` (viewer), which runs the query embedding as an `embed_query` job.
+**Prompt:** `scraper/retrieve.py`: `hybrid(query, site=None, k=5, setting=...)`. Keyword side: Phase 1's full-text method at chunk level: a generated `tsvector` column on `chunks` with a GIN index (heading path, which starts with the title, weight A; text B), queried with `websearch_to_tsquery('english', q)` and ranked with `ts_rank(search, query, 1)` as in Phase 1. This is a new query, not `SEARCH_MATCHES`: that one ranks whole documents, and RRF needs chunks on both sides. `/search` stays unchanged. Vector side: nearest chunks by cosine. Take top 50 of each, fuse with RRF (k=60), filter by site, skip removed pages and `testfaults` (design decision 4), return chunks with both sub-scores and the fused score. Also return the top-k distinct source URLs (Recall@5 is per URL). `GET /search/hybrid?q=&site=&k=` (viewer), which runs the query embedding as an `embed_query` job.
 **Done when:** `/search/hybrid?q=hard crack stage` returns Cooking Sugar and Acid Drops in the top 5; Swagger shows scores.
+**Report note:** the keyword side moved from documents to chunks, and why (RRF fuses lists of the same unit; a page-level score would lift all of a page's chunks).
 
 ### 4. Cited answers, refusals, multi-source (1.75 h)
-**Prompt:** `prompts/answer.md` (template in the repo, as the brief requires). The `answer` job: retrieve top chunks (numbered [1]..[n] with URL), ask the LLM for JSON `{answer, claims: [{text, citations: [chunk_no], snippet}], refused: bool}`. Validate with Pydantic. Drop any citation whose chunk wasn't retrieved, and any snippet that isn't actually in the cited chunk (fuzzy match). If nothing survives, or the model says the sources don't answer it, return a refusal. Multi-source: when the question names two sites, or the top results come from one site only, also retrieve the top chunks per named site so both are in the context. `POST /ask {question, mode: "rag", site?}` → `{answer, citations: [{n, url, snippet}], refused, retrieved_urls}`.
+**Prompt:** `prompts/answer.md` (template in the repo, as the brief requires). The `answer` job: retrieve top chunks (numbered [1]..[n] with URL), ask the LLM for JSON `{answer, claims: [{text, citations: [chunk_no], snippet}], refused: bool}`. Validate with Pydantic. Drop any citation whose chunk wasn't retrieved, and any snippet that isn't actually in the cited chunk (fuzzy match). If nothing survives, or the model says the sources don't answer it, return a refusal. Multi-source: when the question names two sites, or the top results come from one site only, also retrieve the top chunks per named site so both are in the context. `POST /ask {question, mode: "rag", site?}` → `{answer, citations: [{n, url, snippet}], refused, retrieved_urls}`. The worker stores this response in the job's `result`; `/ask` polls the row and returns it.
 **Done when:** Q1 (French toast 25 min) cited correctly; Q11 cites both Life & Lemons and Site B; Q28 (Amok Trey gluten) refused.
 **Report note:** prompt design, citation filtering rule, refusal rule.
 
@@ -86,7 +103,7 @@ Run `rag/small` and `rag/large`; keep the better one as the default.
 **Prompt:** Write `graph/ontology.md` from `phase2-notes.md`: node types Recipe, Ingredient, Technique, Equipment, Cuisine with properties; edge types USES, HAS_COMPONENT, SUBSTITUTE_FOR, MADE_FROM, VARIETY_OF, USES_TECHNIQUE, USES_EQUIPMENT, FROM_CUISINE with allowed source/target types; identity rules per type (Recipe: site + normalized title, or the page URL when it has its own page; Ingredient/Technique/Equipment/Cuisine: normalized name: lower case, accents stripped, singular, quantities and parentheses removed). Note which fields come from Phase 1 (Recipe node from title and recipe fields; cuisine/category if filled) and which need the LLM.
 
 ### 8. Graph tables and extraction jobs (2.5 h)
-**Prompt:** Create `kg_node`, `kg_alias`, `kg_edge`, `kg_evidence` as in the brief's worked example. `prompts/extract.md`: given the recipe/page title, heading path and chunk text, return JSON of nodes and edges using only ontology types, each edge with a supporting `span` copied from the chunk. Pydantic model with `Literal` types; reject (and log to a `extraction_rejects` table) anything invalid, including spans not found in the chunk. `extract` jobs: one per chunk (large setting), cache by chunk hash + model + prompt version. Recipe nodes and the page's own identity come from Phase 1 fields, not the LLM. Every node and edge gets a `kg_evidence` row (document id, version, chunk id, URL, span).
+**Prompt:** Create `kg_node`, `kg_alias`, `kg_edge`, `kg_evidence` as in the brief's worked example. `prompts/extract.md`: given the recipe/page title, heading path and chunk text, return JSON of nodes and edges using only ontology types, each edge with a supporting `span` copied from the chunk. Pydantic model with `Literal` types; reject (and log to a `extraction_rejects` table) anything invalid, including spans not found in the chunk. `extract` jobs: one per chunk (large setting), cache by chunk hash + model + prompt version. Code in `scraper/kg_extract.py` (`scraper/extract.py` is Phase 1's HTML cleaner). Extract every chunk, Life & Lemons' story text included: it holds swap suggestions (SUBSTITUTE_FOR) and sub-recipe mentions, and the expected total is only a few dollars. Revisit skipping story chunks only if the 20-document estimate is far above that. Recipe nodes and the page's own identity come from Phase 1 fields, not the LLM. Every node and edge gets a `kg_evidence` row (document id, version, chunk id, URL, span).
 First run on 20 documents and estimate the full cost from `model_calls`, then run everything.
 **Done when:** the Q17–Q24 chains exist as edges (check Q22: Bacon-Wrapped Scallops -HAS_COMPONENT-> Teriyaki Sauce -USES-> Mirin).
 `docker compose exec db psql -U pancakes -d recipes -c "SELECT type, count(*) FROM kg_edge GROUP BY type ORDER BY 2 DESC;"`
@@ -116,7 +133,7 @@ First run on 20 documents and estimate the full cost from `model_calls`, then ru
 **Report note:** table + three failures.
 
 ### 14. Report and deliverables (2 h)
-**Prompt:** Draft the Phase 2 report sections from `docs/report_notes_phase2.md` and the eval results: updated architecture diagram (new job kinds, pgvector, model provider), sequence diagram URL → cited answer, chunking comparison, models + alternatives + total cost (one SQL query on `model_calls`), ontology + merge check, evaluation per category with RAG vs GraphRAG and three failures, Phase 1 gaps fixed (jobs `kind`). Produce the deliverables: `eval/questions.json` + results, `graph/ontology.md`, `prompts/`, and a DB dump:
+**Prompt:** Draft the Phase 2 report sections from `docs/report_notes_phase2.md` and the eval results: updated architecture diagram (new job kinds, pgvector, model provider), sequence diagram URL → cited answer, chunking comparison, models + alternatives + total cost (one SQL query on `model_calls`), ontology + merge check, evaluation per category with RAG vs GraphRAG and three failures, Phase 1 gaps fixed (jobs table opened up to model work, recipe facts chunk). Produce the deliverables: `eval/questions.json` + results, `graph/ontology.md`, `prompts/`, and a DB dump:
 `docker compose exec db pg_dump -U pancakes -d recipes -Fc > recipes_phase2.dump`
 You then edit for voice.
 
@@ -126,11 +143,11 @@ You then edit for voice.
 ### 16. Bonus: re-ranking (1 h, only if ahead)
 **Prompt:** After RRF, re-rank the top 20 with a hosted re-ranker (or an LLM scoring prompt) behind `models.py`, as a job. Re-run Part B with and without; report the per-category difference and the extra cost/latency.
 
-## Schedule (18 h)
+## Schedule (18.5 h)
 
 | Block | Steps | Hours | End state |
 |---|---|---|---|
-| Day 1 morning | 0–2 | 3 | Chunks embedded, cache and re-indexing work |
+| Day 1 morning | 0, 0a, 1, 2 | 3.75 | Questions file, chunks embedded, cache and re-indexing work |
 | Day 1 afternoon | 3–6 | 4.75 | **M1:** RAG + evaluation submittable |
 | Day 2 morning | 7–9 | 3.75 | Graph built, merges checked |
 | Day 2 afternoon | 10–13 | 4.25 | **M2:** GraphRAG + comparison |
