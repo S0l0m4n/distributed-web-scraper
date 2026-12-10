@@ -11,8 +11,9 @@ import pytest
 from scraper.db import connect, create_tables
 
 TEST_DB = os.environ.get("TEST_POSTGRES_DB", "recipes_test")
-TABLES = ["doc_links", "doc_tables", "document_versions", "fetches", "jobs", "scrapes", "pages",
-          "domain_slots", "users", "workers"]  # every table, ones that point at others first
+# Every table, ones that point at others first.
+TABLES = ["model_calls", "doc_links", "doc_tables", "document_versions", "fetches", "jobs",
+          "scrapes", "pages", "domain_slots", "users", "workers"]
 
 
 @pytest.fixture(scope="session")

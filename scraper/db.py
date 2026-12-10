@@ -16,6 +16,9 @@ SEARCH_EXPRESSION = """
     setweight(to_tsvector('english', text), 'C')"""
 
 SCHEMA = f"""
+-- pgvector: adds the vector column type and nearest-neighbour indexes (embeddings).
+CREATE EXTENSION IF NOT EXISTS vector;
+
 -- One URL we know about, across all scrapes. Its raw fetches and cleaned
 -- versions hang off it (tables below).
 CREATE TABLE IF NOT EXISTS pages (
@@ -39,14 +42,21 @@ CREATE TABLE IF NOT EXISTS scrapes (
 );
 ALTER TABLE scrapes ADD COLUMN IF NOT EXISTS kind TEXT NOT NULL DEFAULT 'full';
 
--- The to-do list shared by all workers. One row = one URL to fetch in one scrape.
+-- The to-do list shared by all workers. One row = one piece of work: a URL to fetch in
+-- one scrape (kind 'fetch'), or model work such as embedding or answering a question.
+-- Model jobs belong to no scrape: scrape_id, site, url and depth are NULL for them.
 CREATE TABLE IF NOT EXISTS jobs (
     id          SERIAL PRIMARY KEY,
-    scrape_id   INTEGER NOT NULL REFERENCES scrapes (id),
-    site        TEXT NOT NULL,                   -- copied from the scrape, saves a join
-    host        TEXT NOT NULL,                   -- e.g. en.wikibooks.org (rate limit below)
-    url         TEXT NOT NULL,                   -- normalized (scraper/urls.py)
-    depth       INTEGER NOT NULL,                -- 0 = start URL
+    kind        TEXT NOT NULL DEFAULT 'fetch',   -- fetch chunk embed embed_query extract answer
+    payload     JSONB,                           -- model jobs: what to work on, e.g. chunk ids
+    result      JSONB,                           -- model jobs: the output the API waits for
+    priority    INTEGER NOT NULL DEFAULT 0,      -- higher is claimed first (interactive work)
+    scrape_id   INTEGER REFERENCES scrapes (id),
+    site        TEXT,                            -- copied from the scrape, saves a join
+    host        TEXT NOT NULL,                   -- e.g. en.wikibooks.org, or a model provider's
+                                                 -- pseudo-host such as anthropic:bulk (rate limit)
+    url         TEXT,                            -- normalized (scraper/urls.py)
+    depth       INTEGER,                         -- 0 = start URL
     status      TEXT NOT NULL DEFAULT 'queued',  -- queued running done skipped removed dead
     worker_id   TEXT,                            -- who took it
     claimed_at  TIMESTAMPTZ,
@@ -59,6 +69,15 @@ CREATE TABLE IF NOT EXISTS jobs (
 );
 -- NOTE: Using CREATE TABLE IF NOT EXISTS leaves an existing jobs table as it was.
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS run_after TIMESTAMPTZ;
+-- Existing jobs are all fetches: the defaults fill them in.
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS kind TEXT NOT NULL DEFAULT 'fetch';
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS payload JSONB;
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS result JSONB;
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS priority INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE jobs ALTER COLUMN scrape_id DROP NOT NULL;
+ALTER TABLE jobs ALTER COLUMN site DROP NOT NULL;
+ALTER TABLE jobs ALTER COLUMN url DROP NOT NULL;
+ALTER TABLE jobs ALTER COLUMN depth DROP NOT NULL;
 
 -- Rate limit shared by all workers: at most one request per interval_s to each host.
 -- A job is claimable only when its host's row is here and next_slot_at has passed.
@@ -150,7 +169,46 @@ CREATE TABLE IF NOT EXISTS workers (
     started_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     last_seen  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- One row per call to an embedding model or LLM, so the total cost is one query:
+-- SELECT sum(cost_usd) FROM model_calls;
+CREATE TABLE IF NOT EXISTS model_calls (
+    id         SERIAL PRIMARY KEY,
+    job_id     INTEGER REFERENCES jobs (id),    -- NULL: called outside the queue (the eval judge)
+    kind       TEXT NOT NULL,                   -- embed embed_query extract answer judge
+    model      TEXT NOT NULL,                   -- e.g. claude-haiku-5-5, voyage-4
+    tokens_in  INTEGER NOT NULL,
+    tokens_out INTEGER NOT NULL DEFAULT 0,      -- embeddings have no output tokens
+    cost_usd   NUMERIC(12, 6) NOT NULL,         -- at list price, even while free tokens cover it
+    called_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
 """
+
+# Rate-limit rows for work that doesn't go to a website (seconds between requests). Each
+# provider has two pseudo-hosts, so a backlog of bulk work never takes the slots that
+# interactive work (a question waiting for its answer) needs. Together they stay under the
+# account's limits: Voyage 2,000 requests a minute; Anthropic 13,000 requests a day, so
+# its interval only keeps bursts polite. "local" is work with no outside call (chunking).
+MODEL_HOSTS = {
+    "local": 0,
+    "voyage:bulk": 0.1,
+    "voyage:interactive": 0.1,
+    "anthropic:bulk": 1.0,
+    "anthropic:interactive": 1.0,
+}
+
+# The interval comes from MODEL_HOSTS each time, so changing it here takes effect at the
+# next start. A pause (next_slot_at) set after a 429 is kept.
+ADD_MODEL_HOST = """
+INSERT INTO domain_slots (host, interval_s) VALUES (%s, %s)
+ON CONFLICT (host) DO UPDATE SET interval_s = EXCLUDED.interval_s
+"""
+
+
+def add_model_hosts(conn):
+    """Create or update the domain_slots rows of MODEL_HOSTS."""
+    with conn.cursor() as cur:
+        cur.executemany(ADD_MODEL_HOST, list(MODEL_HOSTS.items()))
 
 
 def connect(dbname=None):
@@ -177,7 +235,8 @@ SCHEMA_LOCK = 4801
 
 
 def create_tables(conn):
-    """Create any missing tables and columns. Safe when several containers start at once.
+    """Create any missing tables and columns, and the model pseudo-hosts' rate-limit rows
+    (MODEL_HOSTS). Safe when several containers start at once.
 
     CREATE TABLE IF NOT EXISTS checks, then creates: two containers starting together on
     an empty database can both see "no table" and one then fails. So the schema runs
@@ -190,6 +249,7 @@ def create_tables(conn):
         conn.execute("SELECT pg_advisory_xact_lock(%s)", (SCHEMA_LOCK,))
         drop_old_search_column(conn)
         conn.execute(SCHEMA)
+        add_model_hosts(conn)
 
 
 # The search column's formula as Postgres stores it, if the column exists.

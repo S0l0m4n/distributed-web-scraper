@@ -27,7 +27,7 @@ If late, cut in the order given in `docs/phase2_plan.md`. The plan's steps and d
 - `autoscaler/` — starts and stops worker containers by queue length, through the Docker socket; own image; off unless `--profile autoscale`.
 - `tests/` — pytest, against database `recipes_test` (wiped every test; created once with `CREATE DATABASE recipes_test;`).
 - `.github/workflows/ci.yml` — on push: ruff, pytest (Postgres service), worker, UI and autoscaler image builds.
-- `docker-compose.yml` — `db` (postgres:16), `worker` (scaled with `--scale`), `api` (port 8000; same image as the workers), `ui` (port 8501) and `autoscaler` (optional profile).
+- `docker-compose.yml` — `db` (pgvector/pgvector:pg16-trixie: Postgres 16 plus pgvector), `worker` (scaled with `--scale`), `api` (port 8000; same image as the workers), `ui` (port 8501) and `autoscaler` (optional profile).
 - `.env` (git-ignored) holds DB settings; laptop scripts use `POSTGRES_HOST=localhost`, containers use `db`.
 - `docs/repo_layout.md` – lists the important files only (modules, entry points, prompts, deliverables), not every test or fixture. Update it when a commit adds, moves or removes one of those.
 
@@ -52,3 +52,4 @@ ruff check . && pytest -v
 - `docker compose up -d worker` without `--scale` scales back to 1.
 - `CREATE TABLE IF NOT EXISTS` doesn't change an existing table: use `ALTER TABLE … ADD COLUMN IF NOT EXISTS`, or drop it.
 - Sam's connection is slow (~0.4 MB/s): first image pulls take minutes.
+- The db image's Debian release must match the one that created the `pgdata` volume (trixie, glibc 2.41): text indexes are sorted by the C library's rules, and another glibc version reads them with a different order. Postgres warns "collation version mismatch" when they differ.

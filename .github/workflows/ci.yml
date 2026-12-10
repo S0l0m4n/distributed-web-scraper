@@ -12,7 +12,7 @@ jobs:
     # A throwaway Postgres for the tests, started before the steps below.
     services:
       postgres:
-        image: postgres:16
+        image: pgvector/pgvector:pg16-trixie   # the same image as docker-compose.yml
         env:
           POSTGRES_USER: ci
           POSTGRES_PASSWORD: ci

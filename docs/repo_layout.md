@@ -107,8 +107,8 @@ distributed-web-scraper/
 │                           # headless Chromium + sites.yaml + code + the two fixture pages the benchmark copies
 ├── README.md               # quick start, how to run the tests, how to use the API and the UI
 ├── REPORT.md               # report deliverable: sites, architecture, data model, choices, failures, benchmark
-├── docker-compose.yml      # services: db (postgres:16, volume pgdata), worker (scaled with --scale), api (port 8000),
-│                           # testserver (port 8080; also host name spa for Site B), ui (port 8501),
+├── docker-compose.yml      # services: db (Postgres 16 + pgvector, volume pgdata), worker (scaled with --scale),
+│                           # api (port 8000), testserver (port 8080; also host name spa for Site B), ui (port 8501),
 │                           # autoscaler (optional: profile autoscale)
 ├── pyproject.toml          # pytest and ruff settings
 ├── requirements-dev.txt    # pytest, ruff, httpx, the UI's and autoscaler's packages (development and CI only)
