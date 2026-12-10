@@ -1,4 +1,4 @@
-# CLAUDE.md — Distributed Web Scraper (Phase 1)
+# CLAUDE.md — Distributed Web Scraper (Phase 2)
 
 ## Who I am
 Sam (`S0l0m4n`). Embedded C background (microcontrollers), some Python. Not a full-stack engineer.
@@ -17,8 +17,8 @@ Sam (`S0l0m4n`). Embedded C background (microcontrollers), some Python. Not a fu
   `docker compose exec db psql -U pancakes -d recipes -c "SELECT id, status, worker_id, attempts, last_error FROM jobs ORDER BY id;"`
 
 ## Deadline
-Phase 1 working and report submitted by end of **Fri 4 Dec 2026**. No video in Phase 1.
-If late, cut in this order: autoscaler → UI polish. Site B can't shrink: the export needs 100+ cleaned documents per site.
+Phase 2 working and report submitted by end of **Sat 12 Dec 2026**. The video is recorded after the report.
+If late, cut in the order given in `docs/phase2_plan.md`. The plan's steps and design decisions are the to-do list for Phase 2.
 
 ## Layout
 - `scraper/` — our Python package. Run modules from the repo root: `python -m scraper.worker`, `python -m scraper.start wikibooks --max-pages 20`. What each file does: `docs/repo_layout.md`.
