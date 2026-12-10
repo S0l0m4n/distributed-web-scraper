@@ -173,6 +173,17 @@ CREATE TABLE IF NOT EXISTS chunks (
     UNIQUE (version_id, setting, position)
 );
 
+-- Embeddings by content (scraper/embed.py): the same text is embedded once, whichever
+-- chunk size or page version it appears in. Chunks find theirs through content_hash.
+CREATE TABLE IF NOT EXISTS embedding_cache (
+    text_hash  TEXT NOT NULL,                    -- chunks.content_hash, or a question's hash
+    model      TEXT NOT NULL,                    -- e.g. voyage-4
+    input_type TEXT NOT NULL,                    -- document (a chunk) or query (a question)
+    embedding  vector(1024) NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (text_hash, model, input_type)
+);
+
 -- API logins. Created from .env (ADMIN_PASSWORD, VIEWER_PASSWORD) when the API starts.
 CREATE TABLE IF NOT EXISTS users (
     name          TEXT PRIMARY KEY,

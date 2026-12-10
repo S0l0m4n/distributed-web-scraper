@@ -124,3 +124,15 @@ The large setting averages well under its 600-token limit because sections are n
 
 **Re-indexing:** A new page version is queued for chunking in the same transaction that saves it, so no version can be left unchunked. A catch-up command (`python -m scraper.chunk`) queues versions saved before chunking existed; it skips any version that has ever had a chunk job, so the page with no text isn't queued again on every run.
 
+## Embeddings
+
+**One table as cache and vector store:** Vectors are stored in `embedding_cache`, keyed by the text's SHA-256, the model and the input type (document or query). A chunk finds its vector through its own content hash, so the same text is embedded once, whichever chunk size or page version it appears in. Of 14,284 chunks (8,573 small, 5,711 large), 4,002 small chunks have exactly the same text as a large chunk of the same page (a section too small to merge with anything), so only 10,282 distinct texts were embedded: about 28% fewer calls. The plan's separate `chunk_embeddings` table was dropped: keyed by content, it would have held a second copy of every vector to keep in step.
+
+**No approximate index yet:** Retrieval compares a question with every vector (exact search). With about 10,000 vectors that takes milliseconds and is always right. An HNSW index (an approximate nearest-neighbour graph) pays off around a million vectors, and combined with filters (current version, site, chunk size) it can return fewer results than asked for unless pgvector's iterative scan is turned on. To be revisited if step 3's latency measurement shows a need.
+
+**The run:** All current chunks were embedded as 81 queued jobs of up to 128 texts on two workers, in about 6 minutes: 1.51 M tokens, $0.09 at list price (inside Voyage's free 200 M tokens), no errors or retries. A second run of the catch-up queues nothing.
+
+**Re-indexing shown on the test stew:** A changed page is re-chunked and only texts not seen before are embedded. Version 3 (beef, 60 min, after version 2's lamb, 45 min) stored 6 chunks (3 per size, identical for a page this short) and embedded 3 texts: every section had changed. Version 4 changed back to lamb, word for word version 2: its 6 chunks were stored and 0 embed jobs queued, as every text was already in the cache. Old versions' chunks stay stored, but retrieval reads only current versions.
+
+**Timeouts set from measurements:** A batch call took 6 to 20 s (median 9 s), much longer than the single-text test call (0.4 s) the first timeout was based on: the slowest succeeded at 20.1 s against a 20 s timeout, saved only because the HTTP client's timeout counts the gap between bytes rather than the whole call. The embedding timeout was raised to 60 s (about 3x the slowest call, half the job's 120 s lease). A call cut off by a timeout that's too short is still billed and is paid for again on the retry, while one that's too long only delays a background worker when a call has truly hung. Lesson: bulk model runs now start with a trial of a couple of jobs (`--limit`), and the timings in `model_calls` are checked before the full run.
+

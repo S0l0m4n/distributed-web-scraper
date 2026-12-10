@@ -16,9 +16,10 @@ from scraper.browser import BrowserError, fetch_rendered
 from scraper.chunk import store_chunks
 from scraper.config import USER_AGENT, load_sites
 from scraper.db import connect, create_tables
+from scraper.embed import queue_version_embeds, save_vectors, uncached
 from scraper.extract import make_document, rejection_reason
 from scraper.links import canonical_url, extract_links, is_document, link_kind
-from scraper.models import Permanent, RateLimited, Temporary
+from scraper.models import Permanent, RateLimited, Temporary, embed
 from scraper.queue import (
     LostJob,
     claim,
@@ -213,14 +214,33 @@ def run_fetch(conn, job, sites):
 
 
 def run_chunk(conn, job, sites):
-    """A chunk job: cut one document version into chunks, in both sizes, and store them."""
-    with conn.transaction():  # the chunks and the job's end together, or neither
-        added = store_chunks(conn, job.payload["version_id"])
+    """A chunk job: cut one document version into chunks, in both sizes, store them, and
+    queue embed jobs for the ones whose text isn't embedded yet."""
+    version_id = job.payload["version_id"]
+    with conn.transaction():  # the chunks, their embed jobs and the job's end, or none
+        added = store_chunks(conn, version_id)
+        queued = queue_version_embeds(conn, version_id)
         finish(conn, job.id, WORKER_ID, "done")
-    print(f"[{WORKER_ID}] job {job.id}: {added} chunks stored")
+    print(f"[{WORKER_ID}] job {job.id}: {added} chunks stored, {queued} embed jobs queued")
 
 
-HANDLERS = {"fetch": run_fetch, "chunk": run_chunk}  # job kind -> the function that does it
+def run_embed(conn, job, sites):
+    """An embed job: embed the listed chunks' texts that aren't cached yet, and cache them.
+
+    The provider is called outside a transaction (no locks held while waiting on the
+    network); the vectors and the job's end are saved together."""
+    missing = uncached(conn, job.payload["chunk_ids"])
+    hashes = [text_hash for _, _, text_hash, _ in missing]
+    texts = [text for _, _, _, text in missing]
+    vectors = embed(conn, texts, "document", job.id) if texts else []
+    with conn.transaction():
+        save_vectors(conn, hashes, vectors)
+        finish(conn, job.id, WORKER_ID, "done")
+    print(f"[{WORKER_ID}] job {job.id}: {len(vectors)} texts embedded")
+
+
+# Job kind -> the function that does it.
+HANDLERS = {"fetch": run_fetch, "chunk": run_chunk, "embed": run_embed}
 
 
 def run_job(conn, job, sites):

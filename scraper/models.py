@@ -21,7 +21,8 @@ import requests
 VOYAGE_URL = "https://api.voyageai.com/v1/embeddings"
 # Seconds to wait for a stuck call: about 2-3x the slowest normal call, and well inside
 # the 120 s lease of a model job. A call cut off here is usually still billed.
-EMBED_TIMEOUT = 20
+# Embedding: a batch of 128 texts took 6-20 s (median 9 s) in the first full run.
+EMBED_TIMEOUT = 60
 COMPLETE_TIMEOUT = 45
 
 # US dollars per million tokens: (input, output). Haiku 5.5 costs 5x more for a prompt
@@ -88,6 +89,11 @@ def voyage_post(body):
     )
 
 
+def embed_model():
+    """The embedding model's name: part of the embedding cache's key."""
+    return os.environ.get("VOYAGE_MODEL", "voyage-4")
+
+
 def embed(conn, texts, input_type, job_id=None):
     """One vector (1,024 numbers) per text, in the same order.
 
@@ -95,7 +101,7 @@ def embed(conn, texts, input_type, job_id=None):
     different instruction to each, so that a question lands near the passages that
     answer it rather than near other questions.
     """
-    model = os.environ.get("VOYAGE_MODEL", "voyage-4")
+    model = embed_model()
     price(model)
     # truncation off: a text too long for the model is an error, not silently cut short.
     body = {"input": texts, "model": model, "input_type": input_type, "truncation": False}
