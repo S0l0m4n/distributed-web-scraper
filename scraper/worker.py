@@ -30,6 +30,7 @@ from scraper.queue import (
     seconds_until_free,
 )
 from scraper.retries import outcome, retry_delay
+from scraper.retrieve import is_cached, question_hash
 from scraper.robots import RobotsUnavailable, allowed
 from scraper.store import reject, save_fetch, save_version
 from scraper.urls import normalize
@@ -239,8 +240,22 @@ def run_embed(conn, job, sites):
     print(f"[{WORKER_ID}] job {job.id}: {len(vectors)} texts embedded")
 
 
+def run_embed_query(conn, job, sites):
+    """An embed_query job: embed a question for retrieval, and cache its vector. A
+    question asked twice before the first job ran is embedded once."""
+    text = job.payload["text"]
+    text_hash = question_hash(text)
+    vectors = [] if is_cached(conn, text_hash) else embed(conn, [text], "query", job.id)
+    with conn.transaction():
+        save_vectors(conn, [text_hash], vectors, "query")
+        finish(conn, job.id, WORKER_ID, "done")
+    print(f"[{WORKER_ID}] job {job.id}: question embedded" if vectors
+          else f"[{WORKER_ID}] job {job.id}: question already cached")
+
+
 # Job kind -> the function that does it.
-HANDLERS = {"fetch": run_fetch, "chunk": run_chunk, "embed": run_embed}
+HANDLERS = {"fetch": run_fetch, "chunk": run_chunk, "embed": run_embed,
+            "embed_query": run_embed_query}
 
 
 def run_job(conn, job, sites):

@@ -52,7 +52,7 @@ distributed-web-scraper/
 │   │                       # removed; content_links(): (url, text) in page order
 │   ├── config.py           # USER_AGENT for every request; load_sites() reads sites.yaml into a dict
 │   ├── db.py               # connect() from .env settings; tables (pages, scrapes, jobs, domain_slots, fetches,
-│   │                       # document_versions with search index, doc_tables, doc_links, chunks,
+│   │                       # document_versions and chunks with search indexes, doc_tables, doc_links,
 │   │                       # embedding_cache, users, workers, model_calls) and the current_versions view, created
 │   │                       # under a lock; model pseudo-hosts
 │   ├── embed.py            # embed jobs: batches of up to 128 texts, only texts not in embedding_cache; the cache is
@@ -70,6 +70,9 @@ distributed-web-scraper/
 │   │                       # per-host rate limit); enqueue() a model job; finish() and retry() (LostJob if taken
 │   │                       # over; dead after 5 attempts); queue_links() within limits, none in incremental scrapes;
 │   │                       # requeue_dead() for the dead-letter queue
+│   ├── retrieve.py         # hybrid(): keyword (full-text, any word) + vector (cosine, exact) chunk search, fused
+│   │                       # by rank (RRF); current versions only, testfaults only if named; the question is
+│   │                       # embedded by an embed_query job; `python -m scraper.retrieve "question"` prints it
 │   ├── retries.py          # outcome() of a status code (done/removed/retry/dead); retry_delay(): backoff, Retry-After
 │   ├── schema.py           # Pydantic models: Document (with content_hash), Recipe, Link, the five block types
 │   ├── robots.py           # allowed(url): robots.txt check, rules cached per host for 1 hour per worker
@@ -82,6 +85,7 @@ distributed-web-scraper/
 │   └── worker.py           # the worker loop: claim a job, run_job() hands it to the handler for its kind
 │                           # (HANDLERS; unknown kind: dead; model errors: retry, pause the host or dead).
 │                           # run_chunk(): store a version's chunks, queue their embeds. run_embed(): embed, cache.
+│                           # run_embed_query(): embed a question, cache it.
 │                           # run_fetch(): robots.txt check, fetch (plain or browser, per site), build the document;
 │                           # then in one transaction save fetch + version (or rejection), queue links, finish.
 │                           # Failures: retry or dead. Heartbeat every 5 s in the workers table. SIGTERM: finish
@@ -95,7 +99,8 @@ distributed-web-scraper/
 │   │                       # Site B (/spa/): recipe pages drawn by JavaScript from a JSON API
 │   └── mealdb.json         # 120 recipes from TheMealDB's free API (credited in the README)
 ├── tests/                  # pytest; database tests use recipes_test, tables built once per run, emptied per test
-│   ├── conftest.py         # fixtures: conn (empty test database), conn2 (a second "worker" connection)
+│   ├── conftest.py         # fixtures: conn (empty test database), conn2 (a second "worker" connection),
+│   │                       # voyage (a fake Voyage: records requests, no network)
 │   ├── fixtures/           # saved Wikibooks pages, unmodified (CC BY-SA): two recipes, Flour, Category:Recipes
 │   └── test_<name>.py      # tests for the module of that name: test_queue.py for scraper/queue.py,
 │                           # test_autoscaler.py for autoscaler/, test_ui.py for the UI (against a fake API)

@@ -15,6 +15,12 @@ SEARCH_EXPRESSION = """
                                            coalesce(recipe->'steps', '[]'), '["string"]'), 'B') ||
     setweight(to_tsvector('english', text), 'C')"""
 
+# A chunk's full-text search: word stems of its heading path (weight A: the title and
+# section names) and of its text (B). The text starts with the heading path too.
+CHUNK_SEARCH_EXPRESSION = """
+    setweight(to_tsvector('english', heading_path), 'A') ||
+    setweight(to_tsvector('english', text), 'B')"""
+
 SCHEMA = f"""
 -- pgvector: adds the vector column type and nearest-neighbour indexes (embeddings).
 CREATE EXTENSION IF NOT EXISTS vector;
@@ -170,8 +176,13 @@ CREATE TABLE IF NOT EXISTS chunks (
     text             TEXT NOT NULL,            -- starts with the heading path
     content_hash     TEXT NOT NULL,            -- SHA-256 of text
     token_count      INTEGER NOT NULL,         -- estimated
+    -- Full-text search (CHUNK_SEARCH_EXPRESSION), for the keyword side of hybrid retrieval.
+    search           TSVECTOR GENERATED ALWAYS AS ({CHUNK_SEARCH_EXPRESSION}) STORED,
     UNIQUE (version_id, setting, position)
 );
+ALTER TABLE chunks ADD COLUMN IF NOT EXISTS search TSVECTOR
+    GENERATED ALWAYS AS ({CHUNK_SEARCH_EXPRESSION}) STORED;
+CREATE INDEX IF NOT EXISTS chunks_search ON chunks USING GIN (search);
 
 -- Embeddings by content (scraper/embed.py): the same text is embedded once, whichever
 -- chunk size or page version it appears in. Chunks find theirs through content_hash.

@@ -1,33 +1,10 @@
 """Tests for embedding chunks (scraper/embed.py and the embed job), with a fake Voyage:
 no network, no key."""
-from types import SimpleNamespace
-
-import pytest
-
-from scraper import models
 from scraper.chunk import store_chunks
 from scraper.embed import batches, queue_missing, queue_version_embeds
 from scraper.queue import claim
 from scraper.worker import WORKER_ID, run_job
 from tests.test_chunk import save_bread
-
-
-@pytest.fixture
-def voyage(conn, monkeypatch):
-    """A fake Voyage: records each request's texts, answers with 1,024-number vectors."""
-    monkeypatch.delenv("VOYAGE_MODEL", raising=False)
-    sent = []
-
-    def fake_post(body):
-        sent.append(body["input"])
-        data = [{"index": i, "embedding": [0.5] * 1024} for i in range(len(body["input"]))]
-        return SimpleNamespace(status_code=200, headers={}, text="",
-                               json=lambda: {"data": data, "usage": {"total_tokens": 10}})
-
-    monkeypatch.setattr(models, "voyage_post", fake_post)
-    for host in ("local", "voyage:bulk"):
-        conn.execute("INSERT INTO domain_slots (host, interval_s) VALUES (%s, 0)", (host,))
-    return sent
 
 
 def chunked_bread(conn):

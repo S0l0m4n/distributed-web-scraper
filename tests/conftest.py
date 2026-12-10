@@ -5,9 +5,11 @@ data is never touched. The tables are built once per test run, then emptied befo
 test: emptying them is much faster than dropping and creating them each time.
 """
 import os
+from types import SimpleNamespace
 
 import pytest
 
+from scraper import models
 from scraper.db import connect, create_tables
 
 TEST_DB = os.environ.get("TEST_POSTGRES_DB", "recipes_test")
@@ -49,3 +51,21 @@ def conn2(conn):
         # If a claim ever waits for a lock (SKIP LOCKED broken), fail fast instead of hanging.
         c.execute("SET lock_timeout = '2s'")
         yield c
+
+
+@pytest.fixture
+def voyage(conn, monkeypatch):
+    """A fake Voyage: records each request's texts, answers with 1,024-number vectors."""
+    monkeypatch.delenv("VOYAGE_MODEL", raising=False)
+    sent = []
+
+    def fake_post(body):
+        sent.append(body["input"])
+        data = [{"index": i, "embedding": [0.5] * 1024} for i in range(len(body["input"]))]
+        return SimpleNamespace(status_code=200, headers={}, text="",
+                               json=lambda: {"data": data, "usage": {"total_tokens": 10}})
+
+    monkeypatch.setattr(models, "voyage_post", fake_post)
+    for host in ("local", "voyage:bulk", "voyage:interactive"):
+        conn.execute("INSERT INTO domain_slots (host, interval_s) VALUES (%s, 0)", (host,))
+    return sent

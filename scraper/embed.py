@@ -30,7 +30,7 @@ ORDER BY c.content_hash
 
 SAVE = """
 INSERT INTO embedding_cache (text_hash, model, input_type, embedding)
-VALUES (%s, %s, 'document', %s::vector)
+VALUES (%s, %s, %s, %s::vector)
 ON CONFLICT DO NOTHING
 """
 
@@ -79,10 +79,11 @@ def uncached(conn, chunk_ids):
                                    "model": models.embed_model()}).fetchall()
 
 
-def save_vectors(conn, hashes, vectors):
+def save_vectors(conn, hashes, vectors, input_type="document"):
     model = models.embed_model()
     with conn.cursor() as cur:
-        cur.executemany(SAVE, [(h, model, vector_text(v)) for h, v in zip(hashes, vectors)])
+        cur.executemany(SAVE, [(h, model, input_type, vector_text(v))
+                               for h, v in zip(hashes, vectors)])
 
 
 # Current chunks whose text isn't cached and that no embed job has ever been given: one
