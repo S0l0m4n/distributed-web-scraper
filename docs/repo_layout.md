@@ -44,6 +44,9 @@ distributed-web-scraper/
 │   ├── __init__.py         # empty; marks scraper/ as a package
 │   ├── browser.py          # fetch_rendered(): a page drawn by JavaScript, loaded in headless Chromium (Playwright);
 │   │                       # one browser per worker, other hosts' requests blocked
+│   ├── chunk.py            # chunk_document(): a version's blocks into chunks (small ~200, large ~600 tokens),
+│   │                       # each headed by its heading path; tables split between rows with the header repeated;
+│   │                       # a "Recipe details" chunk from the recipe fields
 │   ├── clean.py            # clean(): page HTML to content blocks (heading, paragraph, list, table, image), clutter
 │   │                       # removed; content_links(): (url, text) in page order
 │   ├── config.py           # USER_AGENT for every request; load_sites() reads sites.yaml into a dict
@@ -107,6 +110,9 @@ distributed-web-scraper/
 │   │                       # Streamlit's height script, by hash), live site on/off
 │   └── search.py           # keywords, site filter, highlighted snippets, pages of 10; no words: all documents;
 │                           # search in the URL; title and Open open the document, address opens the site
+├── utils/                  # tools for checking things by hand, run from the repo root
+│   ├── __init__.py         # empty; marks utils/ as a package
+│   └── show_chunks.py      # `python -m utils.show_chunks <url> [small|large]`: print one document's chunks
 ├── .dockerignore           # keeps .env, .venv, .git and caches out of the image
 ├── .env.example            # template for .env: Postgres settings, JWT_SECRET, ADMIN_PASSWORD, VIEWER_PASSWORD,
 │                           # DOCKER_SOCKET (autoscaler with rootless Docker), model provider keys and model names
