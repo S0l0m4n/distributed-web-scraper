@@ -1,0 +1,7 @@
+README
+======
+Run these scripts directly as modules from the top level, e.g:
+```
+python -m utils.show_chunks <url> [small|large]
+python -m utils.check_question_urls
+```
