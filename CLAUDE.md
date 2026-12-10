@@ -28,7 +28,7 @@ If late, cut in the order given in `docs/phase2_plan.md`. The plan's steps and d
 - `tests/` — pytest, against database `recipes_test` (wiped every test; created once with `CREATE DATABASE recipes_test;`).
 - `.github/workflows/ci.yml` — on push: ruff, pytest (Postgres service), worker, UI and autoscaler image builds.
 - `docker-compose.yml` — `db` (pgvector/pgvector:pg16-trixie: Postgres 16 plus pgvector), `worker` (scaled with `--scale`), `api` (port 8000; same image as the workers), `ui` (port 8501) and `autoscaler` (optional profile).
-- `.env` (git-ignored) holds DB settings; laptop scripts use `POSTGRES_HOST=localhost`, containers use `db`.
+- `.env` (git-ignored) holds DB settings and the model providers' keys; laptop scripts use `POSTGRES_HOST=localhost`, containers use `db`.
 - `docs/repo_layout.md` – lists the important files only (modules, entry points, prompts, deliverables), not every test or fixture. Update it when a commit adds, moves or removes one of those.
 
 ## Common commands
@@ -43,6 +43,7 @@ ruff check . && pytest -v
 - Package is `scraper/`, not `crawler/`; worker is `scraper/worker.py`.
 - `requests`, not `httpx`. No async: parallelism comes from containers (the brief says threads/processes inside one container don't count), and per-site rate limits are the bottleneck anyway.
 - Plain SQL through psycopg. No SQLAlchemy/Alembic for now.
+- Model calls only through `scraper/models.py`. Anthropic through its SDK; Voyage through plain `requests` (its SDK pulls in langchain, huggingface_hub and tokenizers for one POST). Neither client retries: the queue does. Tests replace `models.voyage_post` and `models.llm_client` with fakes: no test calls a provider.
 - Python 3.12, `python:3.12-slim` image (not Alpine: Playwright needs glibc).
 - Rate limit is per host (`domain_slots`), not per site. A robots.txt download doesn't book a slot: at most one extra request per worker per host per hour (< 0.1% at 1 req/s).
 

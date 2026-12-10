@@ -45,13 +45,16 @@ distributed-web-scraper/
 │   │                       # removed; content_links(): (url, text) in page order
 │   ├── config.py           # USER_AGENT for every request; load_sites() reads sites.yaml into a dict
 │   ├── db.py               # connect() from .env settings; tables (pages, scrapes, jobs, domain_slots, fetches,
-│   │                       # document_versions with search index, doc_tables, doc_links, users, workers) and the
-│   │                       # current_versions view, created under a lock
+│   │                       # document_versions with search index, doc_tables, doc_links, users, workers,
+│   │                       # model_calls) and the current_versions view, created under a lock; model pseudo-hosts
 │   ├── export.py           # `python -m scraper.export`: every document version, one JSON Lines file per site,
 │   │                       # plus a README with counts and credits, into export/ (git-ignored)
 │   ├── extract.py          # make_document(): clean + recipe fields (embedded JSON-LD, else the blocks) + validation;
 │   │                       # ingredients and steps (method) sections; ISO and plain-text times to minutes
 │   ├── links.py            # extract_links() from HTML; link_kind(): content, pagination or skip; is_document()
+│   ├── models.py           # embed() (Voyage, plain HTTP) and complete() (Anthropic, structured outputs); every
+│   │                       # call logged in model_calls with tokens, cost and duration; provider errors become
+│   │                       # RateLimited, Temporary or Permanent
 │   ├── queue.py            # claim() (highest priority first; lease 30 s for a fetch, 120 s for a model job;
 │   │                       # per-host rate limit); enqueue() a model job; finish() and retry() (LostJob if taken
 │   │                       # over; dead after 5 attempts); queue_links() within limits, none in incremental scrapes;
@@ -66,10 +69,11 @@ distributed-web-scraper/
 │   │                       # text for search), reject()
 │   ├── urls.py             # normalize(): one spelling per URL, plus the Wikibooks pagination-link rewrite
 │   └── worker.py           # the worker loop: claim a job, run_job() hands it to the handler for its kind
-│                           # (HANDLERS; unknown kind: dead). run_fetch(): robots.txt check, fetch (plain or browser,
-│                           # per site), build the document; then in one transaction save fetch + version (or
-│                           # rejection), queue links, finish. Failures: retry or dead. Heartbeat every 5 s in the
-│                           # workers table. SIGTERM: finish the job, then exit
+│                           # (HANDLERS; unknown kind: dead; model errors: retry, pause the host or dead).
+│                           # run_fetch(): robots.txt check, fetch (plain or browser, per site), build the document;
+│                           # then in one transaction save fetch + version (or rejection), queue links, finish.
+│                           # Failures: retry or dead. Heartbeat every 5 s in the workers table. SIGTERM: finish
+│                           # the job, then exit
 ├── specs/                  # Prompts for Claude to make substantial code changes (currently not tracked)
 ├── testserver/             # our own test site (Compose service testserver, port 8080), never a real site
 │   ├── __init__.py         # empty; marks testserver/ as a package
@@ -102,11 +106,12 @@ distributed-web-scraper/
 │                           # search in the URL; title and Open open the document, address opens the site
 ├── .dockerignore           # keeps .env, .venv, .git and caches out of the image
 ├── .env.example            # template for .env: Postgres settings, JWT_SECRET, ADMIN_PASSWORD, VIEWER_PASSWORD,
-│                           # DOCKER_SOCKET (autoscaler with rootless Docker)
+│                           # DOCKER_SOCKET (autoscaler with rootless Docker), model provider keys and model names
 ├── .gitignore              # .env, .venv/, __pycache__/, export/, other files to ignore
 ├── CLAUDE.md               # working rules and context for Claude Code
-├── Dockerfile              # one image for workers, API and test server: python:3.12-slim + requirements +
-│                           # headless Chromium + sites.yaml + code + the two fixture pages the benchmark copies
+├── Dockerfile              # one image for workers, API and test server: python:3.12-slim + headless Chromium +
+│                           # requirements (pip cache kept between builds) + sites.yaml + code + the two fixture
+│                           # pages the benchmark copies
 ├── README.md               # quick start, how to run the tests, how to use the API and the UI
 ├── REPORT.md               # report deliverable: sites, architecture, data model, choices, failures, benchmark
 ├── docker-compose.yml      # services: db (Postgres 16 + pgvector, volume pgdata), worker (scaled with --scale),
@@ -115,7 +120,7 @@ distributed-web-scraper/
 ├── pyproject.toml          # pytest and ruff settings
 ├── requirements-dev.txt    # pytest, ruff, httpx, the UI's and autoscaler's packages (development and CI only)
 ├── requirements.txt        # requests, psycopg, python-dotenv, PyYAML, beautifulsoup4, lxml, pydantic, fastapi,
-│                           # uvicorn, PyJWT, bcrypt, python-multipart, playwright (in the image)
+│                           # uvicorn, PyJWT, bcrypt, python-multipart, playwright (in the image), anthropic
 └── sites.yaml              # per site: start URLs, limits, request interval, follow / pagination / exclude / documents
                             # URL patterns, content area and clutter selectors, title prefix, render; sites:
                             # wikibooks, life-and-lemons, and testfaults, bench and mealdb (Site B) on our test

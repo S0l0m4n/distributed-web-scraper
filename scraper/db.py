@@ -180,8 +180,10 @@ CREATE TABLE IF NOT EXISTS model_calls (
     tokens_in  INTEGER NOT NULL,
     tokens_out INTEGER NOT NULL DEFAULT 0,      -- embeddings have no output tokens
     cost_usd   NUMERIC(12, 6) NOT NULL,         -- at list price, even while free tokens cover it
+    duration_ms INTEGER,                        -- how long the call took: sets the timeouts
     called_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+ALTER TABLE model_calls ADD COLUMN IF NOT EXISTS duration_ms INTEGER;
 """
 
 # Rate-limit rows for work that doesn't go to a website (seconds between requests). Each

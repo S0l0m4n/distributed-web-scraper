@@ -82,6 +82,20 @@ The seeded scrape exposed a duplicate problem. Wikibooks serves a redirect (e.g.
 
 **Cost:** Every model call is a row in `model_calls` (kind, model, tokens in and out, cost at list price), so the total cost of indexing is one SQL query.
 
+## Models and how they're called
+
+**Embeddings: Voyage `voyage-4`** (1,024 numbers per text, $0.06 per million tokens, the first 200 M tokens free). Each call says whether the text is a document or a query: Voyage prepends a different instruction to each, so a question lands near the passages that answer it, not near other questions. The alternative considered: a local model (e.g. a sentence-transformers model in the worker image), free per call but a few hundred MB of model and PyTorch in every worker image, and slower on a laptop CPU.
+
+**LLM: Anthropic Claude Haiku 5.5** ($0.10 in, $0.50 out per million tokens) for answers and graph extraction. Extraction uses structured outputs: the API guarantees the answer is JSON matching our schema, so no answer is lost to a stray sentence around the JSON. It runs at low effort (little thinking), since pulling entities out of a paragraph needs little reasoning. The alternative considered: a larger model (Sonnet), better on subtle relations but several times the price for about 2,500 extraction calls a run.
+
+**One module, three errors:** All model calls go through `scraper/models.py`, so the model can be swapped in `.env` (with a price added to its table). The providers' own errors become three of ours, which the worker turns into a queue outcome: rate limited (429, or Anthropic's 529 "overloaded": retry later and pause the provider's pseudo-host for every worker, as for a website's 429), temporary (5xx, timeout, no connection: retry with backoff) and permanent (any other 4xx such as a bad request or key, a refusal, an answer cut off at the token limit: dead at once). Both clients have their own retries turned off. Hidden retries inside a call would never show in the job's attempts, the backoff or the dead-letter queue, and a long retry loop could outlast the job's 120 s lease, so a second worker would take the job over and pay for it again.
+
+**Timeouts:** 20 s for an embedding batch, 45 s for an LLM call: about 2–3 times the slowest normal call, and well inside the lease. A timeout is a watchdog for a stuck call, not a speed target: a call cut off by us is usually still billed, so a tight timeout would pay twice for slow but healthy calls. Each call's duration is recorded, so the timeouts can be set from measurements.
+
+**Voyage without its SDK:** The Voyage Python package pulls in about 25 packages (langchain, huggingface_hub, tokenizers, aiohttp) for what is one POST request. It is called with `requests`, already used for fetching, and its status codes map straight onto the three errors.
+
+**Cost log:** One row per call in `model_calls` (job, purpose, model, tokens in and out, cost at list price, duration): a few thousand rows for the whole project. Retries are counted, because a retried job makes several billed calls. Prompts and answers are not stored: they would copy the corpus, and a job's payload is enough to rebuild a prompt.
+
 ## Vector store: pgvector
 
 Embeddings live in the same PostgreSQL database, through the pgvector extension (the `pgvector/pgvector:pg16-trixie` image is Postgres 16 with the extension added, so the Phase 1 data volume carried over). The alternative considered was Qdrant, a dedicated vector database. For a few thousand chunks it would add a service to run and a second store to keep in step with Postgres: a new page version would have to replace chunks in both, with no shared transaction. With pgvector, chunks, their vectors and the version they belong to change in one transaction, and retrieval can join on the current version in plain SQL.

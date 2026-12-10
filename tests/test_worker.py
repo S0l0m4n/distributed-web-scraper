@@ -4,7 +4,8 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from scraper.config import load_sites
-from scraper.queue import claim, enqueue
+from scraper.models import Permanent, RateLimited
+from scraper.queue import claim, enqueue, seconds_until_free
 from scraper.worker import HANDLERS, HEARTBEAT_EVERY, WORKER_ID, alias_of, heartbeat, run_job
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -56,6 +57,29 @@ def test_a_model_job_whose_handler_fails_is_queued_for_a_retry(conn, monkeypatch
     job = claim_new_job(conn, "chunk")
     run_job(conn, job, sites={})
     assert job_state(conn, job.id) == ("queued", 1, "RuntimeError: bad answer")
+
+
+def test_a_rate_limited_model_job_pauses_its_pseudo_host(conn, monkeypatch):
+    def rate_limited(conn, job, sites):
+        raise RateLimited("HTTP 429", retry_after="60")
+
+    monkeypatch.setitem(HANDLERS, "chunk", rate_limited)
+    job = claim_new_job(conn, "chunk")
+    enqueue(conn, "chunk", "local")  # ready, but its host is paused too
+    run_job(conn, job, sites={})
+    assert job_state(conn, job.id) == ("queued", 1, "HTTP 429")
+    assert claim(conn, WORKER_ID) is None
+    assert 59 < seconds_until_free(conn) <= 60
+
+
+def test_a_model_job_with_a_permanent_error_is_dead_at_once(conn, monkeypatch):
+    def bad_request(conn, job, sites):
+        raise Permanent("HTTP 400: bad request")
+
+    monkeypatch.setitem(HANDLERS, "chunk", bad_request)
+    job = claim_new_job(conn, "chunk")
+    run_job(conn, job, sites={})
+    assert job_state(conn, job.id) == ("dead", 1, "HTTP 400: bad request")
 
 
 # --- aliases: a MediaWiki redirect answers 200 at its own URL with the real page's content ---

@@ -1,5 +1,11 @@
 README
 ======
+Phase 2: Track 1 (GraphRAG)
+---------------------------
+This project takes **Track 1** of Part C: an LLM extracts entities and relationships from the recipes into a knowledge graph, which answers questions alongside retrieval (RAG). Everything is stored in the same Postgres database: vectors through the pgvector extension, the graph in plain tables. Model calls run as queued jobs on the workers.
+
+Models: Voyage `voyage-4` for embeddings, Anthropic Claude Haiku 5.5 for answers and extraction. Set `VOYAGE_API_KEY` and `ANTHROPIC_API_KEY` in `.env` (see `.env.example`).
+
 Quick start
 -----------
 ```

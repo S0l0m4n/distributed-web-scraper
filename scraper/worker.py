@@ -17,6 +17,7 @@ from scraper.config import USER_AGENT, load_sites
 from scraper.db import connect, create_tables
 from scraper.extract import make_document, rejection_reason
 from scraper.links import canonical_url, extract_links, is_document, link_kind
+from scraper.models import Permanent, RateLimited, Temporary
 from scraper.queue import (
     LostJob,
     claim,
@@ -216,9 +217,8 @@ HANDLERS = {"fetch": run_fetch}  # job kind -> the function that does it
 def run_job(conn, job, sites):
     """Do one claimed job with the handler for its kind, and record how it went.
 
-    A job of a kind no handler knows is dead at once: retrying can't help. Any other
-    exception counts as a failed attempt, so the job ends dead after MAX_ATTEMPTS
-    instead of crashing workers forever.
+    A job of a kind no handler knows is dead at once: retrying can't help. An exception
+    from the handler is a failed attempt (see failed()).
     """
     if job.kind == "fetch":
         print(f"[{WORKER_ID}] job {job.id} (attempt {job.attempts}, depth {job.depth}): {job.url}")
@@ -235,13 +235,27 @@ def run_job(conn, job, sites):
         print(f"[{WORKER_ID}] job {job.id}: lease expired and job taken over, "
               "result discarded")
     except Exception as e:
-        # A bug in our code on an odd page or model answer. (If the database itself is
-        # gone, retry_later fails too and the worker exits; Docker restarts it.)
-        traceback.print_exc()
         try:
-            retry_later(conn, job, f"{type(e).__name__}: {e}")
+            failed(conn, job, e)
         except LostJob:
             pass  # another worker has it now
+
+
+def failed(conn, job, error):
+    """Record a failed attempt by what went wrong. (If the database itself is gone, this
+    fails too and the worker exits; Docker restarts it.)"""
+    if isinstance(error, RateLimited):  # the provider asked every worker to slow down
+        retry_later(conn, job, str(error), retry_after=error.retry_after, pause_host=True)
+    elif isinstance(error, Temporary):
+        retry_later(conn, job, str(error))
+    elif isinstance(error, Permanent):
+        finish(conn, job.id, WORKER_ID, "dead", str(error))
+        print(f"[{WORKER_ID}] job {job.id}: {error}, dead")
+    else:
+        # A bug in our code on an odd page or model answer: count it as a failed attempt,
+        # so the job ends dead after MAX_ATTEMPTS instead of crashing workers forever.
+        traceback.print_exc()
+        retry_later(conn, job, f"{type(error).__name__}: {error}")
 
 
 def main():

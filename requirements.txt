@@ -10,4 +10,5 @@ uvicorn==0.54.0
 PyJWT==2.15.1
 bcrypt==5.0.0
 python-multipart==0.0.34
-playwright==1.65.2
+playwright==1.65.2   # the same version as in Dockerfile, which installs it first
+anthropic==2.19.0
