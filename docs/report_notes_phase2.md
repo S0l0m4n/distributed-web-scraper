@@ -78,6 +78,8 @@ The seeded scrape exposed a duplicate problem. Wikibooks serves a redirect (e.g.
 
 **Rate limits:** The Phase 1 per-host rate limit (`domain_slots`) also guards the providers' quotas. Each provider has two pseudo-hosts, interactive and bulk (`anthropic:interactive`, `anthropic:bulk`, `voyage:interactive`, `voyage:bulk`), so a backlog of bulk extraction can't take the slots a waiting question needs. Chunking makes no outside call and goes through a `local` pseudo-host with no interval. A 429 from a provider pauses its pseudo-host for every worker, exactly as for a website.
 
+**Priority and leases:** Workers claim the highest-priority job first, oldest first within a priority, so a question's query embedding or answer jumps ahead of a backlog of bulk indexing without a second queue. The lease (how long a job may run before another worker presumes its worker dead and takes it over) depends on the kind: 30 s for a page fetch, whose request times out after 10 s, and 120 s for a model call, which can take a minute. A single lease long enough for model calls would have left a crashed worker's fetch job stuck for two minutes. The worker runs each job through a handler looked up by its kind; a kind with no handler is dead at once, because retrying can't help. Every handler gets the Phase 1 failure handling for free: an exception counts as a failed attempt and the job is retried with backoff, then dead after five attempts.
+
 **Cost:** Every model call is a row in `model_calls` (kind, model, tokens in and out, cost at list price), so the total cost of indexing is one SQL query.
 
 ## Vector store: pgvector

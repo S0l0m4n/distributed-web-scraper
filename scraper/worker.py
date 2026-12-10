@@ -83,7 +83,7 @@ def alias_of(resp, url, site):
 def stop_on_sigterm():
     """Make SIGTERM (what `docker stop` sends) a request: finish the current job, then exit.
 
-    Without this Python dies at once, and the job waits out its 30 s lease and loses an
+    Without this Python dies at once, and the job waits out its lease and loses an
     attempt. Returns a function that tells whether the signal has come, like a flag set in
     an interrupt handler and checked in the main loop.
     """
@@ -129,6 +129,121 @@ def retry_later(conn, job, error, retry_after=None, pause_host=False):
         print(f"[{WORKER_ID}] job {job.id}: {error}; retry in {delay:.0f} s")
 
 
+def run_fetch(conn, job, sites):
+    """A fetch job: check robots.txt, download the page, save it, queue its links."""
+    url = job.url
+    try:
+        if not allowed(url):  # robots.txt says no: never request the page
+            finish(conn, job.id, WORKER_ID, "skipped", "blocked by robots.txt")
+            print(f"[{WORKER_ID}] job {job.id}: skipped, blocked by robots.txt")
+            return
+        if sites.get(job.site, {}).get("render") == "browser":
+            resp = fetch_rendered(url)  # pages drawn by JavaScript
+        else:
+            resp = requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=10)
+    except (requests.RequestException, BrowserError, RobotsUnavailable) as e:
+        # Timeout, connection error, robots.txt unreadable: temporary.
+        retry_later(conn, job, str(e))
+        return
+
+    if DEBUG_JOB_DELAY:
+        print(f"[{WORKER_ID}] job {job.id}: debug pause {DEBUG_JOB_DELAY:g} s")
+        time.sleep(DEBUG_JOB_DELAY)
+
+    result = outcome(resp.status_code)
+    if result == "retry":
+        # 429 and 503 mean "slow down": the whole host waits, not just this job.
+        retry_later(conn, job, f"HTTP {resp.status_code}",
+                    retry_after=resp.headers.get("Retry-After"),
+                    pause_host=resp.status_code in (429, 503))
+        return
+    if result == "removed":  # 404/410: the page is gone
+        # Keep the fetch and mark the page removed (its versions stay),
+        # together with finishing the job.
+        with conn.transaction():
+            save_fetch(conn, url, job.site, job.scrape_id, resp.status_code,
+                       datetime.now(timezone.utc), resp.text)
+            finish(conn, job.id, WORKER_ID, "removed", f"HTTP {resp.status_code}")
+        print(f"[{WORKER_ID}] job {job.id}: HTTP {resp.status_code}, page removed")
+        return
+    if result == "dead":  # another 4xx: retrying won't help
+        finish(conn, job.id, WORKER_ID, "dead", f"HTTP {resp.status_code}")
+        print(f"[{WORKER_ID}] job {job.id}: HTTP {resp.status_code}, dead")
+        return
+
+    site = sites.get(job.site)
+    real = alias_of(resp, url, site)
+    if real is not None:
+        # Another name for a page (a MediaWiki redirect): keep the fetch as a
+        # record, make no document, and fetch the real page under its own URL.
+        with conn.transaction():
+            save_fetch(conn, url, job.site, job.scrape_id, resp.status_code,
+                       datetime.now(timezone.utc), resp.text)
+            added = queue_redirect(conn, job, real) if link_kind(real, site) else 0
+            finish(conn, job.id, WORKER_ID, "skipped", f"alias of {real}")
+        print(f"[{WORKER_ID}] job {job.id}: alias of {real}, "
+              f"{'queued' if added else 'not queued'}")
+        return
+
+    links = links_to_queue(resp, site)
+    fetched_at = datetime.now(timezone.utc)
+    # Clean and check before the transaction: no locks held while parsing.
+    doc, reason = document_or_reason(resp, url, job.site, site, fetched_at)
+
+    # Save the raw page and the document, queue the links and mark the job
+    # done together: all or nothing. If finish() raises LostJob, all of it
+    # rolls back.
+    with conn.transaction():
+        page_id, fetch_id = save_fetch(conn, url, job.site, job.scrape_id,
+                                       resp.status_code, fetched_at, resp.text)
+        if doc is not None:
+            version = save_version(conn, page_id, fetch_id, doc)
+            result = f"version {version}" if version else "unchanged"
+        elif reason is not None:
+            reject(conn, fetch_id, reason)
+            result = f"rejected: {reason}"
+        else:
+            result = "not a document"
+        added = queue_links(conn, job, links)
+        finish(conn, job.id, WORKER_ID, "done")
+    print(f"[{WORKER_ID}] job {job.id}: {resp.status_code}, saved, {result}, "
+          f"{added} new jobs from {len(links)} links")
+
+
+HANDLERS = {"fetch": run_fetch}  # job kind -> the function that does it
+
+
+def run_job(conn, job, sites):
+    """Do one claimed job with the handler for its kind, and record how it went.
+
+    A job of a kind no handler knows is dead at once: retrying can't help. Any other
+    exception counts as a failed attempt, so the job ends dead after MAX_ATTEMPTS
+    instead of crashing workers forever.
+    """
+    if job.kind == "fetch":
+        print(f"[{WORKER_ID}] job {job.id} (attempt {job.attempts}, depth {job.depth}): {job.url}")
+    else:
+        print(f"[{WORKER_ID}] job {job.id} (attempt {job.attempts}): {job.kind}")
+    try:
+        handler = HANDLERS.get(job.kind)
+        if handler is None:
+            finish(conn, job.id, WORKER_ID, "dead", f"no handler for kind {job.kind}")
+            print(f"[{WORKER_ID}] job {job.id}: no handler for kind {job.kind}, dead")
+            return
+        handler(conn, job, sites)
+    except LostJob:
+        print(f"[{WORKER_ID}] job {job.id}: lease expired and job taken over, "
+              "result discarded")
+    except Exception as e:
+        # A bug in our code on an odd page or model answer. (If the database itself is
+        # gone, retry_later fails too and the worker exits; Docker restarts it.)
+        traceback.print_exc()
+        try:
+            retry_later(conn, job, f"{type(e).__name__}: {e}")
+        except LostJob:
+            pass  # another worker has it now
+
+
 def main():
     print(f"[{WORKER_ID}] started")
     asked_to_stop = stop_on_sigterm()
@@ -142,99 +257,7 @@ def main():
             if job is None:
                 time.sleep(idle_wait(conn))  # nothing claimable now: wait, then ask again
                 continue
-            job_id, url = job.id, job.url
-            print(f"[{WORKER_ID}] job {job_id} (attempt {job.attempts}, depth {job.depth}): {url}")
-
-            try:
-                try:
-                    if not allowed(url):  # robots.txt says no: never request the page
-                        finish(conn, job_id, WORKER_ID, "skipped", "blocked by robots.txt")
-                        print(f"[{WORKER_ID}] job {job_id}: skipped, blocked by robots.txt")
-                        continue
-                    if sites.get(job.site, {}).get("render") == "browser":
-                        resp = fetch_rendered(url)  # pages drawn by JavaScript
-                    else:
-                        resp = requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=10)
-                except (requests.RequestException, BrowserError, RobotsUnavailable) as e:
-                    # Timeout, connection error, robots.txt unreadable: temporary.
-                    retry_later(conn, job, str(e))
-                    continue
-
-                if DEBUG_JOB_DELAY:
-                    print(f"[{WORKER_ID}] job {job_id}: debug pause {DEBUG_JOB_DELAY:g} s")
-                    time.sleep(DEBUG_JOB_DELAY)
-
-                result = outcome(resp.status_code)
-                if result == "retry":
-                    # 429 and 503 mean "slow down": the whole host waits, not just this job.
-                    retry_later(conn, job, f"HTTP {resp.status_code}",
-                                retry_after=resp.headers.get("Retry-After"),
-                                pause_host=resp.status_code in (429, 503))
-                    continue
-                if result == "removed":  # 404/410: the page is gone
-                    # Keep the fetch and mark the page removed (its versions stay),
-                    # together with finishing the job.
-                    with conn.transaction():
-                        save_fetch(conn, url, job.site, job.scrape_id, resp.status_code,
-                                   datetime.now(timezone.utc), resp.text)
-                        finish(conn, job_id, WORKER_ID, "removed", f"HTTP {resp.status_code}")
-                    print(f"[{WORKER_ID}] job {job_id}: HTTP {resp.status_code}, page removed")
-                    continue
-                if result == "dead":  # another 4xx: retrying won't help
-                    finish(conn, job_id, WORKER_ID, "dead", f"HTTP {resp.status_code}")
-                    print(f"[{WORKER_ID}] job {job_id}: HTTP {resp.status_code}, dead")
-                    continue
-
-                site = sites.get(job.site)
-                real = alias_of(resp, url, site)
-                if real is not None:
-                    # Another name for a page (a MediaWiki redirect): keep the fetch as a
-                    # record, make no document, and fetch the real page under its own URL.
-                    with conn.transaction():
-                        save_fetch(conn, url, job.site, job.scrape_id, resp.status_code,
-                                   datetime.now(timezone.utc), resp.text)
-                        added = queue_redirect(conn, job, real) if link_kind(real, site) else 0
-                        finish(conn, job_id, WORKER_ID, "skipped", f"alias of {real}")
-                    print(f"[{WORKER_ID}] job {job_id}: alias of {real}, "
-                          f"{'queued' if added else 'not queued'}")
-                    continue
-
-                links = links_to_queue(resp, site)
-                fetched_at = datetime.now(timezone.utc)
-                # Clean and check before the transaction: no locks held while parsing.
-                doc, reason = document_or_reason(resp, url, job.site, site, fetched_at)
-
-                # Save the raw page and the document, queue the links and mark the job
-                # done together: all or nothing. If finish() raises LostJob, all of it
-                # rolls back.
-                with conn.transaction():
-                    page_id, fetch_id = save_fetch(conn, url, job.site, job.scrape_id,
-                                                   resp.status_code, fetched_at, resp.text)
-                    if doc is not None:
-                        version = save_version(conn, page_id, fetch_id, doc)
-                        result = f"version {version}" if version else "unchanged"
-                    elif reason is not None:
-                        reject(conn, fetch_id, reason)
-                        result = f"rejected: {reason}"
-                    else:
-                        result = "not a document"
-                    added = queue_links(conn, job, links)
-                    finish(conn, job_id, WORKER_ID, "done")
-                print(f"[{WORKER_ID}] job {job_id}: {resp.status_code}, saved, {result}, "
-                      f"{added} new jobs from {len(links)} links")
-            except LostJob:
-                print(f"[{WORKER_ID}] job {job_id}: lease expired and job taken over, "
-                      "result discarded")
-            except Exception as e:
-                # A bug in our code on an odd page: count it as a failed attempt, so the
-                # page ends dead after MAX_ATTEMPTS instead of crashing workers forever.
-                # (If the database itself is gone, retry_later fails too and the worker
-                # exits; Docker restarts it.)
-                traceback.print_exc()
-                try:
-                    retry_later(conn, job, f"{type(e).__name__}: {e}")
-                except LostJob:
-                    pass  # another worker has it now
+            run_job(conn, job, sites)
             # No pause here: claim() only hands out a job whose host is free (domain_slots).
     print(f"[{WORKER_ID}] stopped")
 

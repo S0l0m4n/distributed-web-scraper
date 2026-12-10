@@ -52,8 +52,9 @@ distributed-web-scraper/
 │   ├── extract.py          # make_document(): clean + recipe fields (embedded JSON-LD, else the blocks) + validation;
 │   │                       # ingredients and steps (method) sections; ISO and plain-text times to minutes
 │   ├── links.py            # extract_links() from HTML; link_kind(): content, pagination or skip; is_document()
-│   ├── queue.py            # claim() (30 s leases, per-host rate limit); finish() and retry() (LostJob if taken over;
-│   │                       # dead after 5 attempts); queue_links() within limits, none in incremental scrapes;
+│   ├── queue.py            # claim() (highest priority first; lease 30 s for a fetch, 120 s for a model job;
+│   │                       # per-host rate limit); enqueue() a model job; finish() and retry() (LostJob if taken
+│   │                       # over; dead after 5 attempts); queue_links() within limits, none in incremental scrapes;
 │   │                       # requeue_dead() for the dead-letter queue
 │   ├── retries.py          # outcome() of a status code (done/removed/retry/dead); retry_delay(): backoff, Retry-After
 │   ├── schema.py           # Pydantic models: Document (with content_hash), Recipe, Link, the five block types
@@ -64,10 +65,11 @@ distributed-web-scraper/
 │   │                       # save_version() (new version only on a new content hash, with tables, links and plain
 │   │                       # text for search), reject()
 │   ├── urls.py             # normalize(): one spelling per URL, plus the Wikibooks pagination-link rewrite
-│   └── worker.py           # the worker loop: claim, robots.txt check, fetch (plain or browser, per site), build
-│                           # the document; then in one
-│                           # transaction save fetch + version (or rejection), queue links, finish. Failures: retry or
-│                           # dead. Heartbeat every 5 s in the workers table. SIGTERM: finish the job, then exit
+│   └── worker.py           # the worker loop: claim a job, run_job() hands it to the handler for its kind
+│                           # (HANDLERS; unknown kind: dead). run_fetch(): robots.txt check, fetch (plain or browser,
+│                           # per site), build the document; then in one transaction save fetch + version (or
+│                           # rejection), queue links, finish. Failures: retry or dead. Heartbeat every 5 s in the
+│                           # workers table. SIGTERM: finish the job, then exit
 ├── specs/                  # Prompts for Claude to make substantial code changes (currently not tracked)
 ├── testserver/             # our own test site (Compose service testserver, port 8080), never a real site
 │   ├── __init__.py         # empty; marks testserver/ as a package

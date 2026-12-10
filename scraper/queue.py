@@ -6,8 +6,12 @@ and how often each host may be asked for a page (the domain_slots table).
 from urllib.parse import urlsplit
 
 from psycopg.rows import namedtuple_row
+from psycopg.types.json import Jsonb
 
-LEASE_SECONDS = 30  # a job not finished by then may be taken over by another worker
+# Seconds a job may run before another worker may take it over (its worker is presumed
+# dead). A page fetch has a 10 s timeout; a model call can take a minute.
+LEASES = {"fetch": 30}
+MODEL_LEASE = 120  # every kind not in LEASES
 MAX_ATTEMPTS = 5  # after this many claims a job that still fails is dead (the dead-letter queue)
 
 # A job is claimable if it is queued and its retry time (if any) has come, or if it
@@ -33,7 +37,8 @@ WHERE id IN (
 
 # Claiming takes three statements in one transaction, like time slots on a shared bus
 # with the database as the arbiter:
-#   1. PICK the oldest claimable job whose host is free now (next_slot_at has passed).
+#   1. PICK the claimable job with the highest priority, oldest first, whose host is
+#      free now (next_slot_at has passed).
 #      FOR UPDATE OF j, s locks both the job row and its host's row; SKIP LOCKED
 #      passes over rows another worker holds. So two workers claiming at the same
 #      moment never get the same job, and never book the same host twice: the second
@@ -41,10 +46,10 @@ WHERE id IN (
 #   2. BOOK the host's next slot: no worker may claim a job on it until then.
 #   3. TAKE the job: mark it as ours.
 PICK = f"""
-SELECT j.id, j.host
+SELECT j.id, j.host, j.kind
 FROM jobs j JOIN domain_slots s ON s.host = j.host
 WHERE {CLAIMABLE} AND s.next_slot_at <= now()
-ORDER BY j.id
+ORDER BY j.priority DESC, j.id
 LIMIT 1
 FOR UPDATE OF j, s SKIP LOCKED
 """
@@ -66,7 +71,7 @@ SET status      = 'running',
                        THEN 'worker lost (lease expired)'
                        ELSE last_error END
 WHERE id = %(id)s
-RETURNING id, url, attempts, scrape_id, site, host, depth
+RETURNING id, kind, payload, url, attempts, scrape_id, site, host, depth
 """
 
 # Seconds until the soonest host that has claimable jobs is free again (may be <= 0),
@@ -113,24 +118,40 @@ class LostJob(Exception):
     """Our lease expired and another worker now owns the job."""
 
 
-def claim(conn, worker_id, lease_seconds=LEASE_SECONDS):
+def claim(conn, worker_id):
     """Claim the next job and book its host's next slot, or return None if nothing
     is claimable right now (no jobs, or every host with jobs is busy).
 
-    The job comes back as a named tuple: job.id, job.url, job.attempts,
-    job.scrape_id, job.site, job.host, job.depth.
+    The job comes back as a named tuple: job.id, job.kind, job.payload, job.url,
+    job.attempts, job.scrape_id, job.site, job.host, job.depth. A model job's url,
+    scrape_id, site and depth are None.
     """
     with conn.transaction():  # all of it, or none
         conn.execute(REAP, (MAX_ATTEMPTS,))
         picked = conn.execute(PICK).fetchone()
         if picked is None:
             return None
-        job_id, host = picked
+        job_id, host, kind = picked
         conn.execute(BOOK, (host,))
+        lease = LEASES.get(kind, MODEL_LEASE)
         cur = conn.cursor(row_factory=namedtuple_row)
         return cur.execute(
-            TAKE, {"worker": worker_id, "lease": lease_seconds, "id": job_id}
+            TAKE, {"worker": worker_id, "lease": lease, "id": job_id}
         ).fetchone()
+
+
+def enqueue(conn, kind, host, payload=None, priority=0):
+    """Queue a model job (not a page fetch: those belong to a scrape, see queue_links).
+    Returns its id.
+
+    host: the pseudo-host whose rate limit it shares, e.g. "voyage:bulk"; it needs a
+    domain_slots row or the job is never claimed (create_tables adds the model hosts').
+    payload: what to work on, stored as JSON. priority: higher is claimed first.
+    """
+    return conn.execute(
+        "INSERT INTO jobs (kind, host, payload, priority) VALUES (%s, %s, %s, %s) RETURNING id",
+        (kind, host, None if payload is None else Jsonb(payload), priority),
+    ).fetchone()[0]
 
 
 def seconds_until_free(conn):

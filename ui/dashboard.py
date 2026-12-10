@@ -137,7 +137,7 @@ def dead_letter_queue(api):
         return
     for job in dead["jobs"]:
         url_col, error_col, retry_col = st.columns([4, 5, 1], vertical_alignment="center")
-        url_col.text(f"{job['id']}: {job['url']}")
+        url_col.text(f"{job['id']}: {job['url'] or job['kind']}")  # a model job has no URL
         error_col.caption(f"{job['attempts']} attempts, {when(job['finished_at'])}: "
                           f"{job['last_error']}")
         retry_col.button("Retry", key=f"retry-{job['id']}", on_click=retry, args=(api, job["id"]))

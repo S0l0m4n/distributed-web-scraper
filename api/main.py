@@ -473,9 +473,10 @@ def search(q: str = Query(min_length=1, description='words to find, e.g. lemon p
 
 class DeadJob(BaseModel):
     id: int
-    scrape_id: int
-    site: str
-    url: str
+    kind: str
+    scrape_id: int | None  # None for a model job (embed, extract, ...): no page, no scrape
+    site: str | None
+    url: str | None
     attempts: int
     last_error: str | None
     finished_at: datetime | None
@@ -493,7 +494,7 @@ def dead_jobs(limit: int = Query(50, ge=1, le=200), offset: int = Query(0, ge=0)
     """Admin: jobs that failed MAX_ATTEMPTS times, most recent first."""
     total = conn.execute("SELECT count(*) FROM jobs WHERE status = 'dead'").fetchone()[0]
     jobs = fetch_all(conn, """
-        SELECT id, scrape_id, site, url, attempts, last_error, finished_at
+        SELECT id, kind, scrape_id, site, url, attempts, last_error, finished_at
         FROM jobs WHERE status = 'dead'
         ORDER BY finished_at DESC NULLS LAST, id DESC LIMIT %s OFFSET %s""", (limit, offset))
     return {"total": total, "jobs": jobs}

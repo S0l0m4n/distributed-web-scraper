@@ -1,10 +1,11 @@
-"""Tests for the worker (scraper/worker.py): its heartbeat, against the test database,
-and how it spots an alias (another name for a page)."""
+"""Tests for the worker (scraper/worker.py): its heartbeat and how it runs a job of each
+kind, against the test database, and how it spots an alias (another name for a page)."""
 from pathlib import Path
 from types import SimpleNamespace
 
 from scraper.config import load_sites
-from scraper.worker import HEARTBEAT_EVERY, alias_of, heartbeat
+from scraper.queue import claim, enqueue
+from scraper.worker import HANDLERS, HEARTBEAT_EVERY, WORKER_ID, alias_of, heartbeat, run_job
 
 FIXTURES = Path(__file__).parent / "fixtures"
 WIKI = "https://en.wikibooks.org/wiki/"
@@ -25,6 +26,36 @@ def test_heartbeat_creates_the_row_then_updates_it_at_most_every_few_seconds(con
     heartbeat(conn, "w1", sent - HEARTBEAT_EVERY)  # pretend 5 s have passed
     [(_, later)] = last_seen(conn)
     assert later > first
+
+
+# --- running a job: the handler for its kind ---
+
+def claim_new_job(conn, kind):
+    conn.execute("INSERT INTO domain_slots (host, interval_s) VALUES ('local', 0)")
+    enqueue(conn, kind, "local")
+    return claim(conn, WORKER_ID)
+
+
+def job_state(conn, job_id):
+    return conn.execute(
+        "SELECT status, attempts, last_error FROM jobs WHERE id = %s", (job_id,)
+    ).fetchone()
+
+
+def test_a_job_of_a_kind_with_no_handler_is_dead_at_once(conn):
+    job = claim_new_job(conn, "nonsense")
+    run_job(conn, job, sites={})
+    assert job_state(conn, job.id) == ("dead", 1, "no handler for kind nonsense")
+
+
+def test_a_model_job_whose_handler_fails_is_queued_for_a_retry(conn, monkeypatch):
+    def fails(conn, job, sites):
+        raise RuntimeError("bad answer")
+
+    monkeypatch.setitem(HANDLERS, "chunk", fails)
+    job = claim_new_job(conn, "chunk")
+    run_job(conn, job, sites={})
+    assert job_state(conn, job.id) == ("queued", 1, "RuntimeError: bad answer")
 
 
 # --- aliases: a MediaWiki redirect answers 200 at its own URL with the real page's content ---

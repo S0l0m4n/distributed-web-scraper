@@ -357,3 +357,14 @@ def test_retrying_a_job_that_is_not_dead_is_404(client, conn, admin):
                           (sid,)).fetchone()[0]  # queued
     assert client.post(f"/dlq/{job_id}/retry", headers=admin).status_code == 404
     assert client.post("/dlq/999/retry", headers=admin).status_code == 404
+
+
+def test_a_dead_model_job_is_listed_by_its_kind_without_a_url_and_can_be_retried(
+        client, conn, admin):
+    job_id = conn.execute(
+        "INSERT INTO jobs (kind, host, status, attempts, last_error)"
+        " VALUES ('embed', 'voyage:bulk', 'dead', 5, 'HTTP 500') RETURNING id").fetchone()[0]
+
+    [job] = client.get("/dlq", headers=admin).json()["jobs"]
+    assert (job["id"], job["kind"], job["url"], job["scrape_id"]) == (job_id, "embed", None, None)
+    assert client.post(f"/dlq/{job_id}/retry", headers=admin).json()["status"] == "queued"

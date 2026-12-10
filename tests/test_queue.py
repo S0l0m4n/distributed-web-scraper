@@ -9,6 +9,7 @@ from scraper.queue import (
     MAX_ATTEMPTS,
     LostJob,
     claim,
+    enqueue,
     finish,
     queue_links,
     queue_redirect,
@@ -203,6 +204,55 @@ def test_a_host_being_booked_is_skipped(conn, conn2):
         conn.execute("SELECT 1 FROM domain_slots WHERE host = 'a' FOR UPDATE")
         job = claim(conn2, "w2")
     assert job.url == "http://b/1"  # skipped host a without waiting
+
+
+# --- model jobs: no page, a JSON payload, a pseudo-host's rate limit ---
+
+def model_job(conn, kind="embed", host="voyage:bulk", payload=None, priority=0):
+    """Queue a model job on `host`, with a slot row with interval 0 (no rate limit)."""
+    conn.execute(
+        "INSERT INTO domain_slots (host, interval_s) VALUES (%s, 0) ON CONFLICT DO NOTHING",
+        (host,),
+    )
+    return enqueue(conn, kind, host, payload, priority)
+
+
+def lease_seconds(conn, job_id):
+    return conn.execute(
+        "SELECT EXTRACT(EPOCH FROM lease_until - claimed_at) FROM jobs WHERE id = %s", (job_id,)
+    ).fetchone()[0]
+
+
+def test_a_higher_priority_job_is_claimed_before_an_older_one(conn):
+    add_jobs(conn, "http://a/1")
+    urgent = model_job(conn, "embed_query", "voyage:interactive", priority=10)
+    assert claim(conn, "w1").id == urgent
+    assert claim(conn, "w1").url == "http://a/1"
+
+
+def test_a_model_job_gets_a_longer_lease_than_a_fetch(conn):
+    add_jobs(conn, "http://a/1")
+    model_job(conn)
+    fetch, model = claim(conn, "w1"), claim(conn, "w1")
+    assert (fetch.kind, lease_seconds(conn, fetch.id)) == ("fetch", 30)
+    assert (model.kind, lease_seconds(conn, model.id)) == ("embed", 120)
+
+
+def test_a_throttled_model_job_pauses_its_pseudo_host_and_ends_dead(conn):
+    job_id = model_job(conn, payload={"chunk_ids": [1, 2]})
+    job = claim(conn, "w1")
+    assert (job.id, job.payload, job.url, job.scrape_id, job.depth) == (
+        job_id, {"chunk_ids": [1, 2]}, None, None, None)
+    retry(conn, job, "w1", "HTTP 429", 60, pause_host=True)
+    model_job(conn)
+    assert claim(conn, "w2") is None  # the new job is ready, but voyage:bulk is paused
+
+    conn.execute("UPDATE domain_slots SET next_slot_at = now()")  # pretend 60 s passed
+    conn.execute("UPDATE jobs SET run_after = now(), attempts = %s WHERE id = %s",
+                 (MAX_ATTEMPTS - 1, job_id))
+    job = claim(conn, "w2")
+    assert retry(conn, job, "w2", "HTTP 429", 60) == "dead"
+    assert job_row(conn, job_id) == ("dead", MAX_ATTEMPTS, "HTTP 429")
 
 
 # --- queue_links: child jobs within the scrape's limits ---
