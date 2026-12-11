@@ -48,7 +48,8 @@ distributed-web-scraper/
 │   └── results/            # one JSON per run: answers, citations, retrieved URLs, verdicts;
 │                           # rag_<setting>.json final, *_before*.json the runs before the fixes
 ├── graph/
-│   └── ontology.md         # the knowledge graph's 5 node and 8 edge types, identity rules, provenance
+│   ├── ontology.md         # the knowledge graph's 5 node and 9 edge types, entity resolution, provenance
+│   └── merge_check.csv     # 20 resolutions (rules 2 and 3) marked by hand: same thing or not
 ├── scraper/                # our Python package; run modules from the repo root with `python -m scraper.<module>`
 │   ├── __init__.py         # empty; marks scraper/ as a package
 │   ├── answer.py           # cited answers: ask() runs the embed_query job, then the answer job (top 8 chunks to the
@@ -79,7 +80,10 @@ distributed-web-scraper/
 │   │                       # (prompts/extract.md); each edge checked (types, ends, span in chunk), rejects logged;
 │   │                       # nodes keyed by normalised name, evidence per chunk; replies cached by text hash;
 │   │                       # `python -m scraper.kg_extract [--questions 17-25] [--limit N]` queues them,
-│   │                       # once per prompt version; `--rebuild` stores the graph again from the cache
+│   │                       # once per prompt version; `--rebuild [--check]` stores the graph again from the
+│   │                       # cache, then resolves entities
+│   ├── kg_resolve.py       # entity resolution: rule 2 links pages to the pages they link (REFERS_TO edges), rule 3
+│   │                       # merges word-order variants; `--check` on the rebuild writes graph/merge_check.csv
 │   ├── links.py            # extract_links() from HTML; link_kind(): content, pagination or skip; is_document()
 │   ├── models.py           # embed() (Voyage, plain HTTP) and complete() (Anthropic, structured outputs); every
 │   │                       # call logged in model_calls with tokens, cost and duration; provider errors become

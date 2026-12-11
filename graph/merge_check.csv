@@ -1,0 +1,31 @@
+rule,name,joined to,note,same thing? (y/n)
+3 merge,all-purpose flour,All purpose flour,Ingredient,y
+3 merge,Parmigiano-Reggiano,Parmigiano Reggiano,Ingredient,y
+3 merge,high-speed blender,high speed blender,Equipment,y
+3 merge,Middle Eastern Cuisine,Middle-Eastern,Cuisine,y
+3 merge,non-stick frying pan,non stick frying pan,Equipment,y
+3 merge,black-eyed peas,Black Eyed Peas,Ingredient,y
+3 merge,frying pan,frying-pan,Equipment,y
+3 merge,Goats Cheese,goat cheese,Ingredient,y
+3 merge,flat leave parsley,flat-leave parsley,Ingredient,y
+3 merge,cow's milk,cow’s milk,Ingredient,y
+2 link,food colouring,food coloring,on Ashoka Halwa (Mung Bean Pudding),y
+2 link,mortar,Mortar and pestle,on Almond Gambols,y
+2 link,minced,Knife Skills,on Snails with Garlic Butter (Escargots à la Bourguignonne),n
+2 link,smoked fish,Fish,on Achicha Ji,n
+2 link,Cookbook:Atyever Soup,Atyever Soup,on Dryfish,y
+2 link,amchur,Amchoor,on mango,y
+2 link,cake,Category:Recipes for cake,on 1-2-3-4 Cake,y
+2 link,India,Cuisine of India,on Nutmeg,n
+2 link,roll it out,dough,on Bacon and Egg Pie,n
+2 link,pot,Cookware,on Atkilt Wat (Ethiopian Cabbage and Potato Stew),n
+1 exact,Pistachio,pistachios,Ingredient,y
+1 exact,Gruyere,Gruyère,Ingredient,y
+1 exact,Cheeses,cheese,Ingredient,y
+1 exact,Green Chilli,green chillies,Ingredient,y
+1 exact,Leek,leeks,Ingredient,y
+1 exact,Aji amarillo,ají amarillo,Ingredient,y
+1 exact,yeast cake,Yeast cakes,Ingredient,y
+1 exact,round baking form,round baking forms,Equipment,y
+1 exact,crabs,Crab,Ingredient,y
+1 exact,Oyster,oysters,Ingredient,y

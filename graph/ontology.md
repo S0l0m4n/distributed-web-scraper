@@ -32,12 +32,23 @@ Extraction may use only these types. An edge whose type, or whose ends' types, i
 | USES_TECHNIQUE | Recipe → Technique | — | the method uses the technique (cooked to the hard crack stage) | 19 |
 | USES_EQUIPMENT | Recipe → Equipment | — | the method needs the equipment (melted in a double boiler) | 20 |
 | FROM_CUISINE | Recipe → Cuisine | — | the page places the recipe in a cuisine ("Beef · Filipino") | 26 |
+| REFERS_TO | a page's node → another page's node | — | the page links to the other page, the link's words kept as evidence (Ager Soup → Iru, "nune (locust bean cake)"); from Phase 1's links, not the LLM (see Entity resolution) | 17, 19, 21, 22 |
 
 Direction matters and is fixed by the table: in "agar can be used as a gelatin substitute", agar is the edge's source (agar SUBSTITUTE_FOR gelatin). A question asking the other way ("what replaces gelatin?") walks the edge backwards; the graph doesn't store a second, reversed edge.
 
 ## Provenance
 
 Every node and edge records where it was found: the chunk, the document version, the source URL and a span, the words of the chunk that support it, copied exactly. A span not found in its chunk rejects the node or edge, as a citation's quote must be found in its source. One edge can have many pieces of evidence (several pages saying the same thing); it is removed only when the last one is gone, when the page versions behind it are replaced.
+
+## Entity resolution
+
+Three rules join names for the same thing (`scraper/kg_resolve.py`):
+
+1. **Exact:** the same type and normalised name are one node (lower case, accents, parenthesised notes, amounts and plurals removed). Every name used is kept as an alias.
+2. **Link:** a page's node REFERS_TO the node of each page it links to, following redirects, with the link's words as evidence. This is an edge, not a merge: Wikibooks links a word to the nearest general page ("Powdered sugar" → Sugar, "evaporated milk" → Condensed Milk), so a link says "see", not "is". It joins pages, not mentions: a mention's node is shared by every page ("chili"), while a link is one page's, so linking the mention would say every chili is aji amarillo.
+3. **Loose:** within a type, recipes excepted, names that differ only in punctuation, spacing or plurals ("Stir-fry" and "stir fry"), or as an inverted list ("chili, aji amarillo" and "aji amarillo chili"), are one node, and a cuisine's "cuisine" and "cooking" are dropped ("Nigerian Cuisine" is "Nigerian"). Other word orders stay apart: "milk chocolate" isn't "chocolate milk". These nodes are merged; the one with a page of its own is kept.
+
+A Recipe and an Ingredient with the same name (a recipe's own mayonnaise, the Mayonnaise page) stay apart: rules 1 and 3 work within a type.
 
 ## What comes from Phase 1, and what from the LLM
 

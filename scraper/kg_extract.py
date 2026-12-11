@@ -22,7 +22,8 @@ Run from the repo root:
   python -m scraper.kg_extract --questions 17-25   chunks of those questions' pages (a trial)
   python -m scraper.kg_extract --limit N           at most N jobs
   python -m scraper.kg_extract                     every current large chunk not yet queued
-  python -m scraper.kg_extract --rebuild           the graph again from the cache: no model calls
+  python -m scraper.kg_extract --rebuild           the graph again from the cache: no model calls,
+                                                   then entity resolution (scraper/kg_resolve.py)
 """
 import argparse
 import hashlib
@@ -413,13 +414,27 @@ def main():
     parser.add_argument("--questions", help="only the pages of these questions, e.g. 17-25")
     parser.add_argument("--limit", type=int, help="queue at most N jobs")
     parser.add_argument("--rebuild", action="store_true",
-                        help="empty the graph and store it again from the cache (no model calls)")
+                        help="empty the graph and store it again from the cache (no model calls),"
+                             " then resolve entities (scraper/kg_resolve.py)")
+    parser.add_argument("--check", action="store_true",
+                        help="with --rebuild: write graph/merge_check.csv, 20 rows to mark")
     args = parser.parse_args()
     with connect() as conn:
         create_tables(conn)
         if args.rebuild:
-            chunks, stored, rejected = rebuild(conn)
-            print(f"rebuilt from {chunks} cached replies: {stored} edges, {rejected} rejected")
+            from scraper.kg_resolve import (  # it imports this module
+                resolve,
+                rule_1_rows,
+                write_merge_check,
+            )
+            with conn.transaction():  # one transaction: the graph is never seen half-built
+                chunks, stored, rejected = rebuild(conn)
+                merges, links = resolve(conn)
+            print(f"rebuilt from {chunks} cached replies: {stored} edges, {rejected} rejected;"
+                  f" {len(merges)} merges, {len(links)} REFERS_TO edges")
+            if args.check:
+                rows = write_merge_check(merges, links, rule_1_rows(conn))
+                print(f"wrote {rows} rows to graph/merge_check.csv")
             return
         urls = question_urls(args.questions) if args.questions else None
         print(f"queued {queue_missing(conn, urls, args.limit)} extract jobs")
