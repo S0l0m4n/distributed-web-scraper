@@ -86,7 +86,8 @@ distributed-web-scraper/
 │   │                       # cache, then resolves entities
 │   ├── graph_retrieve.py   # graph mode's retrieval: question words matched to nodes, a 2-hop walk that doesn't
 │   │                       # cross hubs, evidence chunks ranked by distance + hops; facts for the prompt
-│   ├── graph_view.py       # graph nodes by name, and the subgraph around one with each edge's sources (API, UI)
+│   ├── graph_view.py       # graph nodes by name, and the subgraph around one with each edge's sources (API, UI);
+│   │                       # `python -m scraper.graph_view "name" [--sources]` prints a node's edges
 │   ├── kg_resolve.py       # entity resolution: rule 2 links pages to the pages they link (REFERS_TO edges), rule 3
 │   │                       # merges word-order variants; `--check` on the rebuild writes graph/merge_check.csv
 │   ├── links.py            # extract_links() from HTML; link_kind(): content, pagination or skip; is_document()

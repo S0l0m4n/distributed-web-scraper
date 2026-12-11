@@ -1,9 +1,16 @@
 """Looking at the knowledge graph: find a node by name, and the subgraph around it with the
 pages that state each edge. For the API's graph endpoints and the UI's Graph page; answering
 questions from the graph is scraper/graph_retrieve.py.
+
+Run from the repo root, to see a node's edges:
+  python -m scraper.graph_view "teriyaki sauce"             the best match for the name
+  python -m scraper.graph_view "teriyaki sauce" --sources   also the pages and their words
 """
+import argparse
+
 from psycopg.rows import dict_row
 
+from scraper.db import connect
 from scraper.graph_retrieve import walk
 from scraper.kg_extract import normalise_name
 
@@ -76,3 +83,31 @@ def neighborhood(conn, node_id, depth=1, limit=None):
             by_id[row.pop("edge_id")]["evidence"].append(row)
     return {"total": len(near), "nodes": [nodes[n] | {"hop": hops[n]} for n in kept],
             "edges": edges}
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Show the edges of a knowledge graph node.")
+    parser.add_argument("name", help="the node's name, or part of it")
+    parser.add_argument("--sources", action="store_true",
+                        help="also the pages that state each edge, and their words")
+    args = parser.parse_args()
+    with connect() as conn:
+        matches = find_nodes(conn, args.name)
+        if not matches:
+            parser.exit(1, f"no node has {args.name!r} in its name\n")
+        node, *others = matches
+        found = neighborhood(conn, node["id"])
+    count = len(found["edges"])
+    print(f"{node['name']} ({node['type']}, id {node['id']}): {count} edge{'s' * (count != 1)}")
+    names = {n["id"]: n["name"] for n in found["nodes"]}
+    for e in sorted(found["edges"], key=lambda e: (e["type"], names[e["from"]], names[e["to"]])):
+        amount = f" ({e['amount']})" if e["amount"] else ""
+        print(f"  {names[e['from']]} {e['type']} {names[e['to']]}{amount}")
+        for source in e["evidence"] if args.sources else []:
+            print(f"      {source['url']}: \"{' '.join(source['span'].split())}\"")
+    if others:
+        print("Other matches: " + ", ".join(f"{n['name']} ({n['type']})" for n in others))
+
+
+if __name__ == "__main__":
+    main()
