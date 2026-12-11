@@ -19,7 +19,14 @@ from scraper.config import USER_AGENT, load_sites
 from scraper.db import connect, create_tables
 from scraper.embed import queue_version_embeds, save_vectors, uncached
 from scraper.extract import make_document, rejection_reason
-from scraper.kg_extract import extract, queue_version_extracts, save_reply, store_graph
+from scraper.kg_extract import (
+    drop_old_evidence,
+    extract,
+    queue_version_extracts,
+    replaced,
+    save_reply,
+    store_graph,
+)
 from scraper.links import canonical_url, extract_links, is_document, link_kind
 from scraper.models import Permanent, RateLimited, Temporary, embed, llm_client
 from scraper.queue import (
@@ -219,15 +226,17 @@ def run_fetch(conn, job, sites):
 def run_chunk(conn, job, sites):
     """A chunk job: cut one document version into chunks, in both sizes, store them, and
     queue embed jobs for the ones whose text isn't embedded yet, and an extract job for
-    each large chunk (graph extraction)."""
+    each large chunk (graph extraction). The graph rows of the page's older versions go
+    first: the new chunks' extract jobs store the page's graph again."""
     version_id = job.payload["version_id"]
-    with conn.transaction():  # the chunks, their jobs and the job's end, or none
+    with conn.transaction():  # the chunks, the cleanup, their jobs and the job's end, or none
         added = store_chunks(conn, version_id)
+        _, edges, nodes = drop_old_evidence(conn, version_id)
         queued = queue_version_embeds(conn, version_id)
         extracts = queue_version_extracts(conn, version_id)
         finish(conn, job.id, WORKER_ID, "done")
-    print(f"[{WORKER_ID}] job {job.id}: {added} chunks stored, {queued} embed jobs and"
-          f" {extracts} extract jobs queued")
+    print(f"[{WORKER_ID}] job {job.id}: {added} chunks stored, {edges} edges and {nodes} nodes"
+          f" of older versions deleted, {queued} embed jobs and {extracts} extract jobs queued")
 
 
 def run_embed(conn, job, sites):
@@ -273,11 +282,20 @@ def run_extract(conn, job, sites):
     """An extract job: one chunk's nodes and edges for the knowledge graph
     (scraper/kg_extract.py). The model is asked outside a transaction (or not at all, if
     the text's reply is cached); the reply, the graph rows and the job's end are saved
-    together."""
-    chunk, reply, from_cache = extract(conn, job.payload["chunk_id"], job.id)
+    together. A chunk of a page version already replaced stores nothing: its page's
+    newer version has deleted that version's graph rows."""
+    chunk_id = job.payload["chunk_id"]
+    chunk = reply = from_cache = None
+    if not replaced(conn, chunk_id):  # no model call for a version already replaced
+        chunk, reply, from_cache = extract(conn, chunk_id, job.id)
     with conn.transaction():
-        if not from_cache:
-            save_reply(conn, chunk, reply)
+        if reply is not None and not from_cache:
+            save_reply(conn, chunk, reply)  # paid for: kept even if the version was replaced
+        # Asked again with the page locked: a new version may have come while the model worked.
+        if reply is None or replaced(conn, chunk_id, lock=True):
+            finish(conn, job.id, WORKER_ID, "skipped", "old version")
+            print(f"[{WORKER_ID}] job {job.id}: skipped, the page has a newer version")
+            return
         stored, rejected = store_graph(conn, chunk, reply, job.id)
         finish(conn, job.id, WORKER_ID, "done")
     print(f"[{WORKER_ID}] job {job.id}: {stored} edges stored, {rejected} rejected"

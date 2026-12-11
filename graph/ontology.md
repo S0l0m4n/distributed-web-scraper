@@ -57,7 +57,7 @@ A Recipe and an Ingredient with the same name (a recipe's own mayonnaise, the Ma
 | Recipe nodes and their properties | Phase 1 fields | already extracted by selectors (the brief asks us to reuse them) |
 | A reference page's own node (name, URL) | Phase 1 title and URL | the type still comes from extraction |
 | Every edge, and the Ingredient, Technique, Equipment and Cuisine nodes they reach | LLM, per chunk | only free text says what a recipe uses or what replaces what |
-| FROM_CUISINE | LLM | Phase 1's `cuisine` field is empty for Wikibooks and TheMealDB, and for Life & Lemons it holds diet labels ("High protein breakfast", "gluten-free baking"), not cuisines |
+| FROM_CUISINE | LLM | Phase 1's `cuisine` field is empty for Wikibooks and TheMealDB. For Life & Lemons it is filled on 254 recipes, but only about half (131) hold a cuisine alone ("Italian", "German-inspired"); the rest are diet labels or kinds of dish ("Gluten-free baking", "Smoothies"), some mixed with a cuisine ("American, gluten-free baking"). The LLM reads the same value in the recipe-facts chunk and keeps only the cuisines. |
 
 Phase 1's `ingredients` field holds the raw lines ("250 gr. of beetroot, pre-cooked"). The same lines are in the chunks, so the LLM reads them there, with the rest of the section around them; the field isn't parsed separately.
 

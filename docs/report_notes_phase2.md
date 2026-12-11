@@ -34,7 +34,7 @@ Question 26 needs a Cuisine node type and a FROM_CUISINE edge (Recipe → Cuisin
 
 ## Known gap: TheMealDB category and cuisine fields are empty
 
-The Phase 1 extractor leaves the structured `category` and `cuisine` fields empty for TheMealDB (and Wikibooks), although TheMealDB's JSON has them and each page shows them as text. Filling them would let cuisine edges be built straight from the fields, with no LLM. We left it: LLM extraction covers it, and the fix would change tested Phase 1 code. Revisit if extraction misses the cuisine line on some pages. Checked when writing the ontology: the field is filled only for Life & Lemons, and there it holds diet labels ("High protein breakfast", "gluten-free baking"), not cuisines. So FROM_CUISINE comes from the LLM on every site, and the field isn't used.
+The Phase 1 extractor leaves the structured `category` and `cuisine` fields empty for TheMealDB (and Wikibooks), although TheMealDB's JSON has them and each page shows them as text. Filling them would let cuisine edges be built straight from the fields, with no LLM. We left it: LLM extraction covers it, and the fix would change tested Phase 1 code. Revisit if extraction misses the cuisine line on some pages. Checked when writing the ontology: the field is filled only for Life & Lemons, and there only about half its values (131 of 254) are a cuisine alone ("Italian", "German-inspired"); the rest are diet labels or kinds of dish ("Gluten-free baking", "Smoothies"), some mixed with a cuisine ("American, gluten-free baking"). So FROM_CUISINE comes from the LLM on every site, and the field isn't used.
 
 ## Evaluation: how the unanswerable questions were chosen
 
@@ -288,3 +288,22 @@ The last row was reached in steps, each fixing a miss seen in the data: a named 
 
 **Deviations from the plan.** No pg_trgm: exact matching found every question's entities, and fuzzy matching adds seeds, which is where the noise comes from. Hybrid chunks' nodes aren't used as seeds: hybrid's chunks fill empty slots instead. 2 hops, not 3. Graph mode always uses the large chunks, the ones the graph was built from.
 
+## Updates
+
+**A new page version replaces its graph rows** (`kg_extract.drop_old_evidence`, called by the chunk job). In the transaction that stores the new version's chunks and queues their extract jobs, the page's evidence from older versions is deleted, then the edges left with no evidence, then the nodes left with no evidence and no edges. Evidence works as a reference count: an edge another page also states (`USES onion`) keeps that page's evidence and stays, and a shared node (Beef) stays while any recipe uses it. Unchanged text is re-extracted from the cache at no cost. Only rows the page had a hand in are looked at, never the whole graph.
+
+**Deviation from the brief's wording:** a node is deleted only when it has no evidence *and* no edges. Another page's REFERS_TO edge to it has its evidence on that other page, and deleting the node would delete the edge with it (`ON DELETE CASCADE`), with nothing to put it back.
+
+**A queued job for an old version stores nothing.** An extract job whose chunk belongs to a replaced version finishes as `skipped` ("old version") without calling the model; otherwise a job still in the `anthropic:bulk` backlog when the new version arrives would bring back the evidence the cleanup had just deleted. It is checked again after the model call, with the page row locked (`FOR SHARE`, against the cleanup's `FOR UPDATE`), so a new version arriving while the model works is caught too.
+
+**Trade-offs.** Between the chunk job and its extract jobs the page has no edges for a few seconds, and edges it keeps (onions, stock) come back as new rows with new ids; pruning only after a version's last extract job would avoid both, at the cost of a "last job" check. A new version's own REFERS_TO links, and rule-3 merges of names new to the graph, appear only when entity resolution runs (`python -m scraper.kg_resolve`), as for any page added after a rebuild.
+
+**Shown on the test stew** (`USES` edges from the stew's node, with the page versions holding their evidence):
+
+| Stew page | Edges | Evidence held by |
+|---|---|---|
+| v4 (lamb), before | lamb, onions, stock | v4 |
+| v5 (beef), after a reset and an incremental scrape | Beef, onions, stock | v5 |
+| v6 (lamb), after the edit and another scrape | lamb, onions, stock | v6 |
+
+After each scrape only the newest version held evidence (12 rows: nodes and edges), and the Beef node, which 86 edges from other pages still reach, stayed while the stew's edge to it came and went. v5's beef text cost 3 extraction calls, its first time under the current prompt; v6's lamb text, word for word v4's, came from the cache with no call. Asked in graph mode with `site=testfaults` ("What meat goes in the test stew?"), the answer was "Lamb goes in the test stew. [1]", citing the stew page.

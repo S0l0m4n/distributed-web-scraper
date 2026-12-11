@@ -18,6 +18,11 @@ the same text, in another page version or a re-run, is never sent again. Each jo
 the prompt version it was queued for, and a chunk counts as queued only for that version:
 after a prompt or settings change, the commands below queue every chunk again by themselves.
 
+Updates: when a page gets a new version, its chunk job deletes the older versions' evidence,
+then the edges and nodes left with none (drop_old_evidence), and queues extraction of the
+new chunks; unchanged text comes from the cache. An extract job for a version already
+replaced stores nothing (replaced), so a job still queued can't bring old evidence back.
+
 Run from the repo root:
   python -m scraper.kg_extract --questions 17-25   chunks of those questions' pages (a trial)
   python -m scraper.kg_extract --limit N           at most N jobs
@@ -328,6 +333,68 @@ def store_graph(conn, chunk, reply, job_id=None):
         save_evidence(conn, chunk, edge.span, edge_id=edge_id)
         stored += 1
     return stored, rejected
+
+
+# --- updates: a page's new version replaces the old one's graph rows ---
+
+# The page row is the lock that orders a chunk job's cleanup (FOR UPDATE) against an
+# extract job of the same page (FOR SHARE, in replaced): whichever comes second sees the
+# first one's work, so old evidence is never stored after the cleanup has run.
+LOCK_PAGE = "SELECT 1 FROM pages WHERE id = %s FOR UPDATE"
+OLD_EVIDENCE = """
+DELETE FROM kg_evidence WHERE document_id = %s AND document_version < %s
+RETURNING node_id, edge_id
+"""
+ORPHAN_EDGES = """
+DELETE FROM kg_edge e WHERE e.id = ANY(%s)
+  AND NOT EXISTS (SELECT 1 FROM kg_evidence v WHERE v.edge_id = e.id)
+RETURNING src_id, dst_id
+"""
+# A node is kept while an edge still touches it: another page's REFERS_TO edge has its
+# evidence on that other page, and deleting the node would delete the edge with it (CASCADE).
+ORPHAN_NODES = """
+DELETE FROM kg_node n WHERE n.id = ANY(%s)
+  AND NOT EXISTS (SELECT 1 FROM kg_evidence v WHERE v.node_id = n.id)
+  AND NOT EXISTS (SELECT 1 FROM kg_edge e WHERE e.src_id = n.id OR e.dst_id = n.id)
+"""
+
+
+def drop_old_evidence(conn, version_id):
+    """Delete the evidence of the page's versions before this one, then the edges left
+    with no evidence, then those edges' ends and the other nodes that lost evidence, if
+    nothing holds them any more. Only rows the page had a hand in are looked at; an edge
+    another page also states keeps that page's evidence and stays. Returns (evidence rows,
+    edges, nodes) deleted."""
+    page_id, version = conn.execute(
+        "SELECT page_id, version FROM document_versions WHERE id = %s", (version_id,)).fetchone()
+    conn.execute(LOCK_PAGE, (page_id,))
+    gone = conn.execute(OLD_EVIDENCE, (page_id, version)).fetchall()
+    edge_ids = sorted({edge for _, edge in gone if edge is not None})
+    node_ids = {node for node, _ in gone if node is not None}
+    ends = conn.execute(ORPHAN_EDGES, (edge_ids,)).fetchall() if edge_ids else []
+    node_ids |= {node for pair in ends for node in pair}
+    nodes = conn.execute(ORPHAN_NODES, (sorted(node_ids),)).rowcount if node_ids else 0
+    return len(gone), len(ends), nodes
+
+
+REPLACED = """
+SELECT EXISTS (SELECT 1 FROM document_versions v
+               WHERE v.page_id = c.page_id AND v.version > c.document_version)
+FROM chunks c WHERE c.id = %s
+"""
+LOCK_CHUNK_PAGE = """
+SELECT 1 FROM pages p JOIN chunks c ON c.page_id = p.id WHERE c.id = %s FOR SHARE OF p
+"""
+
+
+def replaced(conn, chunk_id, lock=False):
+    """True if the chunk's page has a newer version than the chunk's. With lock (inside
+    the transaction that stores the graph), the page row is held until it commits, so a
+    new version's cleanup (drop_old_evidence) waits for it rather than running in between."""
+    if lock:
+        conn.execute(LOCK_CHUNK_PAGE, (chunk_id,))
+    row = conn.execute(REPLACED, (chunk_id,)).fetchone()
+    return row is not None and row[0]  # no chunk: False, and extract() says so
 
 
 # --- rebuilding from the cache ---

@@ -5,7 +5,13 @@ from datetime import datetime, timezone
 import pytest
 
 from scraper import kg_extract, models
-from scraper.kg_extract import normalise_name, queue_extracts, queue_missing, rebuild
+from scraper.kg_extract import (
+    drop_old_evidence,
+    normalise_name,
+    queue_extracts,
+    queue_missing,
+    rebuild,
+)
 from scraper.queue import claim
 from scraper.store import save_fetch
 from scraper.worker import WORKER_ID, run_job
@@ -177,10 +183,10 @@ def test_a_recipe_named_in_another_page_reaches_its_own_pages_node(conn, claude)
 
 
 def test_the_same_text_is_sent_to_the_model_once(conn, claude):
-    first = page(conn, TERIYAKI, "Teriyaki Sauce", TERIYAKI_TEXT)
-    second = page(conn, TERIYAKI, "Teriyaki Sauce", TERIYAKI_TEXT)  # version 2, same text
     reply(claude, USES_MIRIN)
-    extract(conn, first, second)
+    # Each version extracted while it is current: a replaced version's job stores nothing.
+    extract(conn, page(conn, TERIYAKI, "Teriyaki Sauce", TERIYAKI_TEXT))
+    extract(conn, page(conn, TERIYAKI, "Teriyaki Sauce", TERIYAKI_TEXT))  # version 2, same text
 
     assert len(claude.sent) == 1
     assert rows(conn, "SELECT count(*) FROM extraction_cache") == [(1,)]
@@ -234,3 +240,42 @@ def test_an_empty_span_and_a_type_name_as_a_name_are_rejected(conn, claude):
     assert sorted(rows(conn, "SELECT reason FROM extraction_rejects")) == [
         ("empty name",), ("empty span",)]
 
+
+
+STEW = "http://testserver:8080/recipes/test-stew"
+
+
+def test_a_new_version_replaces_the_old_versions_edges_and_the_nodes_left_with_none(
+        conn, claude):
+    goulash = page(conn, "https://x.org/goulash", "Goulash", "Goulash\n500 g beef")
+    reply(claude, edge("USES", "Goulash", "Recipe", "beef", "Ingredient", "500 g beef"))
+    extract(conn, goulash)  # another page uses beef: the Beef node must stay
+    reply(claude, edge("USES", "Test stew", "Recipe", "beef", "Ingredient", "500 g beef"),
+          edge("USES_EQUIPMENT", "Test stew", "Recipe", "pot", "Equipment", "in a pot"))
+    extract(conn, page(conn, STEW, "Test stew", "Test stew\n500 g beef, in a pot"))
+
+    lamb = page(conn, STEW, "Test stew", "Test stew\n500 g lamb")  # version 2
+    version_id = rows(conn, "SELECT version_id FROM chunks WHERE id = %s", lamb)[0][0]
+    drop_old_evidence(conn, version_id)
+    reply(claude, edge("USES", "Test stew", "Recipe", "lamb", "Ingredient", "500 g lamb"))
+    extract(conn, lamb)
+
+    assert rows(conn, "SELECT e.type, s.name, d.name FROM kg_edge e"
+                      " JOIN kg_node s ON s.id = e.src_id JOIN kg_node d ON d.id = e.dst_id"
+                      " ORDER BY 2, 3") == [("USES", "Goulash", "beef"),
+                                             ("USES", "Test stew", "lamb")]
+    assert {name for (name,) in rows(conn, "SELECT name FROM kg_node")} == {
+        "Goulash", "Test stew", "beef", "lamb"}  # the pot went with its edge
+    assert rows(conn, "SELECT DISTINCT document_version FROM kg_evidence"
+                      " WHERE source_url = %s", STEW) == [(2,)]
+
+
+def test_an_extract_job_for_a_replaced_version_is_skipped_without_the_model(conn, claude):
+    old = page(conn, STEW, "Test stew", "Test stew\n500 g beef")
+    page(conn, STEW, "Test stew", "Test stew\n500 g lamb")  # version 2 replaces it
+    reply(claude, edge("USES", "Test stew", "Recipe", "beef", "Ingredient", "500 g beef"))
+    extract(conn, old)
+
+    assert rows(conn, "SELECT status, last_error FROM jobs") == [("skipped", "old version")]
+    assert claude.sent == []
+    assert rows(conn, "SELECT count(*) FROM kg_evidence") == [(0,)]
