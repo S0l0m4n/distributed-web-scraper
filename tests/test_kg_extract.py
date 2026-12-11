@@ -222,3 +222,15 @@ def test_a_rebuild_applies_the_current_checks_to_the_cached_replies_without_the_
     assert rows(conn, "SELECT reason FROM extraction_rejects") == [("a stricter check",)]
     assert len(claude.sent) == 1  # only the first extraction asked the model
 
+
+def test_an_empty_span_and_a_type_name_as_a_name_are_rejected(conn, claude):
+    chunk_id = page(conn, TERIYAKI, "Teriyaki Sauce", TERIYAKI_TEXT)
+    reply(claude,
+          edge("USES", "Teriyaki Sauce", "Recipe", "mirin", "Ingredient", ""),
+          edge("USES", "Teriyaki Sauce", "Recipe", "Ingredient", "Ingredient", "mirin"))
+    extract(conn, chunk_id)
+
+    assert rows(conn, "SELECT count(*) FROM kg_edge") == [(0,)]
+    assert sorted(rows(conn, "SELECT reason FROM extraction_rejects")) == [
+        ("empty name",), ("empty span",)]
+

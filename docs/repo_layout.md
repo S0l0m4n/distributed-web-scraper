@@ -78,7 +78,8 @@ distributed-web-scraper/
 │   ├── kg_extract.py       # graph extraction: extract jobs (one per large chunk) ask the LLM for ontology edges
 │   │                       # (prompts/extract.md); each edge checked (types, ends, span in chunk), rejects logged;
 │   │                       # nodes keyed by normalised name, evidence per chunk; replies cached by text hash;
-│   │                       # `python -m scraper.kg_extract [--questions 17-25] [--limit N]` queues them
+│   │                       # `python -m scraper.kg_extract [--questions 17-25] [--limit N]` queues them,
+│   │                       # once per prompt version; `--rebuild` stores the graph again from the cache
 │   ├── links.py            # extract_links() from HTML; link_kind(): content, pagination or skip; is_document()
 │   ├── models.py           # embed() (Voyage, plain HTTP) and complete() (Anthropic, structured outputs); every
 │   │                       # call logged in model_calls with tokens, cost and duration; provider errors become

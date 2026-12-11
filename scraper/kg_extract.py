@@ -220,8 +220,9 @@ def save_reply(conn, chunk, reply):
 
 # --- checking and storing ---
 
-# Names the model writes when it has none to give.
-PLACEHOLDERS = {"none", "n/a", "na", "unknown", "null", "not stated"}
+# Names the model writes when it has none to give, the node types' own names among them.
+PLACEHOLDERS = {"none", "n/a", "na", "unknown", "null", "not stated",
+                "recipe", "ingredient", "technique", "equipment", "cuisine"}
 
 
 def problem(edge, chunk):
@@ -229,6 +230,8 @@ def problem(edge, chunk):
     want = ENDS[edge.type]
     if (edge.from_type, edge.to_type) != want:
         return f"{edge.type} must be {want[0]} -> {want[1]}"
+    if not normalise(edge.span).strip():  # "" is in every text: checked first
+        return "empty span"
     if normalise(edge.span) not in normalise(chunk["text"]):
         return "span not in chunk"
     ends = (node_key(edge.from_type, edge.from_, ""), node_key(edge.to_type, edge.to, ""))
