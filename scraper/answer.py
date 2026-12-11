@@ -18,7 +18,13 @@ Sites named in the question steer retrieval (unless a site filter is given): one
 named searches only that site; two or more get the top chunks of each, so every recipe
 compared is in the sources.
 
-Run from the repo root: python -m scraper.answer "question" [--site S] [--setting large]
+Two modes. rag: the sources come from hybrid search. graph: they come from the knowledge
+graph (scraper/graph_retrieve.py), from the large chunks the graph was built from, and
+the graph's facts about them are listed before them; hybrid search fills the places left.
+The prompt, the checks and the citations are the same in both.
+
+Run from the repo root:
+  python -m scraper.answer "question" [--site S] [--setting large] [--mode graph]
 """
 import argparse
 import time
@@ -113,9 +119,17 @@ def sources_text(chunks):
                        for n, c in enumerate(chunks, 1))
 
 
-def prompt(question, chunks):
+# Put before the sources in graph mode: the facts are a map of them, not sources.
+FACTS_HEADER = ("Facts from the knowledge graph, each followed by the number of the source "
+                "below that states it. Cite and quote that source, never a fact line:")
+
+
+def prompt(question, chunks, fact_lines=()):
+    text = sources_text(chunks)
+    if fact_lines:
+        text = FACTS_HEADER + "\n" + "\n".join(fact_lines) + "\n\nSources:\n\n" + text
     return (PROMPT.read_text(encoding="utf-8")
-            .replace("{question}", question).replace("{sources}", sources_text(chunks)))
+            .replace("{question}", question).replace("{sources}", text))
 
 
 def checked(reply, chunks):
@@ -191,31 +205,70 @@ def sources(conn, question, site=None, setting="small"):
     return context(ranked), urls
 
 
-def answer(conn, question, site=None, setting="small", job_id=None):
+def graph_context(ranked):
+    """Graph mode's CONTEXT_CHUNKS chunks, in rank order: first the best chunk of each of
+    the first URLS pages, then the next best chunks. A multi-hop answer needs one fact from
+    each of several pages more than a second chunk of one, so pages go first."""
+    chosen, pages = [], set()
+    for i, c in enumerate(ranked):
+        if len(pages) == URLS:
+            break
+        if c["source_url"] not in pages:
+            chosen.append(i)
+            pages.add(c["source_url"])
+    rest = [i for i in range(len(ranked)) if i not in chosen]
+    chosen += rest[:CONTEXT_CHUNKS - len(chosen)]
+    return [ranked[i] for i in sorted(chosen)]
+
+
+def graph_sources(conn, question, site=None):
+    """Graph mode's (chunks, urls, fact lines, subgraph): the graph's ranked chunks, then
+    hybrid's best large chunks behind them (a question naming nothing in the graph is
+    answered from those alone), chosen page first (graph_context)."""
+    # Imported here: graph_retrieve uses kg_extract, which uses this module's normalise().
+    from scraper.graph_retrieve import facts, ranked_chunks
+    ranked, edges = ranked_chunks(conn, question, site)
+    if len(ranked) < CONTEXT_CHUNKS:
+        seen = {c["id"] for c in ranked}
+        found, _ = hybrid(conn, question, site=site, setting="large")
+        ranked += [c for c in found if c["id"] not in seen]
+    chunks = graph_context(ranked)
+    urls = list(dict.fromkeys(c["source_url"] for c in chunks))[:URLS]
+    lines, subgraph = facts(conn, edges, chunks)
+    return chunks, urls, lines, subgraph
+
+
+def answer(conn, question, site=None, setting="small", job_id=None, mode="rag"):
     """The checked answer to the question: what an answer job does. The question must be
-    embedded already: a worker never waits for another job."""
+    embedded already: a worker never waits for another job. Graph mode adds subgraph:
+    the nodes and edges of the facts sent."""
     if not is_cached(conn, question_hash(question)):
         raise Permanent("the question isn't embedded: run its embed_query job first")
-    chunks, urls = sources(conn, question, site, setting)
+    if mode == "graph":
+        chunks, urls, lines, subgraph = graph_sources(conn, question, site)
+        extra = {"subgraph": subgraph}
+    else:
+        (chunks, urls), lines, extra = sources(conn, question, site, setting), [], {}
     if not chunks:  # nothing to answer from: no need to ask
-        return {"answer": REFUSAL, "refused": True, "citations": [], "retrieved_urls": []}
-    reply = Reply.model_validate(
-        models.complete(conn, prompt(question, chunks), "answer", SCHEMA, job_id=job_id))
-    return checked(reply, chunks) | {"retrieved_urls": urls}
+        return {"answer": REFUSAL, "refused": True, "citations": [],
+                "retrieved_urls": []} | extra
+    reply = Reply.model_validate(models.complete(
+        conn, prompt(question, chunks, lines), "answer", SCHEMA, job_id=job_id))
+    return checked(reply, chunks) | {"retrieved_urls": urls} | extra
 
 
-def queue_answer(conn, question, site=None, setting="small"):
-    return enqueue(conn, "answer", HOST,
-                   {"question": question, "site": site, "setting": setting}, PRIORITY)
+def queue_answer(conn, question, site=None, setting="small", mode="rag"):
+    return enqueue(conn, "answer", HOST, {"question": question, "site": site,
+                                          "setting": setting, "mode": mode}, PRIORITY)
 
 
-def ask(conn, question, site=None, setting="small", timeout=ANSWER_WAIT):
+def ask(conn, question, site=None, setting="small", timeout=ANSWER_WAIT, mode="rag"):
     """Embed the question, then answer it, each by a worker; wait for both, at most
     timeout seconds in all. Returns the answer job's result. Raises NotAnswered."""
     deadline = time.monotonic() + timeout
     try:
         embed_question(conn, question, min(QUERY_WAIT, timeout))
-        job_id = queue_answer(conn, question, site, setting)
+        job_id = queue_answer(conn, question, site, setting, mode)
         wait_for(conn, job_id, max(deadline - time.monotonic(), 0))
     except QueryNotEmbedded as e:
         raise NotAnswered(str(e)) from e
@@ -229,11 +282,12 @@ def main():
     parser.add_argument("question")
     parser.add_argument("--site", help="search this site only")
     parser.add_argument("--setting", default="small", choices=["small", "large"])
+    parser.add_argument("--mode", default="rag", choices=["rag", "graph"])
     args = parser.parse_args()
     with connect() as conn:
         create_tables(conn)
         started = time.monotonic()
-        result = ask(conn, args.question, args.site, args.setting)
+        result = ask(conn, args.question, args.site, args.setting, mode=args.mode)
     print(f"({time.monotonic() - started:.1f} s)\n\n{result['answer']}\n")
     for c in result["citations"]:
         print(f"[{c['n']}] {c['heading_path']}\n    \"{c['quote']}\"\n    {c['url']}")

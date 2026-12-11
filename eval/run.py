@@ -10,11 +10,12 @@ A question whose reference answer starts with Yes or No needs an answer that sta
 the same word: one that gives only the facts the yes or no follows from is at most partial,
 whatever the judge says (yes_no_checked). Checked in code, as a fixed rule.
 
-Results go to eval/results/<mode>_<setting>.json, rewritten after each question.
+Results go to eval/results/<mode>_<setting>.json, rewritten after each question. Graph
+mode always uses the large chunks, the graph's own: its results are graph_large.json.
 eval/report.py turns them into tables, at no cost.
 
 Needs the API and workers running, and VIEWER_PASSWORD in .env.
-Run from the repo root: python -m eval.run --setting small [--limit 3]
+Run from the repo root: python -m eval.run [--mode graph] [--setting small] [--limit 3]
 """
 import argparse
 import json
@@ -87,12 +88,13 @@ def yes_no_checked(expected, answer, verdict):
     return "partial", f'Partial: the answer doesn\'t start with "{wanted[1]}".'
 
 
-def ask(token, question, setting):
+def ask(token, question, setting, mode="rag"):
     """The /ask reply, with the seconds it took; or an error message."""
     started = time.monotonic()
     try:
         reply = request("POST", "/ask", token, timeout=ASK_TIMEOUT,
-                        json={"question": question["question"], "setting": setting})
+                        json={"question": question["question"], "setting": setting,
+                              "mode": mode})
     except ApiError as e:
         return {"error": str(e), "seconds": round(time.monotonic() - started, 1)}
     return reply | {"seconds": round(time.monotonic() - started, 1)}
@@ -100,10 +102,12 @@ def ask(token, question, setting):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--mode", default="rag", choices=["rag"])
+    parser.add_argument("--mode", default="rag", choices=["rag", "graph"])
     parser.add_argument("--setting", default="small", choices=["small", "large"])
     parser.add_argument("--limit", type=int, help="only the first N questions (a trial)")
     args = parser.parse_args()
+    if args.mode == "graph":
+        args.setting = "large"  # the chunks the graph was built from
 
     load_dotenv()
     questions = json.loads(QUESTIONS.read_text())[:args.limit]
@@ -115,7 +119,7 @@ def main():
         for q in questions:
             result = {"id": q["id"], "category": q["category"], "question": q["question"],
                       "expected": q["answer"], "source_urls": q["source_urls"]}
-            result |= ask(token, q, args.setting)
+            result |= ask(token, q, args.setting, args.mode)
             if "error" not in result:
                 result |= judge(conn, q, result)
                 verdict, note = yes_no_checked(q["answer"], result["answer"], result["verdict"])

@@ -428,7 +428,7 @@ def test_ask_answers_with_checked_citations(client, conn, viewer, answerable, mo
     monkeypatch.setattr(scraper.answer, "wait_for", run_jobs_then_wait)
     question = {"question": "What meat is in the stew?"}
     assert client.post("/ask", json=question).status_code == 401
-    assert client.post("/ask", json=question | {"mode": "graph"}, headers=viewer).status_code == 422
+    assert client.post("/ask", json=question | {"mode": "foo"}, headers=viewer).status_code == 422
     body = client.post("/ask", json=question, headers=viewer).json()
     assert body["answer"] == "The stew uses lamb. [1]"
     assert body["refused"] is False

@@ -115,6 +115,6 @@ class Api:
     def raw_page(self, page_id, scrape_id=None):
         return self.get(f"/pages/{page_id}/raw", scrape_id=scrape_id)
 
-    def ask(self, question, site=None):
-        body = {"question": question} | ({"site": site} if site else {})
+    def ask(self, question, site=None, mode="rag"):
+        body = {"question": question, "mode": mode} | ({"site": site} if site else {})
         return request("POST", "/ask", self.token, timeout=ASK_TIMEOUT, json=body)

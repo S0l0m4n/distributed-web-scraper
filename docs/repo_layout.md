@@ -55,7 +55,8 @@ distributed-web-scraper/
 │   ├── answer.py           # cited answers: ask() runs the embed_query job, then the answer job (top 8 chunks to the
 │   │                       # LLM, prompts/answer.md); citations kept only if their quote is in the cited chunk;
 │   │                       # sites named in the question: one is searched alone, two or more share the sources;
-│   │                       # `python -m scraper.answer "question"` prints the answer
+│   │                       # graph mode takes its sources and facts from graph_retrieve.py;
+│   │                       # `python -m scraper.answer "question" [--mode graph]` prints the answer
 │   ├── browser.py          # fetch_rendered(): a page drawn by JavaScript, loaded in headless Chromium (Playwright);
 │   │                       # one browser per worker, other hosts' requests blocked
 │   ├── chunk.py            # chunk_document(): a version's blocks into chunks (small ~200, large ~600 tokens),
@@ -82,6 +83,8 @@ distributed-web-scraper/
 │   │                       # `python -m scraper.kg_extract [--questions 17-25] [--limit N]` queues them,
 │   │                       # once per prompt version; `--rebuild [--check]` stores the graph again from the
 │   │                       # cache, then resolves entities
+│   ├── graph_retrieve.py   # graph mode's retrieval: question words matched to nodes, a 2-hop walk that doesn't
+│   │                       # cross hubs, evidence chunks ranked by distance + hops; facts for the prompt
 │   ├── kg_resolve.py       # entity resolution: rule 2 links pages to the pages they link (REFERS_TO edges), rule 3
 │   │                       # merges word-order variants; `--check` on the rebuild writes graph/merge_check.csv
 │   ├── links.py            # extract_links() from HTML; link_kind(): content, pagination or skip; is_document()

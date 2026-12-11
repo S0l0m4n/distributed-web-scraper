@@ -267,3 +267,24 @@ One `extract` job per current large chunk (5,696), on the `anthropic:bulk` pseud
 
 **Found for traversal.** Unit pages are linked from most recipes (Cup from 163 pages, Teaspoon 118, Tablespoon 111, typed as Equipment by extraction), as are Knife Skills and Salt: hubs a traversal must not expand.
 
+## Graph retrieval
+
+**How graph mode finds its sources** (`scraper/graph_retrieve.py`, `answer.graph_sources`). The question's runs of 1–5 words, normalised as node names are, are matched against node keys and, in lower case, against the names pages wrote (aliases); the longest match wins and nothing inside it is matched again ("ager soup", not "soup"). From those nodes a walk goes 2 hops along edges in both directions; a hub (more than 60 edges pointing at it: salt, Cup, Tablespoon) is reached but not walked through, or one common ingredient would reach every recipe that uses it. The chunks behind what was reached (each edge's evidence, and the pages of the nodes that have one) are ranked by vector distance to the question plus 0.05 per hop. The best chunk of a page the question names in two or more words comes first; a one-word match counts a hop further out, because one-word matches are often noise ("can", "each", "chile" from "smoked chile"). The 8 sources are the best chunk of each of the top 5 pages, then the next 3 chunks: a multi-hop answer needs one fact from each of several pages more than a second chunk of one. If the graph yields fewer than 8 chunks, hybrid search's large chunks fill the rest, so a question naming nothing in the graph is answered as in RAG. The edges among the sources (at most 30) go before them in the prompt as fact lines numbered by the source that states them ("[3] Asian Barbecue Ribs HAS_COMPONENT Barbecue Rub"); the model must still cite and quote the source, so the citation check is unchanged. The API returns them as `subgraph`.
+
+**Chosen by measurement, before any model call.** Each variant was scored on questions 17–26 by whether every page a question needs reaches the first 5 pages sent (All@5), with database queries only:
+
+| Variant | All pages in the top 5 |
+|---|---|
+| 2 hops, hubs by all edges > 60, ranked by distance | 7 of 10 |
+| 3 hops, same | 7 of 10 (four times the nodes, no page gained) |
+| hub cap 30 | 4 of 10 (a recipe has many outgoing edges, so recipes became hubs) |
+| hubs by incoming edges > 60, + 0.05 per hop | 8 of 10 |
+| the same, interleaved with hybrid search's ranking | 4 of 10 (hybrid's pages took the chain's slots) |
+| named pages first, sources chosen page first, one-word seeds a hop out | 10 of 10 |
+
+The last row was reached in steps, each fixing a miss seen in the data: a named page's every chunk came first and filled the sources, so only its best chunk does; RAG's source choice (6 chunks by rank, 2 for other pages) let 3 pages take 6 slots, so graph mode takes 5 pages first; and pages reached from the generic word "chile" outranked Q24's Barbecue Rub, one hop from the named recipe, so one-word matches count a hop further out (and still walk 2 hops, or Q23's one-word "gelatin" no longer reached Agar Jelly). These settings were tuned on the evaluation's own questions, so 10 of 10 is optimistic; on all 30 questions (All@5, graph against RAG): single fact 9 vs 10, multi-source 6 vs 6, multi-hop 8 vs 6, listing 2 vs 0, unanswerable 4 vs 4.
+
+**Answer order.** Q22 in graph mode was answered correctly, with all three pages cited, but final step first: how to make a mirin substitute, then that the Teriyaki Sauce glaze uses mirin. Kept: the question asks for the substitute, and the answer prompt puts the answer first (the step-6 rules on yes/no and verbosity); the Mirin chunk also ranks above the Teriyaki Sauce chunk, being closer to the question's wording, and the model follows the sources' order. A rule to answer in the chain's order was considered and left out, as a competitor to "answer first".
+
+**Deviations from the plan.** No pg_trgm: exact matching found every question's entities, and fuzzy matching adds seeds, which is where the noise comes from. Hybrid chunks' nodes aren't used as seeds: hybrid's chunks fill empty slots instead. 2 hops, not 3. Graph mode always uses the large chunks, the ones the graph was built from.
+

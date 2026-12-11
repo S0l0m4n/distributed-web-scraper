@@ -262,7 +262,8 @@ def run_answer(conn, job, sites):
     """An answer job: retrieve, ask the LLM, check the citations (scraper/answer.py). The
     result is stored on the job, for the API polling it."""
     p = job.payload
-    result = answer(conn, p["question"], p.get("site"), p.get("setting", "small"), job.id)
+    result = answer(conn, p["question"], p.get("site"), p.get("setting", "small"), job.id,
+                    p.get("mode", "rag"))
     finish(conn, job.id, WORKER_ID, "done", result=result)
     print(f"[{WORKER_ID}] job {job.id}: answered with {len(result['citations'])} citations"
           if not result["refused"] else f"[{WORKER_ID}] job {job.id}: refused")

@@ -143,8 +143,8 @@ class FakeApi:
                        "heading_path": "Lemon Pasta > Details", "quote": "Total time: 25 min"}],
         "retrieved_urls": ["https://example.com/lemon-pasta/", "https://example.com/soup/"]}
 
-    def ask(self, question, site=None):
-        FakeApi.calls.append(("ask", question, site))
+    def ask(self, question, site=None, mode="rag"):
+        FakeApi.calls.append(("ask", question, site, mode))
         if isinstance(FakeApi.ask_reply, Exception):
             raise FakeApi.ask_reply
         return FakeApi.ask_reply
@@ -432,7 +432,7 @@ def asked():
 def test_ask_sends_the_question_and_site_and_shows_the_answer_with_its_citations():
     at = run("viewer", view="ask.py")
     ask(at, "What is the total time?", "wikibooks")
-    assert asked() == [("ask", "What is the total time?", "wikibooks")]
+    assert asked() == [("ask", "What is the total time?", "wikibooks", "rag")]
     assert (at.query_params["q"], at.query_params["site"]) == (
         "What is the total time?", "wikibooks")  # in the URL
     shown = texts(at.markdown)
@@ -442,6 +442,15 @@ def test_ask_sends_the_question_and_site_and_shows_the_answer_with_its_citations
     [open_link] = [link for link in at.get("page_link") if link.proto.label == "Open"]
     assert open_link.proto.page == "document"
     assert open_link.proto.query_string == "id=7&from=ask"  # back to the answer from there
+
+
+def test_graphrag_asks_in_graph_mode_and_keeps_the_mode_in_the_url():
+    at = run("viewer", view="ask.py")
+    at.text_area[0].input("Which chili is meant?")
+    labelled(at.radio, "Mode").set_value("GraphRAG")
+    labelled(at.button, "Ask").click().run()
+    assert asked() == [("ask", "Which chili is meant?", None, "graph")]
+    assert at.query_params["mode"] == "graph"
 
 
 def test_a_refusal_is_shown_as_an_info_box(monkeypatch):

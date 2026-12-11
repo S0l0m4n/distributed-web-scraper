@@ -529,11 +529,12 @@ class Question(BaseModel):
         {"question": "What is the total time for cinnamon banana French toast?"}]}}
 
     question: str = Field(min_length=1)
-    mode: Literal["rag"] = Field("rag", description="rag: retrieved chunks only "
-                                                    "(graph mode comes later)")
+    mode: Literal["rag", "graph"] = Field(
+        "rag", description="rag: chunks found by hybrid search; graph: chunks and facts "
+                           "found through the knowledge graph (large chunks)")
     site: str | None = Field(None, description="search this site only; otherwise sites named "
                                                "in the question steer the search")
-    setting: Literal["small", "large"] = Field("small", description="chunk size")
+    setting: Literal["small", "large"] = Field("small", description="chunk size (rag mode)")
 
 
 class AnswerCitation(BaseModel):
@@ -544,12 +545,32 @@ class AnswerCitation(BaseModel):
     quote: str = Field(description="the cited words, checked to be in that source")
 
 
+class SubgraphNode(BaseModel):
+    id: int
+    type: str = Field(description="Recipe, Ingredient, Technique, Equipment or Cuisine")
+    name: str
+
+
+class SubgraphEdge(BaseModel):
+    type: str = Field(description="e.g. USES, REFERS_TO")
+    from_: int = Field(alias="from", serialization_alias="from", description="a node's id")
+    to: int
+    source: int = Field(description="the number of the source sent that states it")
+
+
+class Subgraph(BaseModel):
+    nodes: list[SubgraphNode]
+    edges: list[SubgraphEdge]
+
+
 class Answer(BaseModel):
     answer: str = Field(description="sentences, each ending in the numbers of its citations")
     refused: bool = Field(description="true if the scraped pages don't answer the question; "
                                       "the answer then says what they do state, if anything")
     citations: list[AnswerCitation]
     retrieved_urls: list[str] = Field(description="the first 5 distinct source URLs retrieved")
+    subgraph: Subgraph | None = Field(None, description="graph mode: the facts sent to the "
+                                                        "LLM, as nodes and edges")
 
 
 @app.post("/ask", summary="Ask a question", response_model=Answer, tags=["questions"],
@@ -557,7 +578,8 @@ class Answer(BaseModel):
                                           "or a model call failed)"}})
 def ask_question(body: Question, conn=Depends(get_conn), user=Depends(require_viewer)):
     """Answer a question from the scraped pages, with citations. Workers do the model calls:
-    one embeds the question, then one retrieves the best chunks and asks the LLM. Each
+    one embeds the question, then one retrieves the best chunks (by hybrid search, or in
+    graph mode through the knowledge graph) and asks the LLM. Each
     citation's quote is checked to be in the source it cites; claims without a checked
     citation are dropped. Waits for the answer, up to 60 s."""
     sites = load_sites()
@@ -565,7 +587,7 @@ def ask_question(body: Question, conn=Depends(get_conn), user=Depends(require_vi
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT,
                             f"unknown site {body.site!r}: one of {', '.join(sites)}")
     try:
-        return ask(conn, body.question, body.site, body.setting)
+        return ask(conn, body.question, body.site, body.setting, mode=body.mode)
     except NotAnswered as e:
         raise HTTPException(status.HTTP_504_GATEWAY_TIMEOUT, str(e)) from e
 
