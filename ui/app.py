@@ -19,6 +19,7 @@ st.set_page_config(page_title="Recipe scraper", layout="wide")
 # header (ui/header.py) has the search button and a back link.
 PAGES = [st.Page("dashboard.py", title="Dashboard", url_path="dashboard", default=True),
          st.Page("search.py", title="Search", url_path="search"),
+         st.Page("ask.py", title="Ask", url_path="ask"),
          st.Page("document.py", title="Document", url_path="document")]
 
 if "token" not in st.session_state:

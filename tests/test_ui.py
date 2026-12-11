@@ -137,6 +137,18 @@ class FakeApi:
         FakeApi.calls.append(("document", page_id, version))
         return document(version or 2)
 
+    ask_reply = {  # what ask() answers; a test may set an exception instead
+        "answer": "The total time is 25 minutes. [1]", "refused": False,
+        "citations": [{"n": 1, "url": "https://example.com/lemon-pasta/", "page_id": 7,
+                       "heading_path": "Lemon Pasta > Details", "quote": "Total time: 25 min"}],
+        "retrieved_urls": ["https://example.com/lemon-pasta/", "https://example.com/soup/"]}
+
+    def ask(self, question, site=None):
+        FakeApi.calls.append(("ask", question, site))
+        if isinstance(FakeApi.ask_reply, Exception):
+            raise FakeApi.ask_reply
+        return FakeApi.ask_reply
+
     def raw_page(self, page_id, scrape_id=None):
         FakeApi.calls.append(("raw_page", page_id, scrape_id))
         return {"page_id": page_id, "url": "https://example.com/lemon-pasta/", "site": "demo",
@@ -402,3 +414,60 @@ def test_only_streamlits_height_report_may_run_in_the_original_page():
     for live in (True, False):
         shown = original_page(PAGE, "https://example.com/lemon-pasta/", live)
         assert f"script-src {resizer_hash()}" in shown
+
+
+# --- ask ---
+
+def ask(at, question, site=None):
+    at.text_area[0].input(question)
+    if site:
+        labelled(at.selectbox, "Site").select(site)
+    labelled(at.button, "Ask").click().run()
+
+
+def asked():
+    return [c for c in FakeApi.calls if c[0] == "ask"]
+
+
+def test_ask_sends_the_question_and_site_and_shows_the_answer_with_its_citations():
+    at = run("viewer", view="ask.py")
+    ask(at, "What is the total time?", "wikibooks")
+    assert asked() == [("ask", "What is the total time?", "wikibooks")]
+    assert (at.query_params["q"], at.query_params["site"]) == (
+        "What is the total time?", "wikibooks")  # in the URL
+    shown = texts(at.markdown)
+    assert r"#### The total time is 25 minutes\. \[1\]" in shown
+    assert "> Total time: 25 min" in shown
+    assert any("https://example.com/lemon-pasta/" in c for c in texts(at.caption))  # the source
+    [open_link] = [link for link in at.get("page_link") if link.proto.label == "Open"]
+    assert open_link.proto.page == "document"
+    assert open_link.proto.query_string == "id=7&from=ask"  # back to the answer from there
+
+
+def test_a_refusal_is_shown_as_an_info_box(monkeypatch):
+    monkeypatch.setattr(FakeApi, "ask_reply", {
+        "answer": "The scraped pages don't answer this.", "refused": True, "citations": [],
+        "retrieved_urls": []})
+    at = run("viewer", view="ask.py")
+    ask(at, "How many calories?")
+    assert texts(at.info) == [r"The scraped pages don't answer this\."]
+
+
+def test_a_rerun_shows_the_kept_answer_without_asking_again():
+    at = run("viewer", view="ask.py")
+    ask(at, "What is the total time?")
+    at.run()  # what any click on the page does, e.g. opening "Searched pages"
+    at.run()
+    assert len(asked()) == 1
+    assert r"#### The total time is 25 minutes\. \[1\]" in texts(at.markdown)
+
+
+def test_no_answer_in_time_says_what_to_check(monkeypatch):
+    monkeypatch.setattr(FakeApi, "ask_reply",
+                        client.ApiError(504, "answer job 12 not done after 60 s"))
+    at = run("viewer", view="ask.py")
+    ask(at, "What is the total time?")
+    [error] = texts(at.error)
+    assert error.startswith("No answer within a minute: are the workers running?")
+    assert "answer job 12 not done after 60 s" in error
+

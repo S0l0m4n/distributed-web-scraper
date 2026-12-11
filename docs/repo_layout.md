@@ -115,13 +115,15 @@ distributed-web-scraper/
 │   ├── Dockerfile          # the UI's own image: python:3.12-slim + ui/requirements.txt + ui/
 │   ├── __init__.py         # empty; marks ui/ as a package
 │   ├── app.py              # entry point: pages and their URLs (back/forward work), login gate; no sidebar
-│   ├── client.py           # every API call (requests); ApiError, SessionExpired (401); the role in a token
+│   ├── ask.py              # a question (in the URL) and site; the cited answer, each citation's quote with Open
+│   │                       # (its document) and the source address; answers kept per session, so reruns don't ask
+│   ├── client.py           # every API call (requests; /ask waits up to 70 s); ApiError, SessionExpired (401)
 │   ├── dashboard.py        # live (every 5 s): queue, workers, scrape progress, errors and rejections;
 │   │                       # admins: start a scrape, dead-letter queue with Retry; log out at the bottom
 │   ├── document.py         # tabs: recipe summary, full cleaned page, original page (full height), HTML source;
-│   │                       # versions; id and version in the URL
+│   │                       # versions; id and version in the URL; back to the search, or to the answer (from=ask)
 │   ├── fmt.py              # times in local time, minutes, safe Markdown links
-│   ├── header.py           # each page's title, level with one large blue button: search (dashboard) or back
+│   ├── header.py           # each page's title, level with blue buttons: Search and Ask (dashboard) or back
 │   ├── login.py            # login screen (user dropdown), log out, expired token back to login; login cookie
 │   ├── requirements.txt    # streamlit, requests, beautifulsoup4 (the UI image only)
 │   ├── safe.py             # scraped text as plain Markdown; fetched pages without scripts (policy allows only

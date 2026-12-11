@@ -22,15 +22,18 @@ IMAGE_WIDTH = 360  # pixels
 def show(api, role):
     page_id = number(st.query_params.get("id"))
     if page_id is None:  # a hand-typed /document URL
-        header("Document", back=back_to_search())
-        st.info("Open a document from Search (the magnifying glass): with no words, it lists "
-                "every document.")
+        header("Document", back=back())
+        st.info("Open a document from Search: with no words, it lists every document.")
         return
     document(api, page_id)
 
 
-def back_to_search():
-    """The search this document was opened from (all documents if none yet)."""
+def back():
+    """Where this document was opened from, as its URL says (from=ask: a citation on the
+    Ask page); otherwise the search (all documents if none yet). The URL, not a note in
+    the session: the browser's back button and a new tab keep it right."""
+    if st.query_params.get("from") == "ask":
+        return ("Back to the answer", "ask.py", st.session_state.get("last_ask", {}))
     return ("Back to the search", "search.py", st.session_state.get("last_search", {}))
 
 
@@ -44,7 +47,7 @@ def document(api, page_id):
     asked = number(st.query_params.get("version"))
     version = asked if asked in numbers else numbers[0]
     doc = api.document(page_id, version)
-    header(md(doc["title"]), back=back_to_search(), big=True)
+    header(md(doc["title"]), back=back(), big=True)
 
     choice_col, live_col = st.columns([1, 2], vertical_alignment="bottom")
     key = f"version-{page_id}"

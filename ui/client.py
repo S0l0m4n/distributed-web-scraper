@@ -11,6 +11,7 @@ import requests
 
 API_URL = os.environ.get("API_URL", "http://localhost:8000")
 TIMEOUT = 10  # seconds per request
+ASK_TIMEOUT = 70  # POST /ask waits up to 60 s for workers: let its own 504 arrive first
 
 
 class ApiError(Exception):
@@ -25,10 +26,10 @@ class SessionExpired(ApiError):
     """401: the token expired (8 hours) or isn't valid any more. Log in again."""
 
 
-def request(method, path, token=None, **kwargs):
+def request(method, path, token=None, timeout=TIMEOUT, **kwargs):
     headers = {"Authorization": f"Bearer {token}"} if token else {}
     try:
-        r = requests.request(method, API_URL + path, headers=headers, timeout=TIMEOUT, **kwargs)
+        r = requests.request(method, API_URL + path, headers=headers, timeout=timeout, **kwargs)
     except requests.RequestException as e:
         raise ApiError(0, f"API not reachable at {API_URL} ({type(e).__name__})")
     if r.ok:
@@ -113,3 +114,7 @@ class Api:
 
     def raw_page(self, page_id, scrape_id=None):
         return self.get(f"/pages/{page_id}/raw", scrape_id=scrape_id)
+
+    def ask(self, question, site=None):
+        body = {"question": question} | ({"site": site} if site else {})
+        return request("POST", "/ask", self.token, timeout=ASK_TIMEOUT, json=body)
