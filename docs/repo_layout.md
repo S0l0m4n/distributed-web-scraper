@@ -75,6 +75,10 @@ distributed-web-scraper/
 │   │                       # plus a README with counts and credits, into export/ (git-ignored)
 │   ├── extract.py          # make_document(): clean + recipe fields (embedded JSON-LD, else the blocks) + validation;
 │   │                       # ingredients and steps (method) sections; ISO and plain-text times to minutes
+│   ├── kg_extract.py       # graph extraction: extract jobs (one per large chunk) ask the LLM for ontology edges
+│   │                       # (prompts/extract.md); each edge checked (types, ends, span in chunk), rejects logged;
+│   │                       # nodes keyed by normalised name, evidence per chunk; replies cached by text hash;
+│   │                       # `python -m scraper.kg_extract [--questions 17-25] [--limit N]` queues them
 │   ├── links.py            # extract_links() from HTML; link_kind(): content, pagination or skip; is_document()
 │   ├── models.py           # embed() (Voyage, plain HTTP) and complete() (Anthropic, structured outputs); every
 │   │                       # call logged in model_calls with tokens, cost and duration; provider errors become
@@ -105,6 +109,7 @@ distributed-web-scraper/
 │                           # the job, then exit. Loads the LLM client at start (warm_up)
 ├── prompts/                # the LLM prompt templates (the brief asks for them in the repo)
 │   ├── answer.md           # answer from numbered sources only, in claims citing quotes; refuse when not stated
+│   ├── extract.md          # one chunk's relations as edges of the ontology's types, each with an exact span
 │   └── judge.md            # grade an answer against the reference: correct, partial or wrong, with a reason
 ├── specs/                  # Prompts for Claude to make substantial code changes (currently not tracked)
 ├── testserver/             # our own test site (Compose service testserver, port 8080), never a real site

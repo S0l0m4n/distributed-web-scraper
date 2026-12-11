@@ -64,8 +64,9 @@ def test_a_chunk_job_stores_the_versions_chunks_and_queues_their_embedding(conn)
     conn.execute("INSERT INTO domain_slots (host, interval_s) VALUES ('local', 0)")
     version_id = save_bread(conn)  # queues the chunk job
     run_job(conn, claim(conn, WORKER_ID), sites={})
+    large = conn.execute("SELECT count(*) FROM chunks WHERE setting = 'large'").fetchone()[0]
     assert conn.execute("SELECT kind, status FROM jobs ORDER BY id").fetchall() == [
-        ("chunk", "done"), ("embed", "queued")]
+        ("chunk", "done"), ("embed", "queued")] + [("extract", "queued")] * large  # graph
     assert conn.execute("SELECT count(*) FROM chunks WHERE version_id = %s",
                         (version_id,)).fetchone()[0] > 0
 

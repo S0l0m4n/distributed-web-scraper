@@ -224,6 +224,68 @@ CREATE TABLE IF NOT EXISTS model_calls (
     called_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 ALTER TABLE model_calls ADD COLUMN IF NOT EXISTS duration_ms INTEGER;
+
+-- The knowledge graph (scraper/kg_extract.py; types in graph/ontology.md), laid out as in
+-- the brief's worked example. A node is one entity, whichever pages name it: its key is
+-- the identity rule's result, so two chunks naming the same thing reach the same row.
+CREATE TABLE IF NOT EXISTS kg_node (
+    id    BIGSERIAL PRIMARY KEY,
+    type  TEXT NOT NULL,                         -- Recipe, Ingredient, Technique, ... (5 types)
+    key   TEXT NOT NULL,                         -- e.g. 'wikibooks:teriyaki sauce', 'mirin'
+    name  TEXT NOT NULL,                         -- as first written, e.g. 'Teriyaki Sauce'
+    props JSONB NOT NULL DEFAULT '{{}}',           -- url, site, total_min, servings ...
+    UNIQUE (type, key)
+);
+-- Every name a page used for a node ('Mirin', 'mirin', 'hon mirin (sweet rice wine)').
+CREATE TABLE IF NOT EXISTS kg_alias (
+    node_id BIGINT REFERENCES kg_node (id) ON DELETE CASCADE,
+    alias   TEXT NOT NULL,
+    PRIMARY KEY (node_id, alias)
+);
+CREATE TABLE IF NOT EXISTS kg_edge (
+    id     BIGSERIAL PRIMARY KEY,
+    type   TEXT NOT NULL,                        -- USES, HAS_COMPONENT, SUBSTITUTE_FOR ...
+    src_id BIGINT NOT NULL REFERENCES kg_node (id) ON DELETE CASCADE,
+    dst_id BIGINT NOT NULL REFERENCES kg_node (id) ON DELETE CASCADE,
+    props  JSONB NOT NULL DEFAULT '{{}}',          -- USES: {{"amount": "1/4 cup"}}
+    UNIQUE (type, src_id, dst_id, props)         -- one edge, many pieces of evidence
+);
+CREATE INDEX IF NOT EXISTS kg_edge_src ON kg_edge (src_id, type);
+CREATE INDEX IF NOT EXISTS kg_edge_dst ON kg_edge (dst_id, type);
+-- Where each node and edge was found: one row per chunk that says so. An edge whose
+-- last row goes (its page versions replaced) is removed.
+CREATE TABLE IF NOT EXISTS kg_evidence (
+    node_id          BIGINT REFERENCES kg_node (id) ON DELETE CASCADE,
+    edge_id          BIGINT REFERENCES kg_edge (id) ON DELETE CASCADE,
+    document_id      BIGINT NOT NULL,            -- pages.id
+    document_version INT NOT NULL,
+    chunk_id         BIGINT NOT NULL,
+    source_url       TEXT NOT NULL,
+    span             TEXT NOT NULL,              -- the chunk's words that say it, copied exactly
+    CHECK ((node_id IS NULL) <> (edge_id IS NULL)),          -- exactly one of the two
+    UNIQUE NULLS NOT DISTINCT (node_id, edge_id, chunk_id, span)  -- a job run twice adds nothing
+);
+CREATE INDEX IF NOT EXISTS kg_evidence_document ON kg_evidence (document_id, document_version);
+-- The model's reply for each chunk text, before validation: a text is sent once per model
+-- and prompt version, and the graph can be rebuilt from here without calling the model.
+CREATE TABLE IF NOT EXISTS extraction_cache (
+    chunk_hash     TEXT NOT NULL,                -- chunks.content_hash
+    model          TEXT NOT NULL,
+    prompt_version TEXT NOT NULL,                -- a hash of prompts/extract.md
+    result         JSONB NOT NULL,
+    created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (chunk_hash, model, prompt_version)
+);
+-- Edges the validator threw away, and why (the brief: invalid output is rejected and logged).
+CREATE TABLE IF NOT EXISTS extraction_rejects (
+    id        BIGSERIAL PRIMARY KEY,
+    chunk_id  BIGINT NOT NULL,
+    job_id    INTEGER,
+    reason    TEXT NOT NULL,                     -- e.g. 'span not in chunk'
+    item      JSONB NOT NULL,                    -- the edge as the model gave it
+    logged_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    UNIQUE (chunk_id, reason, item)              -- a job run twice logs nothing new
+);
 """
 
 # Rate-limit rows for work that doesn't go to a website (seconds between requests). Each
@@ -235,7 +297,7 @@ MODEL_HOSTS = {
     "local": 0,
     "voyage:bulk": 0.1,
     "voyage:interactive": 0.1,
-    "anthropic:bulk": 1.0,
+    "anthropic:bulk": 0.5,  # graph extraction: ~5,700 calls; ~3 s each, so 6 workers keep up
     "anthropic:interactive": 1.0,
 }
 

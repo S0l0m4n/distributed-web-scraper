@@ -119,6 +119,11 @@ def embed(conn, texts, input_type, job_id=None):
 
 # --- the LLM (Anthropic) ---
 
+def llm_model():
+    """The LLM's name, from .env (ANTHROPIC_MODEL)."""
+    return os.environ.get("ANTHROPIC_MODEL", "claude-haiku-5-5")
+
+
 _client = None
 
 
@@ -134,25 +139,30 @@ def llm_client():
     return _client
 
 
-def complete(conn, prompt, kind, schema=None, effort="low", max_tokens=4096, job_id=None):
+def complete(conn, prompt, kind, schema=None, effort="low", max_tokens=4096, job_id=None,
+             thinking=None):
     """Ask the LLM. Returns its answer's text or, given a JSON schema, the parsed object.
 
     kind: what the call is for, for the cost breakdown: extract, answer or judge.
     schema: with one, the answer is guaranteed to be JSON matching it (structured outputs).
     effort: how hard the model thinks before answering (low, medium, high); thinking
     tokens are billed as output and count towards max_tokens.
+    thinking: "disabled" turns thinking off (Haiku 5.5 allows it at low to high effort):
+    for copying facts out of text, where thinking costs output tokens and adds little.
+    None leaves the model's default.
     """
     import anthropic  # for its error classes; loaded on first use (see llm_client)
-    model = os.environ.get("ANTHROPIC_MODEL", "claude-haiku-5-5")
+    model = llm_model()
     price(model)
     output_config = {"effort": effort}
     if schema is not None:
         output_config["format"] = {"type": "json_schema", "schema": schema}
     started = time.monotonic()
     try:
+        extra = {"thinking": {"type": thinking}} if thinking else {}
         resp = llm_client().messages.create(
             model=model, max_tokens=max_tokens, output_config=output_config,
-            messages=[{"role": "user", "content": prompt}],
+            messages=[{"role": "user", "content": prompt}], **extra,
         )
     except anthropic.APIStatusError as e:
         raise_for_status(e.status_code, e.response.headers.get("retry-after"), e.message)

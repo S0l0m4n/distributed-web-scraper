@@ -8,7 +8,7 @@ Extraction may use only these types. An edge whose type, or whose ends' types, i
 
 | Node type | Same entity when | Properties | Comes from |
 |---|---|---|---|
-| Recipe | same page URL; a sub-recipe without a page of its own: same site and normalised title | title, site, url, total_min, prep_min, cook_min, servings | Phase 1 fields (title, recipe card); the LLM only for sub-recipes named in text |
+| Recipe | same site and normalised title | title, site, url (when it has its own page), total_min, prep_min, cook_min, servings | Phase 1 fields (title, recipe card); the LLM only for sub-recipes named in text |
 | Ingredient | same normalised name | name, url (when it has its own reference page) | LLM; a reference page's own node from its title |
 | Technique | same normalised name | name, url | LLM; a reference page's own node from its title |
 | Equipment | same normalised name | name, url | LLM; a reference page's own node from its title |
@@ -16,7 +16,7 @@ Extraction may use only these types. An edge whose type, or whose ends' types, i
 
 **Normalised name:** lower case, accents stripped, singular, quantities and parenthesised notes removed. "3 Ají Amarillos (fresh)" becomes `aji amarillo`. Every original name is kept as an alias of its node, so the graph can still be searched by the words a page used.
 
-**Recipe identity:** a recipe with its own page is identified by the page's URL, the strictest rule available. A sub-recipe mentioned in another recipe without a page of its own ("a homemade green sauce") is identified by its site and normalised title; if a page with that title is later found on the same site, the two are the same recipe.
+**Recipe identity:** a recipe is identified by its site and normalised title, with its page's URL as a property. A recipe is often named in another recipe's text ("brush with Teriyaki Sauce"), where there is no URL, only the name: keyed by title, the mention and the recipe's own page reach the same node whichever is stored first, so the hop between them exists from the start. Keyed by URL, they would be two nodes until a later step matched them by title anyway. The risk, two different recipes with one title on one site becoming one node, was checked: no two current pages on a site share a title. Recipes keep their site in the key because the same title on two sites is two recipes (Life & Lemons' and TheMealDB's banana pancakes differ); an ingredient is the same thing on every site, so its key has none, and that is what connects the sites. Recipe titles keep their numbers when normalised ("1-2-3-4 Cake").
 
 **Reference pages:** an ingredient, technique or equipment page (Phase 1's `doc_type = 'reference'`, e.g. Wikibooks' Iru or Double Boiler pages) gives the node it is about, named from the page title without its "Cookbook:" prefix and with the page's URL. Phase 1 knows only that the page is a reference, not what kind, so its type (Ingredient, Technique or Equipment) comes from extraction.
 

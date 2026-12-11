@@ -19,6 +19,7 @@ from scraper.config import USER_AGENT, load_sites
 from scraper.db import connect, create_tables
 from scraper.embed import queue_version_embeds, save_vectors, uncached
 from scraper.extract import make_document, rejection_reason
+from scraper.kg_extract import extract, queue_version_extracts, save_reply, store_graph
 from scraper.links import canonical_url, extract_links, is_document, link_kind
 from scraper.models import Permanent, RateLimited, Temporary, embed, llm_client
 from scraper.queue import (
@@ -217,13 +218,16 @@ def run_fetch(conn, job, sites):
 
 def run_chunk(conn, job, sites):
     """A chunk job: cut one document version into chunks, in both sizes, store them, and
-    queue embed jobs for the ones whose text isn't embedded yet."""
+    queue embed jobs for the ones whose text isn't embedded yet, and an extract job for
+    each large chunk (graph extraction)."""
     version_id = job.payload["version_id"]
-    with conn.transaction():  # the chunks, their embed jobs and the job's end, or none
+    with conn.transaction():  # the chunks, their jobs and the job's end, or none
         added = store_chunks(conn, version_id)
         queued = queue_version_embeds(conn, version_id)
+        extracts = queue_version_extracts(conn, version_id)
         finish(conn, job.id, WORKER_ID, "done")
-    print(f"[{WORKER_ID}] job {job.id}: {added} chunks stored, {queued} embed jobs queued")
+    print(f"[{WORKER_ID}] job {job.id}: {added} chunks stored, {queued} embed jobs and"
+          f" {extracts} extract jobs queued")
 
 
 def run_embed(conn, job, sites):
@@ -264,9 +268,24 @@ def run_answer(conn, job, sites):
           if not result["refused"] else f"[{WORKER_ID}] job {job.id}: refused")
 
 
+def run_extract(conn, job, sites):
+    """An extract job: one chunk's nodes and edges for the knowledge graph
+    (scraper/kg_extract.py). The model is asked outside a transaction (or not at all, if
+    the text's reply is cached); the reply, the graph rows and the job's end are saved
+    together."""
+    chunk, reply, from_cache = extract(conn, job.payload["chunk_id"], job.id)
+    with conn.transaction():
+        if not from_cache:
+            save_reply(conn, chunk, reply)
+        stored, rejected = store_graph(conn, chunk, reply, job.id)
+        finish(conn, job.id, WORKER_ID, "done")
+    print(f"[{WORKER_ID}] job {job.id}: {stored} edges stored, {rejected} rejected"
+          + (" (cached reply)" if from_cache else ""))
+
+
 # Job kind -> the function that does it.
 HANDLERS = {"fetch": run_fetch, "chunk": run_chunk, "embed": run_embed,
-            "embed_query": run_embed_query, "answer": run_answer}
+            "embed_query": run_embed_query, "answer": run_answer, "extract": run_extract}
 
 
 def run_job(conn, job, sites):

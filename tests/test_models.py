@@ -100,6 +100,16 @@ class FakeClaude:
         return self.answer
 
 
+def test_complete_can_turn_thinking_off_and_leaves_the_default_otherwise(conn, monkeypatch):
+    claude = FakeClaude(text='{"edges": []}')
+    monkeypatch.setattr(models, "llm_client", lambda: claude)
+    models.complete(conn, "Extract.", "extract", {"type": "object"}, thinking="disabled")
+    models.complete(conn, "Answer.", "answer", {"type": "object"})
+    off, default = claude.sent
+    assert off["thinking"] == {"type": "disabled"}
+    assert "thinking" not in default  # answers keep the model's default
+
+
 def status_error(status, headers=None):
     """The exception the Anthropic SDK raises for an HTTP error status."""
     request = httpx2.Request("POST", "https://api.anthropic.com/v1/messages")

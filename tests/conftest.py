@@ -14,9 +14,10 @@ from scraper.db import connect, create_tables
 
 TEST_DB = os.environ.get("TEST_POSTGRES_DB", "recipes_test")
 # Every table, ones that point at others first.
-TABLES = ["model_calls", "embedding_cache", "chunks", "doc_links", "doc_tables",
-          "document_versions", "fetches", "jobs", "scrapes", "pages", "domain_slots", "users",
-          "workers"]
+TABLES = ["kg_evidence", "kg_alias", "kg_edge", "kg_node", "extraction_cache",
+          "extraction_rejects", "model_calls", "embedding_cache", "chunks", "doc_links",
+          "doc_tables", "document_versions", "fetches", "jobs", "scrapes", "pages",
+          "domain_slots", "users", "workers"]
 
 
 @pytest.fixture(scope="session")
