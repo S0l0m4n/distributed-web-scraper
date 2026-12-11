@@ -286,7 +286,7 @@ The last row was reached in steps, each fixing a miss seen in the data: a named 
 
 **Answer order.** Q22 in graph mode was answered correctly, with all three pages cited, but final step first: how to make a mirin substitute, then that the Teriyaki Sauce glaze uses mirin. Kept: the question asks for the substitute, and the answer prompt puts the answer first (the step-6 rules on yes/no and verbosity); the Mirin chunk also ranks above the Teriyaki Sauce chunk, being closer to the question's wording, and the model follows the sources' order. A rule to answer in the chain's order was considered and left out, as a competitor to "answer first".
 
-**Deviations from the plan.** No pg_trgm: exact matching found every question's entities, and fuzzy matching adds seeds, which is where the noise comes from. Hybrid chunks' nodes aren't used as seeds: hybrid's chunks fill empty slots instead. 2 hops, not 3. Graph mode always uses the large chunks, the ones the graph was built from.
+**Deviations from the plan.** No pg_trgm: exact matching found the entities of every question it was tuned on (17–26; not of Q5, see "Three failures of graph mode"), and fuzzy matching adds seeds, which is where the noise comes from. Hybrid chunks' nodes aren't used as seeds: hybrid's chunks fill empty slots instead. 2 hops, not 3. Graph mode always uses the large chunks, the ones the graph was built from.
 
 **Considered and left out: LLM summaries of nodes.** Microsoft's GraphRAG has the LLM write descriptions of entities and summaries of communities (clusters of nodes), which helps with broad questions about a whole collection. Our nodes hold only names, Phase 1 fields and evidence copied from the pages; the LLM gets the original chunks behind a node, and fact lines put together by code from the edges. Four reasons: the questions need exact facts joined across pages, which the source chunk states better than a summary; a summary is the model's own text, so it can't be cited, and an error in it is hard to spot; a changed page would need every node it touches summarised again, where now its evidence rows are just replaced; and it could add about 4,700 LLM calls, one per node. The cost is on overview questions ("what kinds of sauces are there?"), where summaries could help.
 
@@ -319,3 +319,68 @@ After each scrape only the newest version held evidence (12 rows: nodes and edge
 **Parallel edges are one line.** Several edges from one node to another (USES without an amount, USES with one, REFERS_TO) are drawn as one line, "USES, REFERS_TO"; clicking it lists every edge with its sources.
 
 **Library:** `st-link-analysis` (Cytoscape.js as a Streamlit widget). Its automatic layouts ran lines behind unrelated nodes and hid all names at 40 neighbours, so the page gives the positions itself: the open node in the middle, the others around it at two alternating distances. Its side panel writes values into the page as HTML, so `<` and `>` in names, which come from scraped pages, are replaced first.
+
+## RAG against GraphRAG: the comparison
+
+**Setup.** All 30 questions went through `POST /ask` twice in each mode, the modes taking turns (`eval/results/compare_rag_a`, `_b`, `compare_graph_a`, `_b`), with the same prompt, judge and code. RAG uses small chunks (its default), graph mode the large ones the graph was built from. RAG was run again because its step 6 runs predate the graph work. No question failed. Two runs each, because unchanged runs of one mode differed by 1.5 points before.
+
+| Category | n | All pages in the top 5: RAG | Graph | Judge score, RAG (two runs) | Judge score, graph (two runs) |
+|---|---|---|---|---|---|
+| Single fact | 10 | 10 | 9 | 9.5, 9.5 | 8, 8 |
+| Multi-source | 6 | 6 | 6 | 2.5, 3 | 2.5, 3 |
+| Multi-hop | 8 | 6 | 8 | 2, 2.5 | **5, 5** |
+| Listing | 2 | 0 | 2 | 1, 1 | 2, 2 |
+| Unanswerable | 4 | 4 | 4 | 4, 4 | 4, 4 |
+| **All** | 30 | 26 | 29 | 19, 20 | 21.5, 22 |
+
+| | RAG | Graph |
+|---|---|---|
+| Recall@5 (any expected page), both runs | 29 of 30 | 29 of 30 |
+| Unanswerable questions refused | 4 of 4 | 4 of 4 |
+| Answerable questions refused, per run | 6 of 26 | 3 of 26 |
+| Median seconds per question, per run | 3.4, 3.4 | 4.2, 3.7 |
+| Cost per answer | $0.00049 | $0.00066 (a third more: larger chunks, and the fact lines) |
+
+**GraphRAG wins where the answer is a chain, and loses a little on simple facts.** Multi-hop doubles, by the same questions in both runs: Q20 and Q24 become correct, and Q22 and Q23 go from refused to partly answered. Listing gains Q25. Single fact loses Q3 and Q5 and gains Q2. Multi-source doesn't move. The overall gain (about 2 points) is hardly beyond the noise; the multi-hop gain (about 3 of 8) is the result that counts. It also refuses half as many questions it could have answered.
+
+**Caveats.** Graph mode's settings were tuned on questions 17–26, by which pages it retrieved, so its multi-hop and listing scores are optimistic; RAG's source choice was also adjusted after seeing results in step 6. The modes use different chunk sizes, though small and large tied in RAG. With 8 and 2 questions, one answer is a large share of a category. The two modes' page counts aren't taken the same way: RAG's top 5 comes from its whole ranked list, graph mode's only from the chunks sent, so RAG's is flattered.
+
+## Three failures of graph mode
+
+Found by rebuilding what each question sent to the LLM and looking for the missing fact in it. The plan hoped for a wrong hop or a bad merge among the three; none of the wrong answers came from one.
+
+**1. Wrong starting point (Q5): "Which vegetable does the hollandaise sauce page say is eaten with the sauce?"** Expected asparagus; graph mode refused in both runs, RAG was right in both.
+- **Retrieved:** the pages Vegetable, Vegan Smothered Cabbage, Cabbage, Bulgarian Green Salad and Carrot. The hollandaise page isn't among the 50 chunks gathered.
+- **Why:** the page's node is named "Easy Sauce Hollandaise". Names are matched exactly, so "hollandaise sauce" (another word order, no "easy") matched nothing, and the walk began at the general nodes "sauce" and "vegetable". Hybrid search only fills places left when the walk finds fewer than 8 chunks; it found 50, all wrong, so nothing noticed.
+- **Fix:** match names in any word order and with extra words; or always keep 2 of the 8 places for hybrid search's best chunks, which ranks this page first.
+
+**2. The link was followed, but its words were lost (Q21): "The Ají de Gallina recipe calls for 3 hot yellow South American chilis. Which chili variety is meant...?"** Expected Aji Amarillo; both modes refused in both runs.
+- **Retrieved:** both right pages, with the passage giving Aji Amarillo's Scoville heat and flavour.
+- **Why:** only the recipe's link says that these chilis are Aji Amarillo. The graph holds that edge (`Ají de Gallina REFERS_TO ají amarillo`) with the decisive words as its evidence, "yellow South American chilis", but they never reach the LLM, for two reasons. A fact line is sent only if its evidence chunk is sent, and every link edge's evidence is recorded against the page's first chunk, which wasn't. And a fact line doesn't show the link's words. Q17 ("nune") has the same fault: its edge was dropped by the limit of 30 fact lines (43 qualified). So the model had both pages and nothing joining them, and refusing was right.
+- **Fix:** show a link's words in its fact line (`Ají de Gallina REFERS_TO ají amarillo ("yellow South American chilis")`), and send link facts first when both ends' pages are among the sources.
+
+**3. Right page, wrong section (Q23): "...Which recipe in the collection is built on that agent, how much of it does the recipe use, and how long does it chill to set?"** Expected Agar Jelly, 5 g, about 15 minutes; graph mode named Agar Jelly and stopped (partial in both runs). RAG refused in both.
+- **Retrieved:** all three pages of the chain (Gelatin, Agar, Agar Jelly), but of Agar Jelly only its introduction, ranked 12th. Its Ingredients (5 grams) and Procedure (chilling) were gathered too, at 18 and 17, outside the 8 sent.
+- **Why:** sections are ranked by how close they are to the whole question's wording. An ingredients list reads nothing like a three-part question about gelatin, so the introduction, which mentions agar as a thickener, wins.
+- **This is graph mode's commonest fault:** in Q3, Q12 (one of its three recipes), Q16, Q18 and Q23 the section with the answer was gathered and not sent. The walk finds the page; the ranking picks the wrong part of it.
+- **Fix:** re-rank the gathered chunks with a model that reads question and chunk together (the brief's re-ranking bonus), or send a chosen page's neighbouring sections too.
+
+**A fault both modes share: the LLM can't tell which source is TheMealDB.** Multi-source stays at 2.5–3 of 6 in both. Sources are labelled with their URL, and our copy of TheMealDB is served at `http://spa:8080`, so nothing sent names the site. The answers say so: "the sources do not state that the recipe at http://spa:8080 comes from TheMealDB" (Q12). RAG's Q14 left out TheMealDB's half although the passage was sent. The fix is to put the site's name beside each source's URL.
+
+**One question is open to argument (Q14):** "which method has fewer steps?" for shaping alfajores dough. Graph mode described both methods correctly, then counted the recipes' numbered steps (three against six) where the reference counts the shaping steps. Marked wrong, as the rules say; the question could have been clearer.
+
+## Bonus: Phase 1's link table as extra edges
+
+**Already in the graph.** The plan's `LINKS_TO` (step 15) became `REFERS_TO` in step 9, built from the same table, `doc_links`: 7,732 edges, each with its link's words as evidence. Step 15 therefore only had to measure them. `python -m eval.links` runs graph mode's retrieval on the 30 questions with these edges and without them (hidden by a temporary table, so nothing is changed and no model is called):
+
+| All pages in the top 5 | n | Without link edges | With link edges |
+|---|---|---|---|
+| Single fact | 10 | 9 | 9 |
+| Multi-source | 6 | 6 | 6 |
+| Multi-hop | 8 | 6 | 8 |
+| Listing | 2 | 2 | 2 |
+| Unanswerable | 4 | 4 | 4 |
+
+**They help retrieval:** Q17 (Ager Soup's "nune" links to Iru) and Q19 (Acid Drops links to Cooking Sugar) are found only with them, and nothing is lost. Q21, the other question marked as needing a link, is found either way.
+
+**They didn't visibly improve the answers.** Q17 scores the same in both modes (partial) and Q19 was already correct in RAG, which finds both pages by other means. Failure 2 is the reason for Q17: the link brings the page in, but its words don't reach the LLM. Graph mode's answers without link edges weren't run, so this compares with RAG only.

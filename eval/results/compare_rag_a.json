@@ -1,0 +1,1232 @@
+[
+ {
+  "id": 1,
+  "category": "single_fact",
+  "question": "What is the total time for cinnamon banana French toast?",
+  "expected": "25 min",
+  "source_urls": [
+   "https://life-and-lemons.com/cinnamon-banana-french-toast-33/"
+  ],
+  "answer": "The total time for cinnamon banana French toast is 25 minutes. [1]",
+  "refused": false,
+  "citations": [
+   {
+    "n": 1,
+    "url": "https://life-and-lemons.com/cinnamon-banana-french-toast-33/",
+    "page_id": 746,
+    "heading_path": "Cinnamon Banana French Toast > Recipe details",
+    "quote": "Total time: 25 min"
+   }
+  ],
+  "retrieved_urls": [
+   "https://life-and-lemons.com/cinnamon-banana-french-toast-33/",
+   "https://life-and-lemons.com/chocolate-banana-pancakes/",
+   "https://life-and-lemons.com/cinnamon-raisin-scones/",
+   "https://life-and-lemons.com/apple-cinnamon-rolls/",
+   "https://life-and-lemons.com/easy-pantry-staple-banana-pancakes/"
+  ],
+  "subgraph": null,
+  "seconds": 2.6,
+  "reason": "The system states the total time as 25 minutes, matching the reference answer of 25 min; the citation marker is ignored.",
+  "verdict": "correct"
+ },
+ {
+  "id": 2,
+  "category": "single_fact",
+  "question": "Does the beetroot hummus recipe include cooking time for the beetroot?",
+  "expected": "No — the recipe uses precooked beetroot.",
+  "source_urls": [
+   "https://life-and-lemons.com/creamy-beetroot-hummus-2/"
+  ],
+  "answer": "No, the beetroot hummus recipe does not state a cooking time for the beetroot. [1] The recipe's listed prep time is 10 min, and the sources give no cook time for the hummus. [1] The method says the beetroot is added with the other ingredients during processing, after the garlic, tahini and lemon juice. [2]",
+  "refused": false,
+  "citations": [
+   {
+    "n": 1,
+    "url": "https://life-and-lemons.com/creamy-beetroot-hummus-2/",
+    "page_id": 648,
+    "heading_path": "Creamy Beetroot Hummus > Recipe details",
+    "quote": "Prep time: 10 min"
+   },
+   {
+    "n": 2,
+    "url": "https://life-and-lemons.com/creamy-beetroot-hummus-2/",
+    "page_id": 648,
+    "heading_path": "Creamy Beetroot Hummus",
+    "quote": "Only then do you add the chickpeas, olive oil, beetroot, salt, cumin, and a little bit of water."
+   }
+  ],
+  "retrieved_urls": [
+   "https://life-and-lemons.com/creamy-beetroot-hummus-2/",
+   "https://life-and-lemons.com/beetroot-carpaccio-with-burrata-6/",
+   "https://life-and-lemons.com/beetroot-salad-with-pickled-onions-and-feta-cheese-2/",
+   "https://life-and-lemons.com/creamy-blender-beetroot-pasta-3/",
+   "https://life-and-lemons.com/best-homemade-hummus/"
+  ],
+  "subgraph": null,
+  "seconds": 2.5,
+  "reason": "The system answers 'No' and the reference's key fact is that the recipe uses precooked beetroot, which the system does not state; it instead gives prep time and method details, which are extra but do not contradict the reference, though it never mentions precooked beetroot as the reason.",
+  "verdict": "partial"
+ },
+ {
+  "id": 3,
+  "category": "single_fact",
+  "question": "Is creamy cashew curry a vegetarian dish?",
+  "expected": "Yes — the recipe is tagged vegetarian.",
+  "source_urls": [
+   "https://life-and-lemons.com/creamy-cashew-curry-3/"
+  ],
+  "answer": "Yes, creamy cashew curry is a vegetarian dish, as the recipe is stated to be vegetarian. [1]",
+  "refused": false,
+  "citations": [
+   {
+    "n": 1,
+    "url": "https://life-and-lemons.com/creamy-cashew-curry-3/",
+    "page_id": 643,
+    "heading_path": "Creamy Cashew Curry > Why is this Creamy Cashew Curry good for you?",
+    "quote": "This recipe is vegetarian, vegan, gluten-free, and dairy-free."
+   }
+  ],
+  "retrieved_urls": [
+   "https://life-and-lemons.com/creamy-cashew-curry-3/",
+   "https://life-and-lemons.com/sri-lankan-cashew-curry/",
+   "https://life-and-lemons.com/creamy-vegan-chicken-fricassee-5/",
+   "https://life-and-lemons.com/creamy-baked-cauliflower/",
+   "https://life-and-lemons.com/creamy-asparagus-soup-4/"
+  ],
+  "subgraph": null,
+  "seconds": 2.1,
+  "reason": "The answer states yes and that the recipe is vegetarian, matching the reference's key fact without contradiction.",
+  "verdict": "correct"
+ },
+ {
+  "id": 4,
+  "category": "single_fact",
+  "question": "How many servings does the zucchini fritters recipe make?",
+  "expected": "3",
+  "source_urls": [
+   "https://life-and-lemons.com/courgette-fritters-2/"
+  ],
+  "answer": "The zucchini fritters recipe makes 3 servings. [1]",
+  "refused": false,
+  "citations": [
+   {
+    "n": 1,
+    "url": "https://life-and-lemons.com/courgette-fritters-2/",
+    "page_id": 699,
+    "heading_path": "Courgette Fritters > Recipe details",
+    "quote": "Servings: 3"
+   }
+  ],
+  "retrieved_urls": [
+   "https://life-and-lemons.com/courgette-fritters-2/",
+   "https://en.wikibooks.org/wiki/Cookbook:Air_Fried_Zucchini",
+   "https://life-and-lemons.com/vegan-and-gluten-free-zucchini-brownies/",
+   "https://life-and-lemons.com/sweet-corn-fritters-with-a-mint-raita-3/",
+   "https://life-and-lemons.com/radish-fritters/"
+  ],
+  "subgraph": null,
+  "seconds": 1.8,
+  "reason": "The system's answer states that the zucchini fritters recipe makes 3 servings, which matches the reference answer of 3 exactly, with only a citation marker added.",
+  "verdict": "correct"
+ },
+ {
+  "id": 5,
+  "category": "single_fact",
+  "question": "Which vegetable does the hollandaise sauce page say is eaten with the sauce?",
+  "expected": "Asparagus, the white kind, as eaten in Germany. (\"Germans have a very long tradition of eating asparagus. Predominantly the white kind. And we do eat it with either melted butter or a Sauce Hollandaise.\")",
+  "source_urls": [
+   "https://life-and-lemons.com/easy-sauce-hollandaise/"
+  ],
+  "answer": "The hollandaise sauce page says the sauce is eaten with asparagus. [1][2]",
+  "refused": false,
+  "citations": [
+   {
+    "n": 1,
+    "url": "https://life-and-lemons.com/easy-sauce-hollandaise/",
+    "page_id": 766,
+    "heading_path": "Easy Sauce Hollandaise",
+    "quote": "we do eat it with either melted butter or a Sauce Hollandaise"
+   },
+   {
+    "n": 2,
+    "url": "https://life-and-lemons.com/easy-sauce-hollandaise/",
+    "page_id": 766,
+    "heading_path": "Easy Sauce Hollandaise > How to make Easy Sauce Hollandaise",
+    "quote": "sauces that work with Asparagus"
+   }
+  ],
+  "retrieved_urls": [
+   "https://life-and-lemons.com/easy-sauce-hollandaise/",
+   "http://spa:8080/spa/recipe/53458",
+   "https://life-and-lemons.com/german-eggs-in-mustard-sauce-2/",
+   "https://en.wikibooks.org/wiki/Cookbook:Vegetable",
+   "https://life-and-lemons.com/vegan-smothered-cabbage-with-potatoes/"
+  ],
+  "subgraph": null,
+  "seconds": 3.2,
+  "reason": "The answer names asparagus, which matches the reference's key fact, though it omits the detail about the white kind and Germany; extra omissions of this kind are not contradictions, so the answer is correct.",
+  "verdict": "correct"
+ },
+ {
+  "id": 6,
+  "category": "single_fact",
+  "question": "How many ingredients does the 1-2-3-4 cake recipe list?",
+  "expected": "8",
+  "source_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:1-2-3-4_Cake"
+  ],
+  "answer": "The 1-2-3-4 cake recipe lists 8 ingredients. [1][2]",
+  "refused": false,
+  "citations": [
+   {
+    "n": 1,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:1-2-3-4_Cake",
+    "page_id": 4,
+    "heading_path": "1-2-3-4 Cake > Ingredients",
+    "quote": "- 1 cup (240 g / 8.5 oz) butter"
+   },
+   {
+    "n": 2,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:1-2-3-4_Cake",
+    "page_id": 4,
+    "heading_path": "1-2-3-4 Cake > Ingredients",
+    "quote": "- 4 eggs"
+   }
+  ],
+  "retrieved_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:1-2-3-4_Cake",
+   "http://spa:8080/spa/recipe/53380",
+   "https://en.wikibooks.org/wiki/Cookbook:Applesauce_Cake",
+   "https://en.wikibooks.org/wiki/Cookbook:Almond_Cake",
+   "https://en.wikibooks.org/wiki/Cookbook:Apple_Crumb_Cake"
+  ],
+  "subgraph": null,
+  "seconds": 2.5,
+  "reason": "The system answered 8 ingredients, matching the reference answer's key fact exactly, with no contradictions.",
+  "verdict": "correct"
+ },
+ {
+  "id": 7,
+  "category": "single_fact",
+  "question": "At what temperature, in degrees Celsius, should the oven be set for baked custard?",
+  "expected": "150–160°C",
+  "source_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Baked_Custard"
+  ],
+  "answer": "The oven should be set to a slow oven of 300–325°F / 150–160°C for baked custard. [1]",
+  "refused": false,
+  "citations": [
+   {
+    "n": 1,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Baked_Custard",
+    "page_id": 624,
+    "heading_path": "Baked Custard > Procedure",
+    "quote": "in a slow oven (300–325°F / 150–160°C)"
+   }
+  ],
+  "retrieved_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Baked_Custard",
+   "https://en.wikibooks.org/wiki/Cookbook:Oven_Temperatures",
+   "https://en.wikibooks.org/wiki/Cookbook:Custard",
+   "https://en.wikibooks.org/wiki/Cookbook:Oven",
+   "https://en.wikibooks.org/wiki/Cookbook:Baking"
+  ],
+  "subgraph": null,
+  "seconds": 2.6,
+  "reason": "The answer gives 150–160°C, exactly matching the reference's key fact; the Fahrenheit conversion is extra detail that is consistent with the Celsius figure.",
+  "verdict": "correct"
+ },
+ {
+  "id": 8,
+  "category": "single_fact",
+  "question": "What texture should a bagel toast have, according to the recipe?",
+  "expected": "crispy outside, not mushy",
+  "source_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Bagel_Toast"
+  ],
+  "answer": "A bagel toast should have a crispy outside and should not be mushy. [1]",
+  "refused": false,
+  "citations": [
+   {
+    "n": 1,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Bagel_Toast",
+    "page_id": 607,
+    "heading_path": "Bagel Toast",
+    "quote": "A good bagel toast has a crispy outside, and is not mushy."
+   }
+  ],
+  "retrieved_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Bagel_Toast",
+   "https://life-and-lemons.com/garlicky-smashed-white-beans-on-toast-5/",
+   "http://spa:8080/spa/recipe/53456",
+   "https://life-and-lemons.com/cinnamon-banana-french-toast-33/",
+   "https://en.wikibooks.org/wiki/Cookbook:Toasting"
+  ],
+  "subgraph": null,
+  "seconds": 1.8,
+  "reason": "The answer states both key facts from the reference, a crispy outside and not mushy, without contradicting anything, so it matches the reference fully.",
+  "verdict": "correct"
+ },
+ {
+  "id": 9,
+  "category": "single_fact",
+  "question": "According to the recipe, which language does the term \"babi panggang\" come from?",
+  "expected": "Indonesian.",
+  "source_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Babi_Panggang_Sauce"
+  ],
+  "answer": "The term babi panggang comes from Indonesian, as the recipe describes it as an Indonesian term. [1]",
+  "refused": false,
+  "citations": [
+   {
+    "n": 1,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Babi_Panggang_Sauce",
+    "page_id": 591,
+    "heading_path": "Babi Panggang Sauce",
+    "quote": "Babi panggang is an Indonesian term"
+   }
+  ],
+  "retrieved_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Babi_Panggang_Sauce",
+   "https://en.wikibooks.org/wiki/Cookbook:Baby_Back_Ribs",
+   "https://en.wikibooks.org/wiki/Cookbook:Applewood_Bacon",
+   "https://en.wikibooks.org/wiki/Cookbook:Asian_Barbecue_Ribs",
+   "http://spa:8080/spa/recipe/53156"
+  ],
+  "subgraph": null,
+  "seconds": 3.1,
+  "reason": "The answer states that the term comes from Indonesian, which matches the reference answer's key fact, and adds no contradictory details.",
+  "verdict": "correct"
+ },
+ {
+  "id": 10,
+  "category": "single_fact",
+  "question": "What ratio of yogurt to water does the ayran recipe use?",
+  "expected": "1⅓ yoghurt to 1⅔ water (4:5)",
+  "source_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Ayran_(Turkish_Yogurt_Drink)"
+  ],
+  "answer": "The ayran recipe uses 1⅓ cup plain yoghurt to 1⅔ cup water, a ratio of 4 to 5 by volume. [1][2]",
+  "refused": false,
+  "citations": [
+   {
+    "n": 1,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Ayran_(Turkish_Yogurt_Drink)",
+    "page_id": 586,
+    "heading_path": "Ayran (Turkish Yogurt Drink) > Ingredients",
+    "quote": "1⅓ cup plain yoghurt"
+   },
+   {
+    "n": 2,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Ayran_(Turkish_Yogurt_Drink)",
+    "page_id": 586,
+    "heading_path": "Ayran (Turkish Yogurt Drink) > Ingredients",
+    "quote": "1⅔ cup water"
+   }
+  ],
+  "retrieved_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Ayran_(Turkish_Yogurt_Drink)",
+   "https://en.wikibooks.org/wiki/Cookbook:Yogurt",
+   "https://life-and-lemons.com/cool-and-creamy-yogurt-ice-cream-4/",
+   "https://en.wikibooks.org/wiki/Cookbook:Snail",
+   "https://en.wikibooks.org/wiki/Cookbook:Sake"
+  ],
+  "subgraph": null,
+  "seconds": 2.6,
+  "reason": "The answer states the same quantities (1⅓ yoghurt to 1⅔ water) and the equivalent 4:5 ratio as the reference, with only an added note of cup units and plain yoghurt, which does not contradict anything.",
+  "verdict": "correct"
+ },
+ {
+  "id": 11,
+  "category": "multi_source",
+  "question": "How is the aubergine charred in the Life & Lemons baba ganoush and in TheMealDB's baba ghanoush, and for how long?",
+  "expected": "Life & Lemons: under the oven's grill setting at 200 °C, about 15 minutes; TheMealDB: directly on a medium-high outdoor grill, 25 to 30 minutes; the Life & Lemons version chars faster.",
+  "source_urls": [
+   "https://life-and-lemons.com/simple-baba-ganoush-16/",
+   "http://spa:8080/spa/recipe/53094"
+  ],
+  "answer": "In the Life & Lemons baba ganoush, the aubergine is halved, pierced with a fork, placed in a baking dish, and grilled until the outside is charred, for about 15 minutes. [1][2] In that Baba Ghanoush recipe, the eggplants are placed directly on the grill and turned frequently with tongs while the skin chars. [3][4] That recipe cooks the eggplants until they have collapsed and are very soft, for 25 to 30 minutes, but the sources do not give a separate charring time. [5]",
+  "refused": false,
+  "citations": [
+   {
+    "n": 1,
+    "url": "https://life-and-lemons.com/simple-baba-ganoush-16/",
+    "page_id": 470,
+    "heading_path": "Easy, simple Baba Ganoush > How to",
+    "quote": "Halfthe aubergine, pierce with a fork and put into a baking dish"
+   },
+   {
+    "n": 2,
+    "url": "https://life-and-lemons.com/simple-baba-ganoush-16/",
+    "page_id": 470,
+    "heading_path": "Easy, simple Baba Ganoush > How to",
+    "quote": "Grill until the outside is charred (ca. 15 minutes)"
+   },
+   {
+    "n": 3,
+    "url": "http://spa:8080/spa/recipe/53094",
+    "page_id": 248,
+    "heading_path": "Baba Ghanoush > Method",
+    "quote": "Place eggplants directly on grill."
+   },
+   {
+    "n": 4,
+    "url": "http://spa:8080/spa/recipe/53094",
+    "page_id": 248,
+    "heading_path": "Baba Ghanoush > Method",
+    "quote": "Turn frequently with tongs while skin chars."
+   },
+   {
+    "n": 5,
+    "url": "http://spa:8080/spa/recipe/53094",
+    "page_id": 248,
+    "heading_path": "Baba Ghanoush > Method",
+    "quote": "Cook until eggplants have collapsed and are very soft, 25 to 30 minutes."
+   }
+  ],
+  "retrieved_urls": [
+   "https://life-and-lemons.com/simple-baba-ganoush-16/",
+   "http://spa:8080/spa/recipe/53094",
+   "http://spa:8080/spa/recipe/53278",
+   "http://spa:8080/spa/recipe/53267",
+   "http://spa:8080/spa/recipe/52807"
+  ],
+  "subgraph": null,
+  "seconds": 8.0,
+  "reason": "The answer gives the Life & Lemons method (grilled, about 15 minutes) and the TheMealDB method (directly on grill, 25-30 minutes), but it omits the oven's grill setting at 200 °C and the medium-high outdoor grill detail, and it does not state that Life & Lemons chars faster; it also says the sources give no separate charring time for TheMealDB, which is a hedge on the cooking time the reference gives.",
+  "verdict": "partial"
+ },
+ {
+  "id": 12,
+  "category": "multi_source",
+  "question": "What oven temperature and baking time do the Anzac biscuit recipes on Wikibooks and TheMealDB give, and which site's recipe bakes fastest?",
+  "expected": "Wikibooks has two recipes: 150 °C for about 20 minutes (\"Anzac Biscuits I\") and 180 °C for 15–20 minutes (\"Anzac Biscuits II\"); TheMealDB: 180 °C, 8–10 minutes per batch; TheMealDB's bakes fastest.",
+  "source_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Anzac_Biscuits_I",
+   "https://en.wikibooks.org/wiki/Cookbook:Anzac_Biscuits_II",
+   "http://spa:8080/spa/recipe/53111"
+  ],
+  "answer": "The Wikibooks Anzac Biscuits I recipe gives a baking time of 20 minutes. [1] The sources do not state the oven temperature for the Wikibooks Anzac Biscuits I recipe, and they give no oven temperature or baking time for the Wikibooks Anzac Biscuits II recipe. [2][3] The sources do not state that the recipe at http://spa:8080 comes from TheMealDB, so I cannot say which recipe is TheMealDB's; that recipe says to heat the oven to 180C/fan 160C/gas 4 and bake for 8-10 minutes. [4][5] The sources do not state which site's recipe bakes fastest, because they do not establish which site is TheMealDB. [6]",
+  "refused": false,
+  "citations": [
+   {
+    "n": 1,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Anzac_Biscuits_I",
+    "page_id": 460,
+    "heading_path": "Anzac Biscuits I > Recipe details",
+    "quote": "Baking: 20 minutes"
+   },
+   {
+    "n": 2,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Anzac_Biscuits_I",
+    "page_id": 460,
+    "heading_path": "Anzac Biscuits I > Recipe details",
+    "quote": "Anzac Biscuits I > Recipe details"
+   },
+   {
+    "n": 3,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Anzac_Biscuits_II",
+    "page_id": 462,
+    "heading_path": "Anzac Biscuits II > Recipe details",
+    "quote": "Anzac Biscuits II > Recipe details"
+   },
+   {
+    "n": 4,
+    "url": "http://spa:8080/spa/recipe/53111",
+    "page_id": 253,
+    "heading_path": "Anzac biscuits > Method",
+    "quote": "Heat oven to 180C/fan 160C/gas 4"
+   },
+   {
+    "n": 5,
+    "url": "http://spa:8080/spa/recipe/53111",
+    "page_id": 253,
+    "heading_path": "Anzac biscuits > Method",
+    "quote": "Bake in batches for 8-10 mins"
+   },
+   {
+    "n": 6,
+    "url": "http://spa:8080/spa/recipe/53111",
+    "page_id": 253,
+    "heading_path": "Anzac biscuits > Method",
+    "quote": "Anzac biscuits > Method"
+   }
+  ],
+  "retrieved_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Anzac_Biscuits_I",
+   "http://spa:8080/spa/recipe/53111",
+   "https://en.wikibooks.org/wiki/Cookbook:Anzac_Biscuits_II",
+   "https://en.wikibooks.org/wiki/Cookbook:Baking_Powder_Biscuits",
+   "https://en.wikibooks.org/wiki/Cookbook:Biscuits_I"
+  ],
+  "subgraph": null,
+  "seconds": 6.8,
+  "reason": "The answer gives only the Wikibooks Anzac I 20-minute time, omits its 150 °C temperature, claims the sources lack the Wikibooks II temperature and time (reference gives 180 °C, 15–20 min), and refuses to identify TheMealDB or the fastest bake, which the reference states plainly.",
+  "verdict": "wrong"
+ },
+ {
+  "id": 13,
+  "category": "multi_source",
+  "question": "What makes the asparagus soup creamy in the Life & Lemons recipe and in the Wikibooks recipe?",
+  "expected": "Life & Lemons: cashews, blended into the soup; Wikibooks: whipping or light cream, added after puréeing.",
+  "source_urls": [
+   "https://life-and-lemons.com/creamy-asparagus-soup-4/",
+   "https://en.wikibooks.org/wiki/Cookbook:Asparagus_Soup"
+  ],
+  "answer": "The sources don't state what makes the Life & Lemons soup creamy, but it is described as super creamy and as containing no dairy. [1][2] The Life & Lemons recipe uses potatoes and cashews. [3][4] The Wikibooks vegan variation says to omit the cream and use oil instead of butter. [5]",
+  "refused": false,
+  "citations": [
+   {
+    "n": 1,
+    "url": "https://life-and-lemons.com/creamy-asparagus-soup-4/",
+    "page_id": 678,
+    "heading_path": "Creamy Asparagus Soup",
+    "quote": "this soup is also super creamy"
+   },
+   {
+    "n": 2,
+    "url": "https://life-and-lemons.com/creamy-asparagus-soup-4/",
+    "page_id": 678,
+    "heading_path": "Creamy Asparagus Soup",
+    "quote": "it does not include an ounce of dairy"
+   },
+   {
+    "n": 3,
+    "url": "https://life-and-lemons.com/creamy-asparagus-soup-4/",
+    "page_id": 678,
+    "heading_path": "Creamy Asparagus Soup > Why Is Creamy Asparagus Soup Good For You? > How can I adjust this Creamy Asparagus Soup recipe to my dietary requirements?",
+    "quote": "Due to the potatoes used"
+   },
+   {
+    "n": 4,
+    "url": "https://life-and-lemons.com/creamy-asparagus-soup-4/",
+    "page_id": 678,
+    "heading_path": "Creamy Asparagus Soup > Why Is Creamy Asparagus Soup Good For You? > How can I adjust this Creamy Asparagus Soup recipe to my dietary requirements?",
+    "quote": "Due to the cashews used"
+   },
+   {
+    "n": 5,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Asparagus_Soup",
+    "page_id": 550,
+    "heading_path": "Asparagus Soup > Notes, tips, and variations",
+    "quote": "omit the cream, and use oil instead of butter"
+   }
+  ],
+  "retrieved_urls": [
+   "https://life-and-lemons.com/creamy-asparagus-soup-4/",
+   "https://en.wikibooks.org/wiki/Cookbook:Asparagus_Soup",
+   "https://en.wikibooks.org/wiki/Cookbook:Ashwe_Soup",
+   "https://en.wikibooks.org/wiki/Cookbook:Vegetable_Soup",
+   "https://en.wikibooks.org/wiki/Cookbook:Asparagus_Frittata"
+  ],
+  "subgraph": null,
+  "seconds": 6.8,
+  "reason": "The answer says the sources don't state what makes the Life & Lemons soup creamy, though the reference says cashews; it does mention cashews as an ingredient but not as the creamy element, and for Wikibooks it omits the whipping or light cream that the reference names, instead noting a vegan variation omitting cream.",
+  "verdict": "wrong"
+ },
+ {
+  "id": 14,
+  "category": "multi_source",
+  "question": "How is the alfajores dough shaped before baking on Wikibooks and on TheMealDB, and which method has fewer steps?",
+  "expected": "Wikibooks: dropped by small spoonfuls onto a buttered baking sheet; TheMealDB: chilled for 1 hour, then rolled out and cut into circles; Wikibooks' method is simpler.",
+  "source_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Alfajores_(Latin_American_Sandwich_Cookies)",
+   "http://spa:8080/spa/recipe/53138"
+  ],
+  "answer": "On Wikibooks, the alfajores dough is shaped by dropping the batter by small spoonfuls onto a well-buttered baking sheet. [1] The Wikibooks alfajores recipe has six numbered steps, but the sources give no step count for a TheMealDB recipe, so which method has fewer steps cannot be determined. [2][3]",
+  "refused": false,
+  "citations": [
+   {
+    "n": 1,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Alfajores_(Latin_American_Sandwich_Cookies)",
+    "page_id": 401,
+    "heading_path": "Alfajores (Latin American Sandwich Cookies) > Procedure",
+    "quote": "Drop batter by small spoonfuls onto well-buttered baking sheet."
+   },
+   {
+    "n": 2,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Alfajores_(Latin_American_Sandwich_Cookies)",
+    "page_id": 401,
+    "heading_path": "Alfajores (Latin American Sandwich Cookies) > Procedure",
+    "quote": "1. Cream butter; add sugar and beat until fluffy."
+   },
+   {
+    "n": 3,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Alfajores_(Latin_American_Sandwich_Cookies)",
+    "page_id": 401,
+    "heading_path": "Alfajores (Latin American Sandwich Cookies) > Procedure",
+    "quote": "6. Sandwich the cookies together with dulce de leche."
+   }
+  ],
+  "retrieved_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Dough",
+   "http://spa:8080/spa/recipe/53138",
+   "https://en.wikibooks.org/wiki/Cookbook:Alfajores_(Latin_American_Sandwich_Cookies)",
+   "http://spa:8080/spa/recipe/53392",
+   "https://en.wikibooks.org/wiki/Cookbook:Cookie"
+  ],
+  "subgraph": null,
+  "seconds": 5.6,
+  "reason": "The answer correctly gives the Wikibooks shaping method but omits the TheMealDB shaping method (chilled, rolled out, cut into circles) and wrongly claims the step count for TheMealDB cannot be determined, failing to conclude that Wikibooks' method is simpler.",
+  "verdict": "partial"
+ },
+ {
+  "id": 15,
+  "category": "multi_source",
+  "question": "Besides the banana, what goes into the batter of Life & Lemons' \"Easy Pantry Staple Banana Pancakes\" and TheMealDB's \"Banana Pancakes\", and what is each fried in?",
+  "expected": "Life & Lemons: oats, dairy-free milk, maple syrup, chia seeds, baking powder and cinnamon, fried in coconut oil; TheMealDB: eggs, baking powder and vanilla, with the pan brushed with oil.",
+  "source_urls": [
+   "https://life-and-lemons.com/easy-pantry-staple-banana-pancakes/",
+   "http://spa:8080/spa/recipe/52855"
+  ],
+  "answer": "Life & Lemons' batter contains oats, dairy-free milk, maple syrup, chia seeds, baking powder and cinnamon besides the banana, and its pancakes are fried in coconut oil. [1][2][3][4][5][6][7] Besides the banana, the Banana Pancakes batter contains eggs, baking powder and vanilla extract. [8][9][10][11] The Banana Pancakes are fried in oil. [12][13]",
+  "refused": false,
+  "citations": [
+   {
+    "n": 1,
+    "url": "https://life-and-lemons.com/easy-pantry-staple-banana-pancakes/",
+    "page_id": 689,
+    "heading_path": "Easy Pantry Staple Banana Pancakes > Ingredients",
+    "quote": "1 cup (108 gr.) oats"
+   },
+   {
+    "n": 2,
+    "url": "https://life-and-lemons.com/easy-pantry-staple-banana-pancakes/",
+    "page_id": 689,
+    "heading_path": "Easy Pantry Staple Banana Pancakes > Ingredients",
+    "quote": "1 cup (240 ml.) dairy-free milk"
+   },
+   {
+    "n": 3,
+    "url": "https://life-and-lemons.com/easy-pantry-staple-banana-pancakes/",
+    "page_id": 689,
+    "heading_path": "Easy Pantry Staple Banana Pancakes > Ingredients",
+    "quote": "2 tbsp maple syrup"
+   },
+   {
+    "n": 4,
+    "url": "https://life-and-lemons.com/easy-pantry-staple-banana-pancakes/",
+    "page_id": 689,
+    "heading_path": "Easy Pantry Staple Banana Pancakes > Ingredients",
+    "quote": "1.5 tbsp chia seeds"
+   },
+   {
+    "n": 5,
+    "url": "https://life-and-lemons.com/easy-pantry-staple-banana-pancakes/",
+    "page_id": 689,
+    "heading_path": "Easy Pantry Staple Banana Pancakes > Ingredients",
+    "quote": "½ tsp baking powder"
+   },
+   {
+    "n": 6,
+    "url": "https://life-and-lemons.com/easy-pantry-staple-banana-pancakes/",
+    "page_id": 689,
+    "heading_path": "Easy Pantry Staple Banana Pancakes > Ingredients",
+    "quote": "½ tsp cinnamon"
+   },
+   {
+    "n": 7,
+    "url": "https://life-and-lemons.com/easy-pantry-staple-banana-pancakes/",
+    "page_id": 689,
+    "heading_path": "Easy Pantry Staple Banana Pancakes > Ingredients",
+    "quote": "Coconut oil for frying"
+   },
+   {
+    "n": 8,
+    "url": "http://spa:8080/spa/recipe/52855",
+    "page_id": 215,
+    "heading_path": "Banana Pancakes > Ingredients",
+    "quote": "2 medium Eggs"
+   },
+   {
+    "n": 9,
+    "url": "http://spa:8080/spa/recipe/52855",
+    "page_id": 215,
+    "heading_path": "Banana Pancakes > Ingredients",
+    "quote": "pinch Baking Powder"
+   },
+   {
+    "n": 10,
+    "url": "http://spa:8080/spa/recipe/52855",
+    "page_id": 215,
+    "heading_path": "Banana Pancakes > Ingredients",
+    "quote": "spinkling Vanilla Extract"
+   },
+   {
+    "n": 11,
+    "url": "http://spa:8080/spa/recipe/52855",
+    "page_id": 215,
+    "heading_path": "Banana Pancakes > Method",
+    "quote": "Stir in the eggs, baking powder and vanilla."
+   },
+   {
+    "n": 12,
+    "url": "http://spa:8080/spa/recipe/52855",
+    "page_id": 215,
+    "heading_path": "Banana Pancakes > Method",
+    "quote": "brush with half the oil"
+   },
+   {
+    "n": 13,
+    "url": "http://spa:8080/spa/recipe/52855",
+    "page_id": 215,
+    "heading_path": "Banana Pancakes > Ingredients",
+    "quote": "1 tsp Oil"
+   }
+  ],
+  "retrieved_urls": [
+   "https://life-and-lemons.com/easy-pantry-staple-banana-pancakes/",
+   "http://spa:8080/spa/recipe/52855",
+   "http://spa:8080/spa/recipe/53441",
+   "http://spa:8080/spa/recipe/53316",
+   "http://spa:8080/spa/recipe/53080"
+  ],
+  "subgraph": null,
+  "seconds": 8.0,
+  "reason": "The answer gives all the Life & Lemons ingredients and the coconut oil frying medium, and the TheMealDB eggs, baking powder and vanilla, but says only 'fried in oil' for TheMealDB rather than the reference's pan brushed with oil; that is essentially the same fact, so the answer matches the key facts without contradiction.",
+  "verdict": "correct"
+ },
+ {
+  "id": 16,
+  "category": "multi_source",
+  "question": "What creamy base does the Life & Lemons artichoke dip use, and what does the Wikibooks \"Artichoke Dip with Parmesan\" use?",
+  "expected": "Life & Lemons: a ripe avocado, blended with the jarred artichokes; Wikibooks: mayonnaise, with Parmesan or Romano cheese.",
+  "source_urls": [
+   "https://life-and-lemons.com/delicious-artichoke-dip/",
+   "https://en.wikibooks.org/wiki/Cookbook:Artichoke_Dip_with_Parmesan"
+  ],
+  "answer": "The Wikibooks \"Artichoke Dip with Parmesan\" uses a mayonnaise base. [1]",
+  "refused": false,
+  "citations": [
+   {
+    "n": 1,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Artichoke_Dip_with_Parmesan",
+    "page_id": 531,
+    "heading_path": "Artichoke Dip with Parmesan",
+    "quote": "a mayonnaise base to which other ingredients are added"
+   }
+  ],
+  "retrieved_urls": [
+   "https://life-and-lemons.com/delicious-artichoke-dip/",
+   "https://en.wikibooks.org/wiki/Cookbook:Artichoke_Dip_with_Parmesan",
+   "https://life-and-lemons.com/vegan-spinach-artichoke-dip-2/",
+   "https://life-and-lemons.com/quick-and-easy-butterbean-dip/",
+   "https://en.wikibooks.org/wiki/Cookbook:Artichoke"
+  ],
+  "subgraph": null,
+  "seconds": 5.8,
+  "reason": "The answer correctly gives the Wikibooks base (mayonnaise) but omits the Life & Lemons creamy base (ripe avocado), which is one of the two key facts asked for.",
+  "verdict": "partial"
+ },
+ {
+  "id": 17,
+  "category": "multi_hop",
+  "question": "The Wikibooks Ager Soup recipe adds 2 teaspoons of \"nune\". What is nune made from, and what can you use if you can't get it?",
+  "expected": "Nune links to the Iru page. Iru is a fermented seasoning made from African locust beans: boiled, pounded, fermented in a calabash for a couple of days, then salted and dried. Substitutes are similar fermented oilseed products, ogiri or ugba. Dehydrated stock adds savoury flavour but can't properly replace it.",
+  "source_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Ager_Soup",
+   "https://en.wikibooks.org/wiki/Cookbook:Iru"
+  ],
+  "answer": "Nune is locust bean cake. [1]",
+  "refused": false,
+  "citations": [
+   {
+    "n": 1,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Ager_Soup",
+    "page_id": 376,
+    "heading_path": "Ager Soup > Ingredients",
+    "quote": "2 teaspoons nune (locust bean cake)"
+   }
+  ],
+  "retrieved_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Ager_Soup",
+   "https://en.wikibooks.org/wiki/Cookbook:Dashi_(Japanese_Soup_Stock)",
+   "https://en.wikibooks.org/wiki/Cookbook:Iru",
+   "https://en.wikibooks.org/wiki/Cookbook:Ashwe_Soup",
+   "https://en.wikibooks.org/wiki/Cookbook:African_Salad_II"
+  ],
+  "subgraph": null,
+  "seconds": 3.2,
+  "reason": "The answer identifies nune as locust bean cake, which is consistent with the reference's African locust beans basis, but it omits the substitutes (ogiri, ugba, dehydrated stock) that the question explicitly asked for, so only part of the question is answered.",
+  "verdict": "partial"
+ },
+ {
+  "id": 18,
+  "category": "multi_hop",
+  "question": "Life & Lemons' Savory Breakfast Bowls are topped with a homemade green sauce that has its own recipe on the site. Which seeds is it made from, and how much; how long does it take to make; and how many servings does a batch make?",
+  "expected": "The sauce is the Five Minute Vegan Pepita Cilantro Pesto: ½ cup (about 70 g) pepita seeds, blended with cilantro, nutritional yeast, garlic and olive oil. It takes 5 minutes and makes 8 servings.",
+  "source_urls": [
+   "https://life-and-lemons.com/savory-breakfast-bowl/",
+   "https://life-and-lemons.com/five-minute-vegan-pepita-cilantro-pesto-2/"
+  ],
+  "answer": "The sauce is the Five Minute Vegan Pepita Cilantro Pesto, which is made from 1/2 cup (ca. 70 gr.) of pepita seeds. [1][2] The pesto's recipe is titled as a five minute recipe, but the sources do not state how long it takes to make. [3]",
+  "refused": false,
+  "citations": [
+   {
+    "n": 1,
+    "url": "https://life-and-lemons.com/savory-breakfast-bowl/",
+    "page_id": 440,
+    "heading_path": "Savory Breakfast Bowls > How to",
+    "quote": "Five Minute Vegan Pepita Cilantro Pesto"
+   },
+   {
+    "n": 2,
+    "url": "https://life-and-lemons.com/five-minute-vegan-pepita-cilantro-pesto-2/",
+    "page_id": 449,
+    "heading_path": "Five Minute Vegan Pepita Cilantro Pesto > Ingredients",
+    "quote": "1/2 cup (ca. 70 gr.) pepita seeds"
+   },
+   {
+    "n": 3,
+    "url": "https://life-and-lemons.com/five-minute-vegan-pepita-cilantro-pesto-2/",
+    "page_id": 449,
+    "heading_path": "Five Minute Vegan Pepita Cilantro Pesto > Ingredients",
+    "quote": "Five Minute Vegan Pepita Cilantro Pesto"
+   }
+  ],
+  "retrieved_urls": [
+   "https://life-and-lemons.com/savory-breakfast-bowl/",
+   "https://life-and-lemons.com/frankfurt-green-sauce-vegan/",
+   "https://life-and-lemons.com/spicy-breakfast-bowl/",
+   "https://life-and-lemons.com/winter-veggie-buddha-bowl-5/",
+   "https://life-and-lemons.com/five-minute-vegan-pepita-cilantro-pesto-2/"
+  ],
+  "subgraph": null,
+  "seconds": 5.2,
+  "reason": "The answer correctly identifies the sauce, the seed type and amount, but says the sources do not state the preparation time, which the reference states plainly as 5 minutes, and it omits the 8-serving count entirely.",
+  "verdict": "partial"
+ },
+ {
+  "id": 19,
+  "category": "multi_hop",
+  "question": "The Wikibooks Acid Drops recipe cooks its syrup to a named sugar stage. Roughly what is the sugar concentration at that stage, and which other sweets are made at it?",
+  "expected": "Acid Drops cooks the syrup to the hard crack stage (310°F). The Cooking Sugar page gives that stage as 300–310°F, about 99% sugar, used for toffee and hard candy.",
+  "source_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Acid_Drops",
+   "https://en.wikibooks.org/wiki/Cookbook:Cooking_Sugar"
+  ],
+  "answer": "The Acid Drops syrup is cooked to the hard crack stage, which has a sugar concentration of approximately 99%. [1][2] The other sweets made at the hard crack stage are toffee and hard candy. [3]",
+  "refused": false,
+  "citations": [
+   {
+    "n": 1,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Acid_Drops",
+    "page_id": 352,
+    "heading_path": "Acid Drops > Procedure",
+    "quote": "310°F (155°C/hard crack stage)"
+   },
+   {
+    "n": 2,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Cooking_Sugar",
+    "page_id": 1320,
+    "heading_path": "Cooking Sugar > Stages of Cooked Sugar > Hard Crack",
+    "quote": "Sugar concentration: approximately 99%"
+   },
+   {
+    "n": 3,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Cooking_Sugar",
+    "page_id": 1320,
+    "heading_path": "Cooking Sugar > Stages of Cooked Sugar > Hard Crack",
+    "quote": "Uses: Toffee and Hard Candy."
+   }
+  ],
+  "retrieved_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Cooking_Sugar",
+   "https://en.wikibooks.org/wiki/Cookbook:Simple_Syrup",
+   "https://en.wikibooks.org/wiki/Cookbook:Acid_Drops",
+   "https://en.wikibooks.org/wiki/Cookbook:Sugar",
+   "https://en.wikibooks.org/wiki/Cookbook:Golden_Syrup"
+  ],
+  "subgraph": null,
+  "seconds": 4.0,
+  "reason": "The answer names the hard crack stage, the roughly 99% sugar concentration, and toffee and hard candy as the other sweets, matching the reference's key facts without contradiction; it omits the 300–310°F temperature, which is an extra detail rather than a contradiction.",
+  "verdict": "correct"
+ },
+ {
+  "id": 20,
+  "category": "multi_hop",
+  "question": "The Wikibooks Atomic Fudge Cake melts its chocolate in a particular piece of equipment. What's the highest temperature that equipment lets the chocolate reach, and why?",
+  "expected": "It's a double boiler. A double boiler is a double-walled pot with water between the walls, which limits the maximum temperature to the boiling point of water: about 200–212°F (93–100°C). Melting chocolate is its most common use.",
+  "source_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Atomic_Fudge_Cake",
+   "https://en.wikibooks.org/wiki/Cookbook:Double_Boiler"
+  ],
+  "answer": "The Atomic Fudge Cake recipe melts its chocolate in a double boiler. [1] The sources say that chocolate is prone to scorching when overheated, but they do not state a maximum temperature for a double boiler or the reason it limits the chocolate's temperature. [2]",
+  "refused": true,
+  "citations": [
+   {
+    "n": 1,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Atomic_Fudge_Cake",
+    "page_id": 562,
+    "heading_path": "Atomic Fudge Cake > Procedure > Frosting",
+    "quote": "Melt the chocolate by placing it in a double boiler."
+   },
+   {
+    "n": 2,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Chocolate",
+    "page_id": 1298,
+    "heading_path": "Chocolate > Techniques > Melting",
+    "quote": "Chocolate is prone to scorching when overheated"
+   }
+  ],
+  "retrieved_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Atomic_Fudge_Cake",
+   "https://en.wikibooks.org/wiki/Cookbook:Chocolate",
+   "https://en.wikibooks.org/wiki/Cookbook:Hot_Chocolate",
+   "https://en.wikibooks.org/wiki/Cookbook:Oven",
+   "https://en.wikibooks.org/wiki/Cookbook:Double_Boiler"
+  ],
+  "subgraph": null,
+  "seconds": 4.2,
+  "reason": "The answer correctly identifies the double boiler but says the sources do not state a maximum temperature or the reason it limits temperature, whereas the reference gives the water boiling point limit (about 200–212°F / 93–100°C) as the key fact; the answer thus misses the main part of the question and says the pages don't answer it.",
+  "verdict": "wrong"
+ },
+ {
+  "id": 21,
+  "category": "multi_hop",
+  "question": "The Wikibooks Ají de Gallina recipe calls for 3 hot yellow South American chilis. Which chili variety is meant, how hot is it on the Scoville scale, and what is its flavour compared to?",
+  "expected": "The link goes to Aji Amarillo: moderately hot, around 30–50,000 Scoville units, with a fruity taste compared to passion fruit and mango.",
+  "source_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Aj%C3%AD_de_Gallina_(Peruvian_Chili_Chicken)",
+   "https://en.wikibooks.org/wiki/Cookbook:Aji_Amarillo"
+  ],
+  "answer": "The Ají de Gallina recipe lists its chilis only as \"3 hot yellow South American chilis\" and does not name a specific variety. [1]",
+  "refused": true,
+  "citations": [
+   {
+    "n": 1,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Aj%C3%AD_de_Gallina_(Peruvian_Chili_Chicken)",
+    "page_id": 382,
+    "heading_path": "Ají de Gallina (Peruvian Chili Chicken) > Ingredients",
+    "quote": "3 hot yellow South American chilis (seeds and filaments removed)"
+   }
+  ],
+  "retrieved_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Aj%C3%AD_de_Gallina_(Peruvian_Chili_Chicken)",
+   "https://en.wikibooks.org/wiki/Cookbook:Hot_Sauce",
+   "https://en.wikibooks.org/wiki/Cookbook:Aji_Amarillo",
+   "https://en.wikibooks.org/wiki/Cookbook:Cayenne_Pepper",
+   "https://en.wikibooks.org/wiki/Cookbook:Habanero"
+  ],
+  "subgraph": null,
+  "seconds": 4.9,
+  "reason": "The reference identifies the chili as Aji Amarillo with a Scoville rating and flavour comparison, but the system refused, claiming the recipe names no variety, which contradicts the reference's main fact.",
+  "verdict": "wrong"
+ },
+ {
+  "id": 22,
+  "category": "multi_hop",
+  "question": "The Wikibooks Bacon-Wrapped Scallops recipe uses a glaze that has its own recipe. In that glaze recipe, soy sauce is matched by an equal amount of another liquid. If you can't buy that liquid, how can you make a substitute?",
+  "expected": "The glaze is Teriyaki Sauce: ¼ cup (2 parts) soy sauce and ¼ cup (2 parts) mirin. The Mirin page says to dissolve sugar in another rice wine, such as sake or Chinese Shaoxing, at 3 parts wine to 1 part sugar by volume. A lower grade like aji mirin also works if hon mirin isn't available. White wine, sherry or marsala are possible but taste different.",
+  "source_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Bacon-Wrapped_Scallops",
+   "https://en.wikibooks.org/wiki/Cookbook:Teriyaki_Sauce",
+   "https://en.wikibooks.org/wiki/Cookbook:Mirin"
+  ],
+  "answer": "The Bacon-Wrapped Scallops recipe lists 1 cup of teriyaki glaze as an ingredient. [1] The Teriyaki Sauce page in the sources states only its difficulty level, which is Very Easy. [2]",
+  "refused": true,
+  "citations": [
+   {
+    "n": 1,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Bacon-Wrapped_Scallops",
+    "page_id": 604,
+    "heading_path": "Bacon-Wrapped Scallops > Ingredients",
+    "quote": "1 cup teriyaki glaze"
+   },
+   {
+    "n": 2,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Teriyaki_Sauce",
+    "page_id": 2709,
+    "heading_path": "Teriyaki Sauce > Recipe details",
+    "quote": "difficulty: Very Easy"
+   }
+  ],
+  "retrieved_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Bacon-Wrapped_Scallops",
+   "https://en.wikibooks.org/wiki/Cookbook:Hoisin_Sauce",
+   "https://en.wikibooks.org/wiki/Cookbook:Teriyaki_Sauce",
+   "https://en.wikibooks.org/wiki/Cookbook:Soy_Sauce",
+   "https://en.wikibooks.org/wiki/Cookbook:Adobo_Sauce"
+  ],
+  "subgraph": null,
+  "seconds": 4.0,
+  "reason": "The system refused to answer and instead gave unrelated details about the scallop recipe and the teriyaki page's difficulty level, missing the key facts that mirin is the matched liquid and that it can be substituted by dissolving sugar in sake or other rice wine.",
+  "verdict": "wrong"
+ },
+ {
+  "id": 23,
+  "category": "multi_hop",
+  "question": "The Wikibooks Gelatin page describes another gelling agent you can use instead, for example for dietary reasons. Which recipe in the collection is built on that agent, how much of it does the recipe use, and how long does it chill to set?",
+  "expected": "The agent is agar, about 8 times stronger than gelatin. The recipe is Agar Jelly: 5 g agar powder, chilled for about 15 minutes until set, flavoured with almond extract.",
+  "source_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Gelatin",
+   "https://en.wikibooks.org/wiki/Cookbook:Agar",
+   "https://en.wikibooks.org/wiki/Cookbook:Agar_Jelly"
+  ],
+  "answer": "The scraped pages don't answer this.",
+  "refused": true,
+  "citations": [],
+  "retrieved_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Gelatin",
+   "https://en.wikibooks.org/wiki/Cookbook:Apple_Jelly",
+   "https://en.wikibooks.org/wiki/Cookbook:Agar",
+   "https://en.wikibooks.org/wiki/Cookbook:Snail",
+   "https://en.wikibooks.org/wiki/Cookbook:Agar_Jelly"
+  ],
+  "subgraph": null,
+  "seconds": 2.6,
+  "reason": "The system refused, claiming the pages don't answer the question, while the reference gives a clear answer (agar, Agar Jelly, 5 g, about 15 minutes), so the answer misses the main facts.",
+  "verdict": "wrong"
+ },
+ {
+  "id": 24,
+  "category": "multi_hop",
+  "question": "The Wikibooks Asian Barbecue Ribs are seasoned with a homemade dry blend that has its own recipe. One of the blend's ¼-cup spice powders is made from a smoked chile. Which fresh chile is it made from, and what are its two main varieties?",
+  "expected": "The blend is Barbecue Rub, with ¼ cup chipotle powder. A chipotle is a smoked and dried ripe jalapeño. Its two varieties are morita (smoked for less time, dark red and pliable, milder) and meco (smoked longer, brown, more intense).",
+  "source_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Asian_Barbecue_Ribs",
+   "https://en.wikibooks.org/wiki/Cookbook:Barbecue_Rub",
+   "https://en.wikibooks.org/wiki/Cookbook:Chipotle_Pepper"
+  ],
+  "answer": "The scraped pages don't answer this.",
+  "refused": true,
+  "citations": [],
+  "retrieved_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Chili_Powder",
+   "https://en.wikibooks.org/wiki/Cookbook:Chile",
+   "https://en.wikibooks.org/wiki/Cookbook:Chiles",
+   "https://en.wikibooks.org/wiki/Cookbook:Chipotle_Pepper",
+   "https://en.wikibooks.org/wiki/Cookbook:Chile_Flakes"
+  ],
+  "subgraph": null,
+  "seconds": 4.4,
+  "reason": "The system refused, saying the pages don't answer the question, while the reference answer gives a full answer (chipotle, made from jalapeño, with morita and meco varieties), so the main facts are missed.",
+  "verdict": "wrong"
+ },
+ {
+  "id": 25,
+  "category": "listing",
+  "question": "List every recipe in the collection that uses lemon pepper, and how much of it each one uses.",
+  "expected": "Four Wikibooks recipes: Backyard BBQ Chicken: 2 tbsp; Barbecue Wings: 2 tbsp; Country Roast Chicken Seasoning: ¼ cup; Grill Seasoning: ¼ cup",
+  "source_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Backyard_BBQ_Chicken",
+   "https://en.wikibooks.org/wiki/Cookbook:Barbecue_Wings",
+   "https://en.wikibooks.org/wiki/Cookbook:Country_Roast_Chicken_Seasoning",
+   "https://en.wikibooks.org/wiki/Cookbook:Grill_Seasoning"
+  ],
+  "answer": "The sources do not state that any recipe in the collection uses lemon pepper, or how much of it any recipe uses. [1] Lemon pepper is a spice blend, and the sources only describe it and list recipes using zest, not lemon pepper. [2]",
+  "refused": true,
+  "citations": [
+   {
+    "n": 1,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Zest",
+    "page_id": 1814,
+    "heading_path": "Zest > Recipes using zest",
+    "quote": "Zest > Recipes using zest"
+   },
+   {
+    "n": 2,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Lemon_Pepper",
+    "page_id": 1490,
+    "heading_path": "Lemon Pepper",
+    "quote": "Lemon-pepper is a spice blend."
+   }
+  ],
+  "retrieved_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Lemon_Pepper",
+   "https://life-and-lemons.com/lemon-tomato-soup/",
+   "https://en.wikibooks.org/wiki/Cookbook:Zest",
+   "https://life-and-lemons.com/creamy-lemon-pasta-with-roasted-brussels-sprouts/",
+   "https://en.wikibooks.org/wiki/Cookbook:Lemon"
+  ],
+  "subgraph": null,
+  "seconds": 2.3,
+  "reason": "The reference lists four recipes using lemon pepper with specific amounts, but the system claimed the sources do not state any recipe uses lemon pepper, which directly contradicts the main fact.",
+  "verdict": "wrong"
+ },
+ {
+  "id": 26,
+  "category": "listing",
+  "question": "Which recipes in the TheMealDB collection are classed as Filipino?",
+  "expected": "Four, all in the Beef category: Beef Asado, Beef Caldereta, Beef Mechado, Bistek.",
+  "source_urls": [
+   "http://spa:8080/spa/recipe/53071",
+   "http://spa:8080/spa/recipe/53070",
+   "http://spa:8080/spa/recipe/53068",
+   "http://spa:8080/spa/recipe/53069"
+  ],
+  "answer": "Bistek is classed as Filipino. [1] Beef Caldereta is classed as Filipino. [2] Beef Mechado is classed as Filipino. [3] Beef Asado is classed as Filipino. [4]",
+  "refused": false,
+  "citations": [
+   {
+    "n": 1,
+    "url": "http://spa:8080/spa/recipe/53069",
+    "page_id": 242,
+    "heading_path": "Bistek",
+    "quote": "Beef · Filipino"
+   },
+   {
+    "n": 2,
+    "url": "http://spa:8080/spa/recipe/53070",
+    "page_id": 243,
+    "heading_path": "Beef Caldereta",
+    "quote": "Beef · Filipino"
+   },
+   {
+    "n": 3,
+    "url": "http://spa:8080/spa/recipe/53068",
+    "page_id": 241,
+    "heading_path": "Beef Mechado",
+    "quote": "Beef · Filipino"
+   },
+   {
+    "n": 4,
+    "url": "http://spa:8080/spa/recipe/53071",
+    "page_id": 244,
+    "heading_path": "Beef Asado",
+    "quote": "Beef · Filipino"
+   }
+  ],
+  "retrieved_urls": [
+   "http://spa:8080/spa/recipe/53069",
+   "http://spa:8080/spa/recipe/53522",
+   "http://spa:8080/spa/recipe/53454",
+   "http://spa:8080/spa/recipe/53070",
+   "http://spa:8080/spa/recipe/53068"
+  ],
+  "subgraph": null,
+  "seconds": 3.5,
+  "reason": "The answer lists three of the four Filipino recipes (Bistek, Beef Caldereta, Beef Mechado, Beef Asado) but the reference has four, and the answer gives all four names; it lists Beef Asado, Beef Caldereta, Beef Mechado, Bistek, matching the reference fully, though it omits the count and the Beef category, which are minor.",
+  "verdict": "correct"
+ },
+ {
+  "id": 27,
+  "category": "unanswerable",
+  "question": "How many calories are in a slice of the Bakewell tart from TheMealDB?",
+  "expected": "Not stated. The recipe gives ingredients and method only: no nutrition, calories or serving count.",
+  "source_urls": [
+   "http://spa:8080/spa/recipe/52767"
+  ],
+  "answer": "The sources do not state the number of calories in a slice of the Bakewell tart. [1][2]",
+  "refused": true,
+  "citations": [
+   {
+    "n": 1,
+    "url": "http://spa:8080/spa/recipe/52767",
+    "page_id": 204,
+    "heading_path": "Bakewell tart",
+    "quote": "Bakewell tart"
+   },
+   {
+    "n": 2,
+    "url": "http://spa:8080/spa/recipe/52767",
+    "page_id": 204,
+    "heading_path": "Bakewell tart > Ingredients",
+    "quote": "Bakewell tart > Ingredients"
+   }
+  ],
+  "retrieved_urls": [
+   "http://spa:8080/spa/recipe/52767",
+   "http://spa:8080/spa/recipe/52768",
+   "http://spa:8080/spa/recipe/52803",
+   "http://spa:8080/spa/recipe/52792",
+   "http://spa:8080/spa/recipe/53392"
+  ],
+  "subgraph": null,
+  "seconds": 1.9,
+  "reason": "The reference says the recipe lacks calorie information, and the system answer correctly states that the sources do not state the calorie count for a slice of Bakewell tart.",
+  "verdict": "correct"
+ },
+ {
+  "id": 28,
+  "category": "unanswerable",
+  "question": "Is the Amok Trey (Cambodian fish curry) from TheMealDB gluten-free?",
+  "expected": "Not stated. The recipe never mentions gluten, and it uses red curry paste, fish sauce and chicken stock, bought products whose gluten content no page in the collection gives.",
+  "source_urls": [
+   "http://spa:8080/spa/recipe/53495"
+  ],
+  "answer": "The recipe's ingredients include Fish Sauce, Chicken Stock, and Red Curry Paste, but the sources do not give their gluten content. [1][2][3]",
+  "refused": true,
+  "citations": [
+   {
+    "n": 1,
+    "url": "http://spa:8080/spa/recipe/53495",
+    "page_id": 320,
+    "heading_path": "Amok Trey – Cambodian Fish Curry > Ingredients",
+    "quote": "1 tablespoon Fish Sauce"
+   },
+   {
+    "n": 2,
+    "url": "http://spa:8080/spa/recipe/53495",
+    "page_id": 320,
+    "heading_path": "Amok Trey – Cambodian Fish Curry > Ingredients",
+    "quote": "1 cup Chicken Stock"
+   },
+   {
+    "n": 3,
+    "url": "http://spa:8080/spa/recipe/53495",
+    "page_id": 320,
+    "heading_path": "Amok Trey – Cambodian Fish Curry > Ingredients",
+    "quote": "2 tablespoons Red Curry Paste"
+   }
+  ],
+  "retrieved_urls": [
+   "http://spa:8080/spa/recipe/53495",
+   "http://spa:8080/spa/recipe/53451",
+   "http://spa:8080/spa/recipe/53453",
+   "http://spa:8080/spa/recipe/53103",
+   "http://spa:8080/spa/recipe/53239"
+  ],
+  "subgraph": null,
+  "seconds": 3.7,
+  "reason": "The reference says the pages do not state gluten-free status and that the recipe never mentions gluten; the system's answer likewise declines to answer, citing that the sources don't give the gluten content of its ingredients, which matches the reference's 'not stated' verdict and its key facts.",
+  "verdict": "correct"
+ },
+ {
+  "id": 29,
+  "category": "unanswerable",
+  "question": "Can leftovers of the Wikibooks Bachelor Fish Stew be frozen, and how long do they keep in the fridge?",
+  "expected": "Not stated. The recipe covers ingredients, method and variations (other oily fish, extra vegetables, serving with pasta), but says nothing about leftovers, freezing or storage.",
+  "source_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Bachelor_Fish_Stew"
+  ],
+  "answer": "The scraped pages don't answer this.",
+  "refused": true,
+  "citations": [],
+  "retrieved_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Bachelor_Fish_Stew",
+   "https://en.wikibooks.org/wiki/Cookbook:Fish",
+   "https://en.wikibooks.org/wiki/Cookbook:African_Cabbage_Stew",
+   "https://en.wikibooks.org/wiki/Cookbook:Alsatian_Fish_Stew_(Matelote_de_poissons_d%27Alsace)",
+   "https://en.wikibooks.org/wiki/Cookbook:Bafa_(Cape_Verdean_Seafood_Stew)"
+  ],
+  "subgraph": null,
+  "seconds": 1.6,
+  "reason": "The reference states the pages lack any information on leftovers, freezing, or storage, and the system answered that the scraped pages don't answer the question, which matches the unanswerable case.",
+  "verdict": "correct"
+ },
+ {
+  "id": 30,
+  "category": "unanswerable",
+  "question": "According to the Wikibooks Molasses page, how should molasses be stored, and how long does it keep?",
+  "expected": "Not stated. The page has a \"Selection and storage\" heading with nothing under it. It does cover production, grades (light, dark, blackstrap), sulfured molasses, uses and substitution.",
+  "source_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Molasses"
+  ],
+  "answer": "The scraped pages don't answer this.",
+  "refused": true,
+  "citations": [],
+  "retrieved_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Molasses",
+   "https://en.wikibooks.org/wiki/Cookbook:Honey",
+   "https://en.wikibooks.org/wiki/Cookbook:Margarine",
+   "https://en.wikibooks.org/wiki/Cookbook:Corn_Syrup",
+   "https://en.wikibooks.org/wiki/Cookbook:Cream_of_Tartar"
+  ],
+  "subgraph": null,
+  "seconds": 4.3,
+  "reason": "The reference says the page lacks storage information (the Selection and storage heading is empty), and the system answered that the pages don't answer the question, which matches the reference's stance.",
+  "verdict": "correct"
+ }
+]

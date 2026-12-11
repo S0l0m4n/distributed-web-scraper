@@ -1,0 +1,9082 @@
+[
+ {
+  "id": 1,
+  "category": "single_fact",
+  "question": "What is the total time for cinnamon banana French toast?",
+  "expected": "25 min",
+  "source_urls": [
+   "https://life-and-lemons.com/cinnamon-banana-french-toast-33/"
+  ],
+  "answer": "The total time for cinnamon banana French toast is 25 minutes. [1] It has a prep time of 10 minutes and a cook time of 15 minutes. [2][3]",
+  "refused": false,
+  "citations": [
+   {
+    "n": 1,
+    "url": "https://life-and-lemons.com/cinnamon-banana-french-toast-33/",
+    "page_id": 746,
+    "heading_path": "Cinnamon Banana French Toast > Recipe details",
+    "quote": "Total time: 25 min"
+   },
+   {
+    "n": 2,
+    "url": "https://life-and-lemons.com/cinnamon-banana-french-toast-33/",
+    "page_id": 746,
+    "heading_path": "Cinnamon Banana French Toast > Recipe details",
+    "quote": "Prep time: 10 min"
+   },
+   {
+    "n": 3,
+    "url": "https://life-and-lemons.com/cinnamon-banana-french-toast-33/",
+    "page_id": 746,
+    "heading_path": "Cinnamon Banana French Toast > Recipe details",
+    "quote": "Cook time: 15 min"
+   }
+  ],
+  "retrieved_urls": [
+   "https://life-and-lemons.com/cinnamon-banana-french-toast-33/",
+   "https://life-and-lemons.com/cinnamon-raisin-scones/",
+   "https://life-and-lemons.com/chocolate-banana-pancakes/",
+   "https://life-and-lemons.com/easy-pantry-staple-banana-pancakes/",
+   "https://life-and-lemons.com/gluten-free-vegetable-frittata-3/"
+  ],
+  "subgraph": {
+   "nodes": [
+    {
+     "id": 11620,
+     "type": "Recipe",
+     "name": "Cinnamon Banana French Toast"
+    },
+    {
+     "id": 5588,
+     "type": "Cuisine",
+     "name": "American"
+    },
+    {
+     "id": 818,
+     "type": "Ingredient",
+     "name": "Eggs"
+    },
+    {
+     "id": 3587,
+     "type": "Ingredient",
+     "name": "banana"
+    },
+    {
+     "id": 260,
+     "type": "Ingredient",
+     "name": "non-dairy milk"
+    },
+    {
+     "id": 447,
+     "type": "Ingredient",
+     "name": "baking powder"
+    },
+    {
+     "id": 421,
+     "type": "Ingredient",
+     "name": "Cinnamon"
+    },
+    {
+     "id": 766,
+     "type": "Ingredient",
+     "name": "coconut oil"
+    },
+    {
+     "id": 17,
+     "type": "Equipment",
+     "name": "Blender"
+    },
+    {
+     "id": 11669,
+     "type": "Equipment",
+     "name": "shallow dish"
+    },
+    {
+     "id": 11671,
+     "type": "Equipment",
+     "name": "non-sticking pan"
+    },
+    {
+     "id": 700,
+     "type": "Ingredient",
+     "name": "gluten-free bread"
+    },
+    {
+     "id": 1956,
+     "type": "Ingredient",
+     "name": "bread"
+    }
+   ],
+   "edges": [
+    {
+     "type": "FROM_CUISINE",
+     "from": 11620,
+     "to": 5588,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 11620,
+     "to": 818,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 11620,
+     "to": 3587,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 11620,
+     "to": 260,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 11620,
+     "to": 447,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 11620,
+     "to": 421,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 11620,
+     "to": 766,
+     "source": 3
+    },
+    {
+     "type": "USES_EQUIPMENT",
+     "from": 11620,
+     "to": 17,
+     "source": 3
+    },
+    {
+     "type": "USES_EQUIPMENT",
+     "from": 11620,
+     "to": 11669,
+     "source": 3
+    },
+    {
+     "type": "USES_EQUIPMENT",
+     "from": 11620,
+     "to": 11671,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 11620,
+     "to": 766,
+     "source": 4
+    },
+    {
+     "type": "USES",
+     "from": 11620,
+     "to": 3587,
+     "source": 4
+    },
+    {
+     "type": "USES",
+     "from": 11620,
+     "to": 260,
+     "source": 4
+    },
+    {
+     "type": "USES",
+     "from": 11620,
+     "to": 818,
+     "source": 4
+    },
+    {
+     "type": "USES",
+     "from": 11620,
+     "to": 447,
+     "source": 4
+    },
+    {
+     "type": "USES",
+     "from": 11620,
+     "to": 421,
+     "source": 4
+    },
+    {
+     "type": "USES",
+     "from": 11620,
+     "to": 700,
+     "source": 4
+    },
+    {
+     "type": "VARIETY_OF",
+     "from": 700,
+     "to": 1956,
+     "source": 4
+    }
+   ]
+  },
+  "seconds": 2.4,
+  "reason": "The system states the total time as 25 minutes, matching the reference's 25 min, and its prep (10) and cook (15) times are consistent with that total.",
+  "verdict": "correct"
+ },
+ {
+  "id": 2,
+  "category": "single_fact",
+  "question": "Does the beetroot hummus recipe include cooking time for the beetroot?",
+  "expected": "No — the recipe uses precooked beetroot.",
+  "source_urls": [
+   "https://life-and-lemons.com/creamy-beetroot-hummus-2/"
+  ],
+  "answer": "No, the beetroot is listed as pre-cooked, and the recipe gives only a prep time of 10 minutes. [1][2]",
+  "refused": false,
+  "citations": [
+   {
+    "n": 1,
+    "url": "https://life-and-lemons.com/creamy-beetroot-hummus-2/",
+    "page_id": 648,
+    "heading_path": "Creamy Beetroot Hummus > Ingredients",
+    "quote": "250 gr. beetroot (pre-cooked)"
+   },
+   {
+    "n": 2,
+    "url": "https://life-and-lemons.com/creamy-beetroot-hummus-2/",
+    "page_id": 648,
+    "heading_path": "Creamy Beetroot Hummus > Recipe details",
+    "quote": "Prep time: 10 min"
+   }
+  ],
+  "retrieved_urls": [
+   "https://life-and-lemons.com/creamy-beetroot-hummus-2/",
+   "http://spa:8080/spa/recipe/53078",
+   "https://life-and-lemons.com/beetroot-carpaccio-with-burrata-6/",
+   "https://life-and-lemons.com/beetroot-salad-with-pickled-onions-and-feta-cheese-2/",
+   "https://life-and-lemons.com/creamy-blender-beetroot-pasta-3/"
+  ],
+  "subgraph": {
+   "nodes": [
+    {
+     "id": 27920,
+     "type": "Recipe",
+     "name": "Creamy Beetroot Hummus"
+    },
+    {
+     "id": 12747,
+     "type": "Ingredient",
+     "name": "beets"
+    },
+    {
+     "id": 222,
+     "type": "Ingredient",
+     "name": "garlic"
+    },
+    {
+     "id": 494,
+     "type": "Equipment",
+     "name": "food processor"
+    },
+    {
+     "id": 2579,
+     "type": "Ingredient",
+     "name": "tahini"
+    },
+    {
+     "id": 2403,
+     "type": "Ingredient",
+     "name": "lemon juice"
+    },
+    {
+     "id": 2357,
+     "type": "Ingredient",
+     "name": "chickpeas"
+    },
+    {
+     "id": 262,
+     "type": "Ingredient",
+     "name": "olive oil"
+    },
+    {
+     "id": 123,
+     "type": "Ingredient",
+     "name": "salt"
+    },
+    {
+     "id": 230,
+     "type": "Ingredient",
+     "name": "cumin"
+    },
+    {
+     "id": 28,
+     "type": "Ingredient",
+     "name": "water"
+    },
+    {
+     "id": 39925,
+     "type": "Recipe",
+     "name": "Vegan Spinach Artichoke Dip"
+    },
+    {
+     "id": 9445,
+     "type": "Recipe",
+     "name": "Homemade Fig Jam"
+    },
+    {
+     "id": 4665,
+     "type": "Recipe",
+     "name": "Vegan Curried Chickpea Spread"
+    },
+    {
+     "id": 6090,
+     "type": "Recipe",
+     "name": "My Dear Friend's Best Guacamole"
+    },
+    {
+     "id": 6097,
+     "type": "Recipe",
+     "name": "Best Homemade Hummus"
+    },
+    {
+     "id": 1082,
+     "type": "Cuisine",
+     "name": "Middle Eastern Cuisine"
+    },
+    {
+     "id": 534,
+     "type": "Ingredient",
+     "name": "garlic clove"
+    },
+    {
+     "id": 1104,
+     "type": "Ingredient",
+     "name": "Lemon"
+    },
+    {
+     "id": 1651,
+     "type": "Ingredient",
+     "name": "Beetroot"
+    },
+    {
+     "id": 173,
+     "type": "Ingredient",
+     "name": "cumin powder"
+    },
+    {
+     "id": 16894,
+     "type": "Recipe",
+     "name": "Beetroot Soup (Borscht)"
+    },
+    {
+     "id": 4803,
+     "type": "Ingredient",
+     "name": "stock cube"
+    }
+   ],
+   "edges": [
+    {
+     "type": "USES",
+     "from": 27920,
+     "to": 12747,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 27920,
+     "to": 222,
+     "source": 1
+    },
+    {
+     "type": "USES_EQUIPMENT",
+     "from": 27920,
+     "to": 494,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 27920,
+     "to": 2579,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 27920,
+     "to": 2403,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 27920,
+     "to": 2357,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 27920,
+     "to": 262,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 27920,
+     "to": 123,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 27920,
+     "to": 230,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 27920,
+     "to": 28,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 27920,
+     "to": 39925,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 27920,
+     "to": 9445,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 27920,
+     "to": 4665,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 27920,
+     "to": 6090,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 27920,
+     "to": 6097,
+     "source": 1
+    },
+    {
+     "type": "FROM_CUISINE",
+     "from": 27920,
+     "to": 1082,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 27920,
+     "to": 534,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 27920,
+     "to": 1104,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 27920,
+     "to": 2579,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 27920,
+     "to": 1651,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 27920,
+     "to": 2357,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 27920,
+     "to": 262,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 27920,
+     "to": 173,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 27920,
+     "to": 123,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 27920,
+     "to": 28,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 27920,
+     "to": 1651,
+     "source": 4
+    },
+    {
+     "type": "USES",
+     "from": 27920,
+     "to": 28,
+     "source": 4
+    },
+    {
+     "type": "USES",
+     "from": 16894,
+     "to": 1651,
+     "source": 5
+    },
+    {
+     "type": "USES",
+     "from": 16894,
+     "to": 28,
+     "source": 5
+    },
+    {
+     "type": "USES",
+     "from": 16894,
+     "to": 4803,
+     "source": 5
+    }
+   ]
+  },
+  "seconds": 5.8,
+  "reason": "The answer states 'No' and that the beetroot is pre-cooked, matching the reference's key facts; the added detail about a 10-minute prep time is consistent with the reference and does not contradict it.",
+  "verdict": "correct"
+ },
+ {
+  "id": 3,
+  "category": "single_fact",
+  "question": "Is creamy cashew curry a vegetarian dish?",
+  "expected": "Yes — the recipe is tagged vegetarian.",
+  "source_urls": [
+   "https://life-and-lemons.com/creamy-cashew-curry-3/"
+  ],
+  "answer": "The sources do not state whether creamy cashew curry is vegetarian, but its listed ingredients include cashews, non-dairy milk, olive oil, and coconut milk. [1][2][3][4]",
+  "refused": true,
+  "citations": [
+   {
+    "n": 1,
+    "url": "https://life-and-lemons.com/creamy-cashew-curry-3/",
+    "page_id": 643,
+    "heading_path": "Creamy Cashew Curry > Ingredients",
+    "quote": "1 cup (140 gr.) cashews"
+   },
+   {
+    "n": 2,
+    "url": "https://life-and-lemons.com/creamy-cashew-curry-3/",
+    "page_id": 643,
+    "heading_path": "Creamy Cashew Curry > Ingredients",
+    "quote": "1 cup non-dairy milk"
+   },
+   {
+    "n": 3,
+    "url": "https://life-and-lemons.com/creamy-cashew-curry-3/",
+    "page_id": 643,
+    "heading_path": "Creamy Cashew Curry > Ingredients",
+    "quote": "2 tbsp olive oil"
+   },
+   {
+    "n": 4,
+    "url": "https://life-and-lemons.com/creamy-cashew-curry-3/",
+    "page_id": 643,
+    "heading_path": "Creamy Cashew Curry > Ingredients",
+    "quote": "2 cans coconut milk"
+   }
+  ],
+  "retrieved_urls": [
+   "https://life-and-lemons.com/creamy-cashew-curry-3/",
+   "https://life-and-lemons.com/sri-lankan-cashew-curry/",
+   "https://life-and-lemons.com/creamy-vegan-chicken-fricassee-5/",
+   "https://life-and-lemons.com/vegan-palak-paneer/",
+   "https://life-and-lemons.com/creamy-baked-cauliflower/"
+  ],
+  "subgraph": {
+   "nodes": [
+    {
+     "id": 218,
+     "type": "Recipe",
+     "name": "Creamy Cashew Curry"
+    },
+    {
+     "id": 253,
+     "type": "Ingredient",
+     "name": "cashews"
+    },
+    {
+     "id": 260,
+     "type": "Ingredient",
+     "name": "non-dairy milk"
+    },
+    {
+     "id": 262,
+     "type": "Ingredient",
+     "name": "olive oil"
+    },
+    {
+     "id": 264,
+     "type": "Ingredient",
+     "name": "white onion"
+    },
+    {
+     "id": 222,
+     "type": "Ingredient",
+     "name": "garlic"
+    },
+    {
+     "id": 224,
+     "type": "Ingredient",
+     "name": "ginger"
+    },
+    {
+     "id": 230,
+     "type": "Ingredient",
+     "name": "cumin"
+    },
+    {
+     "id": 234,
+     "type": "Ingredient",
+     "name": "curry powder"
+    },
+    {
+     "id": 232,
+     "type": "Ingredient",
+     "name": "turmeric"
+    },
+    {
+     "id": 228,
+     "type": "Ingredient",
+     "name": "carrots"
+    },
+    {
+     "id": 134,
+     "type": "Ingredient",
+     "name": "Potatoes"
+    },
+    {
+     "id": 236,
+     "type": "Ingredient",
+     "name": "coconut milk"
+    },
+    {
+     "id": 240,
+     "type": "Ingredient",
+     "name": "cauliflower"
+    },
+    {
+     "id": 183,
+     "type": "Ingredient",
+     "name": "lime"
+    },
+    {
+     "id": 123,
+     "type": "Ingredient",
+     "name": "salt"
+    },
+    {
+     "id": 125,
+     "type": "Ingredient",
+     "name": "pepper"
+    },
+    {
+     "id": 290,
+     "type": "Ingredient",
+     "name": "cooked rice"
+    },
+    {
+     "id": 191,
+     "type": "Ingredient",
+     "name": "cilantro"
+    },
+    {
+     "id": 121,
+     "type": "Ingredient",
+     "name": "onions"
+    },
+    {
+     "id": 242,
+     "type": "Ingredient",
+     "name": "rice"
+    }
+   ],
+   "edges": [
+    {
+     "type": "USES",
+     "from": 218,
+     "to": 253,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 218,
+     "to": 260,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 218,
+     "to": 262,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 218,
+     "to": 264,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 218,
+     "to": 222,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 218,
+     "to": 224,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 218,
+     "to": 230,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 218,
+     "to": 234,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 218,
+     "to": 232,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 218,
+     "to": 228,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 218,
+     "to": 134,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 218,
+     "to": 236,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 218,
+     "to": 240,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 218,
+     "to": 183,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 218,
+     "to": 123,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 218,
+     "to": 125,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 218,
+     "to": 290,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 218,
+     "to": 253,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 218,
+     "to": 191,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 218,
+     "to": 121,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 218,
+     "to": 222,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 218,
+     "to": 224,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 218,
+     "to": 134,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 218,
+     "to": 228,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 218,
+     "to": 230,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 218,
+     "to": 232,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 218,
+     "to": 234,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 218,
+     "to": 236,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 218,
+     "to": 240,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 218,
+     "to": 242,
+     "source": 3
+    }
+   ]
+  },
+  "seconds": 4.5,
+  "reason": "The reference says yes (the recipe is tagged vegetarian), but the system explicitly says the sources do not state whether the dish is vegetarian, so it misses the main fact and claims the pages don't answer the question.",
+  "verdict": "wrong"
+ },
+ {
+  "id": 4,
+  "category": "single_fact",
+  "question": "How many servings does the zucchini fritters recipe make?",
+  "expected": "3",
+  "source_urls": [
+   "https://life-and-lemons.com/courgette-fritters-2/"
+  ],
+  "answer": "The zucchini fritters recipe makes 3 servings. [1][2]",
+  "refused": false,
+  "citations": [
+   {
+    "n": 1,
+    "url": "https://life-and-lemons.com/courgette-fritters-2/",
+    "page_id": 699,
+    "heading_path": "Courgette Fritters > Recipe details",
+    "quote": "Servings: 3"
+   },
+   {
+    "n": 2,
+    "url": "https://life-and-lemons.com/courgette-fritters-2/",
+    "page_id": 699,
+    "heading_path": "Courgette Fritters > Recipe details",
+    "quote": "zucchini fritters"
+   }
+  ],
+  "retrieved_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Air_Fried_Zucchini",
+   "https://life-and-lemons.com/courgette-fritters-2/",
+   "https://life-and-lemons.com/vegan-and-gluten-free-zucchini-brownies/",
+   "https://life-and-lemons.com/savory-muffins/",
+   "https://en.wikibooks.org/wiki/Cookbook:Asparagus_Frittata"
+  ],
+  "subgraph": {
+   "nodes": [
+    {
+     "id": 5716,
+     "type": "Recipe",
+     "name": "Air Fried Zucchini"
+    },
+    {
+     "id": 5735,
+     "type": "Ingredient",
+     "name": "zucchini"
+    },
+    {
+     "id": 5719,
+     "type": "Ingredient",
+     "name": "zucchinis"
+    },
+    {
+     "id": 5721,
+     "type": "Ingredient",
+     "name": "seasoned salt"
+    },
+    {
+     "id": 262,
+     "type": "Ingredient",
+     "name": "olive oil"
+    },
+    {
+     "id": 169,
+     "type": "Ingredient",
+     "name": "garlic powder"
+    },
+    {
+     "id": 171,
+     "type": "Ingredient",
+     "name": "onion powder"
+    },
+    {
+     "id": 41212,
+     "type": "Recipe",
+     "name": "Seasoned Salt I"
+    },
+    {
+     "id": 2050,
+     "type": "Equipment",
+     "name": "mixing bowl"
+    },
+    {
+     "id": 13641,
+     "type": "Equipment",
+     "name": "Knife Skills"
+    },
+    {
+     "id": 13642,
+     "type": "Technique",
+     "name": "Knife Skills"
+    },
+    {
+     "id": 13138,
+     "type": "Equipment",
+     "name": "Tablespoon"
+    },
+    {
+     "id": 520,
+     "type": "Ingredient",
+     "name": "courgette"
+    },
+    {
+     "id": 1574,
+     "type": "Ingredient",
+     "name": "red peppers"
+    },
+    {
+     "id": 5732,
+     "type": "Equipment",
+     "name": "Air fryer"
+    },
+    {
+     "id": 5739,
+     "type": "Ingredient",
+     "name": "season salt"
+    },
+    {
+     "id": 13149,
+     "type": "Recipe",
+     "name": "Savory Muffins"
+    },
+    {
+     "id": 222,
+     "type": "Ingredient",
+     "name": "garlic"
+    },
+    {
+     "id": 818,
+     "type": "Ingredient",
+     "name": "Eggs"
+    },
+    {
+     "id": 766,
+     "type": "Ingredient",
+     "name": "coconut oil"
+    },
+    {
+     "id": 445,
+     "type": "Ingredient",
+     "name": "oats"
+    },
+    {
+     "id": 4249,
+     "type": "Ingredient",
+     "name": "corn flour"
+    },
+    {
+     "id": 13198,
+     "type": "Ingredient",
+     "name": "dried tomatoes"
+    },
+    {
+     "id": 1921,
+     "type": "Ingredient",
+     "name": "olives"
+    },
+    {
+     "id": 4088,
+     "type": "Ingredient",
+     "name": "jalapeno"
+    },
+    {
+     "id": 9741,
+     "type": "Ingredient",
+     "name": "feta"
+    }
+   ],
+   "edges": [
+    {
+     "type": "USES",
+     "from": 5716,
+     "to": 5735,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 5716,
+     "to": 5719,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 5716,
+     "to": 5721,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 5716,
+     "to": 262,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 5716,
+     "to": 169,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 5716,
+     "to": 171,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 5716,
+     "to": 5735,
+     "source": 4
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 5716,
+     "to": 41212,
+     "source": 4
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 5716,
+     "to": 262,
+     "source": 4
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 5716,
+     "to": 169,
+     "source": 4
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 5716,
+     "to": 171,
+     "source": 4
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 5716,
+     "to": 2050,
+     "source": 4
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 5716,
+     "to": 13641,
+     "source": 4
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 5716,
+     "to": 13642,
+     "source": 4
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 5716,
+     "to": 13138,
+     "source": 4
+    },
+    {
+     "type": "SUBSTITUTE_FOR",
+     "from": 520,
+     "to": 1574,
+     "source": 5
+    },
+    {
+     "type": "USES_EQUIPMENT",
+     "from": 5716,
+     "to": 5732,
+     "source": 6
+    },
+    {
+     "type": "USES",
+     "from": 5716,
+     "to": 262,
+     "source": 6
+    },
+    {
+     "type": "USES",
+     "from": 5716,
+     "to": 5739,
+     "source": 6
+    },
+    {
+     "type": "USES",
+     "from": 13149,
+     "to": 222,
+     "source": 7
+    },
+    {
+     "type": "USES",
+     "from": 13149,
+     "to": 818,
+     "source": 7
+    },
+    {
+     "type": "USES",
+     "from": 13149,
+     "to": 766,
+     "source": 7
+    },
+    {
+     "type": "USES",
+     "from": 13149,
+     "to": 445,
+     "source": 7
+    },
+    {
+     "type": "USES",
+     "from": 13149,
+     "to": 4249,
+     "source": 7
+    },
+    {
+     "type": "USES",
+     "from": 13149,
+     "to": 5735,
+     "source": 7
+    },
+    {
+     "type": "USES",
+     "from": 13149,
+     "to": 13198,
+     "source": 7
+    },
+    {
+     "type": "USES",
+     "from": 13149,
+     "to": 1921,
+     "source": 7
+    },
+    {
+     "type": "USES",
+     "from": 13149,
+     "to": 4088,
+     "source": 7
+    },
+    {
+     "type": "USES",
+     "from": 13149,
+     "to": 9741,
+     "source": 7
+    }
+   ]
+  },
+  "seconds": 2.7,
+  "reason": "The system's answer states that the zucchini fritters recipe makes 3 servings, which matches the reference answer of 3 exactly, with only a citation marker as extra text.",
+  "verdict": "correct"
+ },
+ {
+  "id": 5,
+  "category": "single_fact",
+  "question": "Which vegetable does the hollandaise sauce page say is eaten with the sauce?",
+  "expected": "Asparagus, the white kind, as eaten in Germany. (\"Germans have a very long tradition of eating asparagus. Predominantly the white kind. And we do eat it with either melted butter or a Sauce Hollandaise.\")",
+  "source_urls": [
+   "https://life-and-lemons.com/easy-sauce-hollandaise/"
+  ],
+  "answer": "The scraped pages don't answer this.",
+  "refused": true,
+  "citations": [],
+  "retrieved_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Vegetable",
+   "https://life-and-lemons.com/vegan-smothered-cabbage-with-potatoes/",
+   "https://en.wikibooks.org/wiki/Cookbook:Cabbage",
+   "http://spa:8080/spa/recipe/53492",
+   "https://en.wikibooks.org/wiki/Cookbook:Carrot"
+  ],
+  "subgraph": {
+   "nodes": [
+    {
+     "id": 624,
+     "type": "Ingredient",
+     "name": "vegetables"
+    },
+    {
+     "id": 3085,
+     "type": "Ingredient",
+     "name": "Fruit"
+    },
+    {
+     "id": 9568,
+     "type": "Ingredient",
+     "name": "ají amarillo"
+    },
+    {
+     "id": 18037,
+     "type": "Ingredient",
+     "name": "Ají Dulce"
+    },
+    {
+     "id": 5515,
+     "type": "Ingredient",
+     "name": "Anise"
+    },
+    {
+     "id": 15958,
+     "type": "Ingredient",
+     "name": "Artichokes"
+    },
+    {
+     "id": 185,
+     "type": "Ingredient",
+     "name": "avocado"
+    },
+    {
+     "id": 161,
+     "type": "Ingredient",
+     "name": "bell peppers"
+    },
+    {
+     "id": 3047,
+     "type": "Ingredient",
+     "name": "Broccoli"
+    },
+    {
+     "id": 16544,
+     "type": "Ingredient",
+     "name": "Broccoli Rabe"
+    },
+    {
+     "id": 3173,
+     "type": "Ingredient",
+     "name": "cabbage"
+    },
+    {
+     "id": 1075,
+     "type": "Ingredient",
+     "name": "Chile"
+    },
+    {
+     "id": 3866,
+     "type": "Ingredient",
+     "name": "corn"
+    },
+    {
+     "id": 3626,
+     "type": "Ingredient",
+     "name": "eggplant"
+    },
+    {
+     "id": 37895,
+     "type": "Ingredient",
+     "name": "Fluted Pumpkin"
+    },
+    {
+     "id": 7900,
+     "type": "Ingredient",
+     "name": "Garden eggs"
+    },
+    {
+     "id": 54,
+     "type": "Ingredient",
+     "name": "Green Bean"
+    },
+    {
+     "id": 7702,
+     "type": "Ingredient",
+     "name": "habanero"
+    },
+    {
+     "id": 518,
+     "type": "Ingredient",
+     "name": "mushrooms"
+    },
+    {
+     "id": 2174,
+     "type": "Ingredient",
+     "name": "Okra"
+    },
+    {
+     "id": 244,
+     "type": "Ingredient",
+     "name": "peas"
+    },
+    {
+     "id": 39311,
+     "type": "Ingredient",
+     "name": "Pickle"
+    },
+    {
+     "id": 21286,
+     "type": "Ingredient",
+     "name": "pigeon peas"
+    },
+    {
+     "id": 1462,
+     "type": "Technique",
+     "name": "Pulse"
+    },
+    {
+     "id": 12730,
+     "type": "Ingredient",
+     "name": "pulse"
+    },
+    {
+     "id": 9097,
+     "type": "Ingredient",
+     "name": "Sauerkraut"
+    },
+    {
+     "id": 7728,
+     "type": "Ingredient",
+     "name": "Snow Pea"
+    },
+    {
+     "id": 339,
+     "type": "Ingredient",
+     "name": "squash"
+    },
+    {
+     "id": 197,
+     "type": "Ingredient",
+     "name": "tomatoes"
+    },
+    {
+     "id": 5735,
+     "type": "Ingredient",
+     "name": "zucchini"
+    },
+    {
+     "id": 12148,
+     "type": "Ingredient",
+     "name": "Nuts and Seeds"
+    }
+   ],
+   "edges": [
+    {
+     "type": "REFERS_TO",
+     "from": 624,
+     "to": 3085,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 624,
+     "to": 9568,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 624,
+     "to": 18037,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 624,
+     "to": 5515,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 624,
+     "to": 15958,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 624,
+     "to": 185,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 624,
+     "to": 161,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 624,
+     "to": 3047,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 624,
+     "to": 16544,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 624,
+     "to": 3173,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 624,
+     "to": 1075,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 624,
+     "to": 3866,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 624,
+     "to": 3626,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 624,
+     "to": 37895,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 624,
+     "to": 7900,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 624,
+     "to": 54,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 624,
+     "to": 7702,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 624,
+     "to": 518,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 624,
+     "to": 2174,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 624,
+     "to": 244,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 624,
+     "to": 39311,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 624,
+     "to": 21286,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 624,
+     "to": 1462,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 624,
+     "to": 12730,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 624,
+     "to": 9097,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 624,
+     "to": 7728,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 624,
+     "to": 339,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 624,
+     "to": 197,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 624,
+     "to": 5735,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 624,
+     "to": 12148,
+     "source": 1
+    }
+   ]
+  },
+  "seconds": 2.1,
+  "reason": "The reference states the vegetable is asparagus, but the system answer says the pages don't answer the question, which is the wrong-type refusal the rubric classes as wrong.",
+  "verdict": "wrong"
+ },
+ {
+  "id": 6,
+  "category": "single_fact",
+  "question": "How many ingredients does the 1-2-3-4 cake recipe list?",
+  "expected": "8",
+  "source_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:1-2-3-4_Cake"
+  ],
+  "answer": "The 1-2-3-4 cake recipe lists 8 ingredients. [1][2]",
+  "refused": false,
+  "citations": [
+   {
+    "n": 1,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:1-2-3-4_Cake",
+    "page_id": 4,
+    "heading_path": "1-2-3-4 Cake > Ingredients",
+    "quote": "1 cup (240 g / 8.5 oz) butter"
+   },
+   {
+    "n": 2,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:1-2-3-4_Cake",
+    "page_id": 4,
+    "heading_path": "1-2-3-4 Cake > Ingredients",
+    "quote": "4 eggs"
+   }
+  ],
+  "retrieved_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:1-2-3-4_Cake",
+   "http://spa:8080/spa/recipe/53380",
+   "https://en.wikibooks.org/wiki/Cookbook:Almond_Cake",
+   "https://en.wikibooks.org/wiki/Cookbook:Apple_and_Almond_Cake",
+   "https://en.wikibooks.org/wiki/Cookbook:Applesauce_Cake"
+  ],
+  "subgraph": {
+   "nodes": [
+    {
+     "id": 33222,
+     "type": "Recipe",
+     "name": "1-2-3-4 Cake"
+    },
+    {
+     "id": 403,
+     "type": "Ingredient",
+     "name": "butter"
+    },
+    {
+     "id": 434,
+     "type": "Ingredient",
+     "name": "milk"
+    },
+    {
+     "id": 8356,
+     "type": "Ingredient",
+     "name": "Vanilla Extract"
+    },
+    {
+     "id": 3007,
+     "type": "Ingredient",
+     "name": "white granulated sugar"
+    },
+    {
+     "id": 1165,
+     "type": "Ingredient",
+     "name": "all-purpose flour"
+    },
+    {
+     "id": 447,
+     "type": "Ingredient",
+     "name": "baking powder"
+    },
+    {
+     "id": 123,
+     "type": "Ingredient",
+     "name": "salt"
+    },
+    {
+     "id": 818,
+     "type": "Ingredient",
+     "name": "Eggs"
+    },
+    {
+     "id": 5588,
+     "type": "Cuisine",
+     "name": "American"
+    },
+    {
+     "id": 27744,
+     "type": "Ingredient",
+     "name": "Category:Recipes for cake"
+    },
+    {
+     "id": 97,
+     "type": "Equipment",
+     "name": "Cup"
+    },
+    {
+     "id": 24633,
+     "type": "Ingredient",
+     "name": "Gram"
+    },
+    {
+     "id": 3022,
+     "type": "Ingredient",
+     "name": "Ounce"
+    },
+    {
+     "id": 14089,
+     "type": "Technique",
+     "name": "Milk"
+    },
+    {
+     "id": 4212,
+     "type": "Equipment",
+     "name": "teaspoon"
+    },
+    {
+     "id": 3497,
+     "type": "Ingredient",
+     "name": "vanilla"
+    },
+    {
+     "id": 1234,
+     "type": "Ingredient",
+     "name": "Sugar"
+    },
+    {
+     "id": 8081,
+     "type": "Ingredient",
+     "name": "wheat flour"
+    },
+    {
+     "id": 1896,
+     "type": "Technique",
+     "name": "Mixing"
+    },
+    {
+     "id": 22412,
+     "type": "Equipment",
+     "name": "cake pan"
+    },
+    {
+     "id": 100,
+     "type": "Ingredient",
+     "name": "flour"
+    }
+   ],
+   "edges": [
+    {
+     "type": "USES",
+     "from": 33222,
+     "to": 403,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 33222,
+     "to": 434,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 33222,
+     "to": 8356,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 33222,
+     "to": 3007,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 33222,
+     "to": 1165,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 33222,
+     "to": 447,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 33222,
+     "to": 123,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 33222,
+     "to": 818,
+     "source": 1
+    },
+    {
+     "type": "FROM_CUISINE",
+     "from": 33222,
+     "to": 5588,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 33222,
+     "to": 27744,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 33222,
+     "to": 97,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 33222,
+     "to": 24633,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 33222,
+     "to": 3022,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 33222,
+     "to": 403,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 33222,
+     "to": 14089,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 33222,
+     "to": 434,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 33222,
+     "to": 4212,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 33222,
+     "to": 3497,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 33222,
+     "to": 1234,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 33222,
+     "to": 8081,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 33222,
+     "to": 447,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 33222,
+     "to": 123,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 33222,
+     "to": 818,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 33222,
+     "to": 1896,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 33222,
+     "to": 22412,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 33222,
+     "to": 403,
+     "source": 4
+    },
+    {
+     "type": "USES",
+     "from": 33222,
+     "to": 1234,
+     "source": 4
+    },
+    {
+     "type": "USES",
+     "from": 33222,
+     "to": 818,
+     "source": 4
+    },
+    {
+     "type": "USES",
+     "from": 33222,
+     "to": 434,
+     "source": 4
+    },
+    {
+     "type": "USES",
+     "from": 33222,
+     "to": 100,
+     "source": 4
+    }
+   ]
+  },
+  "seconds": 3.5,
+  "reason": "The system answered 8 ingredients, matching the reference answer's key fact exactly, with no contradictions.",
+  "verdict": "correct"
+ },
+ {
+  "id": 7,
+  "category": "single_fact",
+  "question": "At what temperature, in degrees Celsius, should the oven be set for baked custard?",
+  "expected": "150–160°C",
+  "source_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Baked_Custard"
+  ],
+  "answer": "The oven should be set to a slow oven at 150–160°C for baked custard. [1]",
+  "refused": false,
+  "citations": [
+   {
+    "n": 1,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Baked_Custard",
+    "page_id": 624,
+    "heading_path": "Baked Custard > Procedure",
+    "quote": "Place the baking dish or the molds in a pan of water in a slow oven (300–325°F / 150–160°C)"
+   }
+  ],
+  "retrieved_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Baked_Custard",
+   "https://en.wikibooks.org/wiki/Cookbook:Custard",
+   "https://en.wikibooks.org/wiki/Cookbook:Oven",
+   "https://en.wikibooks.org/wiki/Cookbook:Baking",
+   "https://en.wikibooks.org/wiki/Cookbook:Scalding"
+  ],
+  "subgraph": {
+   "nodes": [
+    {
+     "id": 33743,
+     "type": "Recipe",
+     "name": "Baked Custard"
+    },
+    {
+     "id": 818,
+     "type": "Ingredient",
+     "name": "Eggs"
+    },
+    {
+     "id": 1234,
+     "type": "Ingredient",
+     "name": "Sugar"
+    },
+    {
+     "id": 123,
+     "type": "Ingredient",
+     "name": "salt"
+    },
+    {
+     "id": 3497,
+     "type": "Ingredient",
+     "name": "vanilla"
+    },
+    {
+     "id": 434,
+     "type": "Ingredient",
+     "name": "milk"
+    },
+    {
+     "id": 17246,
+     "type": "Technique",
+     "name": "Tempering"
+    },
+    {
+     "id": 731,
+     "type": "Equipment",
+     "name": "baking dish"
+    },
+    {
+     "id": 12313,
+     "type": "Equipment",
+     "name": "molds"
+    },
+    {
+     "id": 5160,
+     "type": "Equipment",
+     "name": "pan"
+    },
+    {
+     "id": 97,
+     "type": "Equipment",
+     "name": "Cup"
+    },
+    {
+     "id": 24633,
+     "type": "Ingredient",
+     "name": "Gram"
+    },
+    {
+     "id": 4212,
+     "type": "Equipment",
+     "name": "teaspoon"
+    },
+    {
+     "id": 37504,
+     "type": "Equipment",
+     "name": "Quart"
+    },
+    {
+     "id": 33334,
+     "type": "Equipment",
+     "name": "Milliliter"
+    },
+    {
+     "id": 33335,
+     "type": "Ingredient",
+     "name": "Milliliter"
+    },
+    {
+     "id": 14089,
+     "type": "Technique",
+     "name": "Milk"
+    },
+    {
+     "id": 403,
+     "type": "Ingredient",
+     "name": "butter"
+    },
+    {
+     "id": 3978,
+     "type": "Ingredient",
+     "name": "Shortening"
+    },
+    {
+     "id": 40712,
+     "type": "Technique",
+     "name": "Scalding"
+    },
+    {
+     "id": 1995,
+     "type": "Equipment",
+     "name": "oven"
+    },
+    {
+     "id": 8778,
+     "type": "Technique",
+     "name": "Baking"
+    },
+    {
+     "id": 4160,
+     "type": "Recipe",
+     "name": "Caramel Sauce I"
+    },
+    {
+     "id": 22266,
+     "type": "Ingredient",
+     "name": "Meringue"
+    }
+   ],
+   "edges": [
+    {
+     "type": "USES",
+     "from": 33743,
+     "to": 818,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 33743,
+     "to": 1234,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 33743,
+     "to": 123,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 33743,
+     "to": 3497,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 33743,
+     "to": 434,
+     "source": 1
+    },
+    {
+     "type": "USES_TECHNIQUE",
+     "from": 33743,
+     "to": 17246,
+     "source": 1
+    },
+    {
+     "type": "USES_EQUIPMENT",
+     "from": 33743,
+     "to": 731,
+     "source": 1
+    },
+    {
+     "type": "USES_EQUIPMENT",
+     "from": 33743,
+     "to": 12313,
+     "source": 1
+    },
+    {
+     "type": "USES_EQUIPMENT",
+     "from": 33743,
+     "to": 5160,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 33743,
+     "to": 818,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 33743,
+     "to": 97,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 33743,
+     "to": 24633,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 33743,
+     "to": 1234,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 33743,
+     "to": 4212,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 33743,
+     "to": 123,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 33743,
+     "to": 3497,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 33743,
+     "to": 37504,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 33743,
+     "to": 33334,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 33743,
+     "to": 33335,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 33743,
+     "to": 14089,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 33743,
+     "to": 434,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 33743,
+     "to": 403,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 33743,
+     "to": 3978,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 33743,
+     "to": 40712,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 33743,
+     "to": 17246,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 33743,
+     "to": 731,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 33743,
+     "to": 1995,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 33743,
+     "to": 8778,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 33743,
+     "to": 4160,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 33743,
+     "to": 22266,
+     "source": 3
+    }
+   ]
+  },
+  "seconds": 2.5,
+  "reason": "The answer states the reference temperature range of 150–160°C for baking custard, matching the key fact with no contradictions.",
+  "verdict": "correct"
+ },
+ {
+  "id": 8,
+  "category": "single_fact",
+  "question": "What texture should a bagel toast have, according to the recipe?",
+  "expected": "crispy outside, not mushy",
+  "source_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Bagel_Toast"
+  ],
+  "answer": "The recipe says a good bagel toast has a crispy outside and is not mushy. [1] The procedure says to remove the bagel when the outside is medium-dark brown and crispy. [2]",
+  "refused": false,
+  "citations": [
+   {
+    "n": 1,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Bagel_Toast",
+    "page_id": 607,
+    "heading_path": "Bagel Toast",
+    "quote": "A good bagel toast has a crispy outside, and is not mushy."
+   },
+   {
+    "n": 2,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Bagel_Toast",
+    "page_id": 607,
+    "heading_path": "Bagel Toast > Procedure",
+    "quote": "the outside is medium-dark brown and crispy"
+   }
+  ],
+  "retrieved_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Bagel_Toast",
+   "https://en.wikibooks.org/wiki/Cookbook:Bread",
+   "https://en.wikibooks.org/wiki/Cookbook:Sandwiches",
+   "https://life-and-lemons.com/tuscan-style-tomato-and-bread-salad-panzanella/",
+   "https://life-and-lemons.com/savory-breakfast-bowl/"
+  ],
+  "subgraph": {
+   "nodes": [
+    {
+     "id": 40305,
+     "type": "Recipe",
+     "name": "Bagel Toast"
+    },
+    {
+     "id": 40307,
+     "type": "Cuisine",
+     "name": "Israeli"
+    },
+    {
+     "id": 2623,
+     "type": "Ingredient",
+     "name": "sesame seeds"
+    },
+    {
+     "id": 189,
+     "type": "Ingredient",
+     "name": "cheese"
+    },
+    {
+     "id": 1201,
+     "type": "Ingredient",
+     "name": "Feta Cheese"
+    },
+    {
+     "id": 13641,
+     "type": "Equipment",
+     "name": "Knife Skills"
+    },
+    {
+     "id": 13642,
+     "type": "Technique",
+     "name": "Knife Skills"
+    },
+    {
+     "id": 1921,
+     "type": "Ingredient",
+     "name": "olives"
+    },
+    {
+     "id": 3866,
+     "type": "Ingredient",
+     "name": "corn"
+    },
+    {
+     "id": 197,
+     "type": "Ingredient",
+     "name": "tomatoes"
+    },
+    {
+     "id": 121,
+     "type": "Ingredient",
+     "name": "onions"
+    },
+    {
+     "id": 113,
+     "type": "Ingredient",
+     "name": "ketchup"
+    },
+    {
+     "id": 108,
+     "type": "Recipe",
+     "name": "Thousand Island Dressing"
+    },
+    {
+     "id": 1458,
+     "type": "Equipment",
+     "name": "grill"
+    },
+    {
+     "id": 39311,
+     "type": "Ingredient",
+     "name": "Pickle"
+    },
+    {
+     "id": 518,
+     "type": "Ingredient",
+     "name": "mushrooms"
+    },
+    {
+     "id": 7154,
+     "type": "Ingredient",
+     "name": "cream cheese"
+    },
+    {
+     "id": 6118,
+     "type": "Ingredient",
+     "name": "hot sauce"
+    },
+    {
+     "id": 40312,
+     "type": "Ingredient",
+     "name": "Brindsah cheese"
+    },
+    {
+     "id": 25872,
+     "type": "Ingredient",
+     "name": "green olives"
+    },
+    {
+     "id": 40328,
+     "type": "Ingredient",
+     "name": "Thousand Island dressing"
+    },
+    {
+     "id": 40310,
+     "type": "Ingredient",
+     "name": "bagel"
+    },
+    {
+     "id": 40316,
+     "type": "Ingredient",
+     "name": "hard cheese"
+    },
+    {
+     "id": 2361,
+     "type": "Ingredient",
+     "name": "cucumber"
+    }
+   ],
+   "edges": [
+    {
+     "type": "FROM_CUISINE",
+     "from": 40305,
+     "to": 40307,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 40305,
+     "to": 2623,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 40305,
+     "to": 189,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 40305,
+     "to": 1201,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 40305,
+     "to": 13641,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 40305,
+     "to": 13642,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 40305,
+     "to": 1921,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 40305,
+     "to": 3866,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 40305,
+     "to": 197,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 40305,
+     "to": 121,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 40305,
+     "to": 113,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 40305,
+     "to": 108,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 40305,
+     "to": 1458,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 40305,
+     "to": 39311,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 40305,
+     "to": 518,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 40305,
+     "to": 7154,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 40305,
+     "to": 6118,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 40305,
+     "to": 40312,
+     "source": 4
+    },
+    {
+     "type": "USES",
+     "from": 40305,
+     "to": 1201,
+     "source": 4
+    },
+    {
+     "type": "USES",
+     "from": 40305,
+     "to": 25872,
+     "source": 4
+    },
+    {
+     "type": "USES",
+     "from": 40305,
+     "to": 3866,
+     "source": 4
+    },
+    {
+     "type": "USES",
+     "from": 40305,
+     "to": 113,
+     "source": 4
+    },
+    {
+     "type": "USES",
+     "from": 40305,
+     "to": 40328,
+     "source": 4
+    },
+    {
+     "type": "USES",
+     "from": 40305,
+     "to": 40310,
+     "source": 4
+    },
+    {
+     "type": "USES",
+     "from": 40305,
+     "to": 40316,
+     "source": 4
+    },
+    {
+     "type": "USES",
+     "from": 40305,
+     "to": 197,
+     "source": 4
+    },
+    {
+     "type": "USES",
+     "from": 40305,
+     "to": 121,
+     "source": 4
+    },
+    {
+     "type": "USES",
+     "from": 40305,
+     "to": 2361,
+     "source": 4
+    },
+    {
+     "type": "USES",
+     "from": 40305,
+     "to": 39311,
+     "source": 4
+    }
+   ]
+  },
+  "seconds": 2.6,
+  "reason": "The answer states the reference's key facts, a crispy outside and not mushy, and the extra detail about removing the bagel at medium-dark brown is consistent with the recipe and contradicts nothing.",
+  "verdict": "correct"
+ },
+ {
+  "id": 9,
+  "category": "single_fact",
+  "question": "According to the recipe, which language does the term \"babi panggang\" come from?",
+  "expected": "Indonesian.",
+  "source_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Babi_Panggang_Sauce"
+  ],
+  "answer": "The recipe says the term \"babi panggang\" is Indonesian, not a specific language named in a source beyond that. [1]",
+  "refused": false,
+  "citations": [
+   {
+    "n": 1,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Babi_Panggang_Sauce",
+    "page_id": 591,
+    "heading_path": "Babi Panggang Sauce",
+    "quote": "Babi panggang is an Indonesian term applied to a variety of grilled pork dishes."
+   }
+  ],
+  "retrieved_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Babi_Panggang_Sauce",
+   "https://en.wikibooks.org/wiki/Cookbook:Baby_Back_Ribs",
+   "https://en.wikibooks.org/wiki/Cookbook:Applewood_Bacon",
+   "https://en.wikibooks.org/wiki/Cookbook:Asian_Barbecue_Ribs",
+   "https://en.wikibooks.org/wiki/Cookbook:Backyard_BBQ_Chicken"
+  ],
+  "subgraph": {
+   "nodes": [],
+   "edges": []
+  },
+  "seconds": 1.9,
+  "reason": "The reference answer is 'Indonesian,' and the system's answer states that the term is Indonesian, matching the key fact; the extra hedge about 'not a specific language named in a source beyond that' is confusing but does not contradict the core answer.",
+  "verdict": "correct"
+ },
+ {
+  "id": 10,
+  "category": "single_fact",
+  "question": "What ratio of yogurt to water does the ayran recipe use?",
+  "expected": "1⅓ yoghurt to 1⅔ water (4:5)",
+  "source_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Ayran_(Turkish_Yogurt_Drink)"
+  ],
+  "answer": "The ayran recipe uses 1⅓ cup of plain yoghurt to 1⅔ cup of water, a ratio of 4 to 5. [1][2]",
+  "refused": false,
+  "citations": [
+   {
+    "n": 1,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Ayran_(Turkish_Yogurt_Drink)",
+    "page_id": 586,
+    "heading_path": "Ayran (Turkish Yogurt Drink) > Ingredients",
+    "quote": "1⅓ cup plain yoghurt"
+   },
+   {
+    "n": 2,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Ayran_(Turkish_Yogurt_Drink)",
+    "page_id": 586,
+    "heading_path": "Ayran (Turkish Yogurt Drink) > Ingredients",
+    "quote": "1⅔ cup water"
+   }
+  ],
+  "retrieved_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Ayran_(Turkish_Yogurt_Drink)",
+   "https://en.wikibooks.org/wiki/Cookbook:Yogurt",
+   "http://spa:8080/spa/recipe/53276",
+   "https://en.wikibooks.org/wiki/Cookbook:Algerian_Lemonade",
+   "https://life-and-lemons.com/courgette-fritters-2/"
+  ],
+  "subgraph": {
+   "nodes": [
+    {
+     "id": 32132,
+     "type": "Recipe",
+     "name": "Ayran (Turkish Yogurt Drink)"
+    },
+    {
+     "id": 32145,
+     "type": "Ingredient",
+     "name": "plain yoghurt"
+    },
+    {
+     "id": 28,
+     "type": "Ingredient",
+     "name": "water"
+    },
+    {
+     "id": 123,
+     "type": "Ingredient",
+     "name": "salt"
+    },
+    {
+     "id": 22737,
+     "type": "Ingredient",
+     "name": "dried mint"
+    },
+    {
+     "id": 1067,
+     "type": "Ingredient",
+     "name": "yoghurt"
+    },
+    {
+     "id": 4730,
+     "type": "Ingredient",
+     "name": "ice"
+    },
+    {
+     "id": 32164,
+     "type": "Equipment",
+     "name": "electric blender"
+    },
+    {
+     "id": 7617,
+     "type": "Ingredient",
+     "name": "mint leaves"
+    },
+    {
+     "id": 5860,
+     "type": "Cuisine",
+     "name": "Turkish"
+    },
+    {
+     "id": 97,
+     "type": "Equipment",
+     "name": "Cup"
+    },
+    {
+     "id": 408,
+     "type": "Ingredient",
+     "name": "yogurt"
+    },
+    {
+     "id": 1645,
+     "type": "Ingredient",
+     "name": "Mint"
+    },
+    {
+     "id": 17,
+     "type": "Equipment",
+     "name": "Blender"
+    },
+    {
+     "id": 5858,
+     "type": "Recipe",
+     "name": "Apricot & Turkish delight mess"
+    },
+    {
+     "id": 24520,
+     "type": "Recipe",
+     "name": "Algerian Lemonade"
+    },
+    {
+     "id": 253,
+     "type": "Ingredient",
+     "name": "cashews"
+    }
+   ],
+   "edges": [
+    {
+     "type": "USES",
+     "from": 32132,
+     "to": 32145,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 32132,
+     "to": 28,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 32132,
+     "to": 123,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 32132,
+     "to": 22737,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 32132,
+     "to": 1067,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 32132,
+     "to": 28,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 32132,
+     "to": 123,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 32132,
+     "to": 4730,
+     "source": 2
+    },
+    {
+     "type": "USES_EQUIPMENT",
+     "from": 32132,
+     "to": 32164,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 32132,
+     "to": 7617,
+     "source": 3
+    },
+    {
+     "type": "FROM_CUISINE",
+     "from": 32132,
+     "to": 5860,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 32132,
+     "to": 97,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 32132,
+     "to": 408,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 32132,
+     "to": 28,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 32132,
+     "to": 123,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 32132,
+     "to": 1645,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 32132,
+     "to": 17,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 5858,
+     "to": 1645,
+     "source": 6
+    },
+    {
+     "type": "USES",
+     "from": 24520,
+     "to": 1645,
+     "source": 7
+    },
+    {
+     "type": "SUBSTITUTE_FOR",
+     "from": 253,
+     "to": 1067,
+     "source": 8
+    }
+   ]
+  },
+  "seconds": 2.5,
+  "reason": "The system's answer states 1⅓ yogurt to 1⅔ water and the 4:5 ratio, matching the reference's key facts without contradiction.",
+  "verdict": "correct"
+ },
+ {
+  "id": 11,
+  "category": "multi_source",
+  "question": "How is the aubergine charred in the Life & Lemons baba ganoush and in TheMealDB's baba ghanoush, and for how long?",
+  "expected": "Life & Lemons: under the oven's grill setting at 200 °C, about 15 minutes; TheMealDB: directly on a medium-high outdoor grill, 25 to 30 minutes; the Life & Lemons version chars faster.",
+  "source_urls": [
+   "https://life-and-lemons.com/simple-baba-ganoush-16/",
+   "http://spa:8080/spa/recipe/53094"
+  ],
+  "answer": "In the Life & Lemons baba ganoush, the aubergine is charred by grilling it, halved and pierced with a fork in a baking dish, for about 15 minutes until the outside is charred. [1] The Baba Ghanoush recipe with the method below charres the eggplant by placing it directly on a preheated outdoor grill and turning it frequently with tongs while the skin chars, cooking until the eggplants have collapsed and are very soft, 25 to 30 minutes. [2][3]",
+  "refused": false,
+  "citations": [
+   {
+    "n": 1,
+    "url": "https://life-and-lemons.com/simple-baba-ganoush-16/",
+    "page_id": 470,
+    "heading_path": "Easy, simple Baba Ganoush > How to",
+    "quote": "Grill until the outside is charred (ca. 15 minutes)"
+   },
+   {
+    "n": 2,
+    "url": "http://spa:8080/spa/recipe/53094",
+    "page_id": 248,
+    "heading_path": "Baba Ghanoush > Method",
+    "quote": "Turn frequently with tongs while skin chars"
+   },
+   {
+    "n": 3,
+    "url": "http://spa:8080/spa/recipe/53094",
+    "page_id": 248,
+    "heading_path": "Baba Ghanoush > Method",
+    "quote": "25 to 30 minutes"
+   }
+  ],
+  "retrieved_urls": [
+   "http://spa:8080/spa/recipe/53094",
+   "https://en.wikibooks.org/wiki/Cookbook:Baba_Ganoush",
+   "https://life-and-lemons.com/simple-baba-ganoush-16/",
+   "http://spa:8080/spa/recipe/53278",
+   "http://spa:8080/spa/recipe/52807"
+  ],
+  "subgraph": {
+   "nodes": [
+    {
+     "id": 39659,
+     "type": "Recipe",
+     "name": "Baba Ghanoush"
+    },
+    {
+     "id": 3626,
+     "type": "Ingredient",
+     "name": "eggplant"
+    },
+    {
+     "id": 222,
+     "type": "Ingredient",
+     "name": "garlic"
+    },
+    {
+     "id": 123,
+     "type": "Ingredient",
+     "name": "salt"
+    },
+    {
+     "id": 2403,
+     "type": "Ingredient",
+     "name": "lemon juice"
+    },
+    {
+     "id": 2579,
+     "type": "Ingredient",
+     "name": "tahini"
+    },
+    {
+     "id": 262,
+     "type": "Ingredient",
+     "name": "olive oil"
+    },
+    {
+     "id": 1868,
+     "type": "Ingredient",
+     "name": "cayenne pepper"
+    },
+    {
+     "id": 408,
+     "type": "Ingredient",
+     "name": "yogurt"
+    },
+    {
+     "id": 1645,
+     "type": "Ingredient",
+     "name": "Mint"
+    },
+    {
+     "id": 386,
+     "type": "Ingredient",
+     "name": "parsley"
+    },
+    {
+     "id": 2855,
+     "type": "Equipment",
+     "name": "outdoor grill"
+    },
+    {
+     "id": 4822,
+     "type": "Equipment",
+     "name": "Colander"
+    },
+    {
+     "id": 18707,
+     "type": "Equipment",
+     "name": "aluminum foil"
+    },
+    {
+     "id": 51,
+     "type": "Equipment",
+     "name": "Plastic Wrap"
+    },
+    {
+     "id": 14485,
+     "type": "Recipe",
+     "name": "Baba Ganoush"
+    },
+    {
+     "id": 175,
+     "type": "Ingredient",
+     "name": "paprika"
+    },
+    {
+     "id": 179,
+     "type": "Ingredient",
+     "name": "cayenne"
+    },
+    {
+     "id": 5211,
+     "type": "Equipment",
+     "name": "broiler"
+    },
+    {
+     "id": 5160,
+     "type": "Equipment",
+     "name": "pan"
+    },
+    {
+     "id": 29767,
+     "type": "Recipe",
+     "name": "Easy, simple Baba Ganoush"
+    },
+    {
+     "id": 2573,
+     "type": "Ingredient",
+     "name": "aubergine"
+    },
+    {
+     "id": 230,
+     "type": "Ingredient",
+     "name": "cumin"
+    },
+    {
+     "id": 29770,
+     "type": "Cuisine",
+     "name": "Lebanon"
+    }
+   ],
+   "edges": [
+    {
+     "type": "USES",
+     "from": 39659,
+     "to": 3626,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 39659,
+     "to": 222,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 39659,
+     "to": 123,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 39659,
+     "to": 2403,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 39659,
+     "to": 2579,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 39659,
+     "to": 262,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 39659,
+     "to": 1868,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 39659,
+     "to": 408,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 39659,
+     "to": 1645,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 39659,
+     "to": 386,
+     "source": 1
+    },
+    {
+     "type": "USES_EQUIPMENT",
+     "from": 39659,
+     "to": 2855,
+     "source": 1
+    },
+    {
+     "type": "USES_EQUIPMENT",
+     "from": 39659,
+     "to": 4822,
+     "source": 1
+    },
+    {
+     "type": "USES_EQUIPMENT",
+     "from": 39659,
+     "to": 18707,
+     "source": 1
+    },
+    {
+     "type": "USES_EQUIPMENT",
+     "from": 39659,
+     "to": 51,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 14485,
+     "to": 175,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 14485,
+     "to": 3626,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 14485,
+     "to": 262,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 14485,
+     "to": 179,
+     "source": 2
+    },
+    {
+     "type": "USES_EQUIPMENT",
+     "from": 14485,
+     "to": 5211,
+     "source": 2
+    },
+    {
+     "type": "USES_EQUIPMENT",
+     "from": 14485,
+     "to": 5160,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 29767,
+     "to": 2573,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 29767,
+     "to": 230,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 29767,
+     "to": 222,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 29767,
+     "to": 2403,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 29767,
+     "to": 2579,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 29767,
+     "to": 262,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 29767,
+     "to": 123,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 29767,
+     "to": 386,
+     "source": 3
+    },
+    {
+     "type": "FROM_CUISINE",
+     "from": 29767,
+     "to": 29770,
+     "source": 4
+    },
+    {
+     "type": "VARIETY_OF",
+     "from": 2573,
+     "to": 3626,
+     "source": 4
+    }
+   ]
+  },
+  "seconds": 7.4,
+  "reason": "The answer gives the Life & Lemons method as grilling halved, forked aubergine for about 15 minutes, and the TheMealDB method as directly on a preheated outdoor grill for 25 to 30 minutes, matching the reference's key facts. It omits the oven grill setting at 200 °C and the explicit comparison that the Life & Lemons version chars faster, but these are secondary to the method and timing asked for.",
+  "verdict": "partial"
+ },
+ {
+  "id": 12,
+  "category": "multi_source",
+  "question": "What oven temperature and baking time do the Anzac biscuit recipes on Wikibooks and TheMealDB give, and which site's recipe bakes fastest?",
+  "expected": "Wikibooks has two recipes: 150 °C for about 20 minutes (\"Anzac Biscuits I\") and 180 °C for 15–20 minutes (\"Anzac Biscuits II\"); TheMealDB: 180 °C, 8–10 minutes per batch; TheMealDB's bakes fastest.",
+  "source_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Anzac_Biscuits_I",
+   "https://en.wikibooks.org/wiki/Cookbook:Anzac_Biscuits_II",
+   "http://spa:8080/spa/recipe/53111"
+  ],
+  "answer": "The Wikibooks Anzac Biscuits I recipe gives a baking time of 20 minutes, but the sources do not state an oven temperature for it. [1] The Wikibooks Anzac Biscuits II recipe says to bake in a moderate oven at 180°C / 350°F for 15–20 minutes. [2] The sources do not state which recipe bakes fastest across both sites, because TheMealDB's recipe is not identified; of the two Wikibooks recipes, Anzac Biscuits II has the shorter baking time, 15–20 minutes against 20 minutes. [2][1]",
+  "refused": false,
+  "citations": [
+   {
+    "n": 1,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Anzac_Biscuits_I",
+    "page_id": 460,
+    "heading_path": "Anzac Biscuits I > Recipe details",
+    "quote": "Baking: 20 minutes"
+   },
+   {
+    "n": 2,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Anzac_Biscuits_II",
+    "page_id": 462,
+    "heading_path": "Anzac Biscuits II > Procedure",
+    "quote": "Bake in a moderate oven (180°C / 350°F) for 15–20 minutes."
+   }
+  ],
+  "retrieved_urls": [
+   "http://spa:8080/spa/recipe/53111",
+   "https://en.wikibooks.org/wiki/Cookbook:Anzac_Biscuits_I",
+   "https://en.wikibooks.org/wiki/Cookbook:Anzac_Biscuits_II",
+   "https://en.wikibooks.org/wiki/Cookbook:Baking_Powder_Biscuits",
+   "https://en.wikibooks.org/wiki/Cookbook:Algerian_Baghrir"
+  ],
+  "subgraph": {
+   "nodes": [
+    {
+     "id": 11799,
+     "type": "Recipe",
+     "name": "Anzac biscuits"
+    },
+    {
+     "id": 445,
+     "type": "Ingredient",
+     "name": "oats"
+    },
+    {
+     "id": 760,
+     "type": "Ingredient",
+     "name": "Coconut"
+    },
+    {
+     "id": 100,
+     "type": "Ingredient",
+     "name": "flour"
+    },
+    {
+     "id": 1234,
+     "type": "Ingredient",
+     "name": "Sugar"
+    },
+    {
+     "id": 403,
+     "type": "Ingredient",
+     "name": "butter"
+    },
+    {
+     "id": 6351,
+     "type": "Ingredient",
+     "name": "Golden Syrup"
+    },
+    {
+     "id": 2072,
+     "type": "Ingredient",
+     "name": "Bicarbonate Of Soda"
+    },
+    {
+     "id": 4165,
+     "type": "Ingredient",
+     "name": "boiling water"
+    },
+    {
+     "id": 9061,
+     "type": "Technique",
+     "name": "Bake"
+    },
+    {
+     "id": 26001,
+     "type": "Recipe",
+     "name": "Anzac Biscuits I"
+    },
+    {
+     "id": 11804,
+     "type": "Ingredient",
+     "name": "Porridge oats"
+    },
+    {
+     "id": 4024,
+     "type": "Ingredient",
+     "name": "Desiccated Coconut"
+    },
+    {
+     "id": 900,
+     "type": "Ingredient",
+     "name": "Plain Flour"
+    },
+    {
+     "id": 5900,
+     "type": "Ingredient",
+     "name": "Caster Sugar"
+    },
+    {
+     "id": 25239,
+     "type": "Recipe",
+     "name": "Anzac Biscuits II"
+    }
+   ],
+   "edges": [
+    {
+     "type": "USES",
+     "from": 11799,
+     "to": 445,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 11799,
+     "to": 760,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 11799,
+     "to": 100,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 11799,
+     "to": 1234,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 11799,
+     "to": 403,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 11799,
+     "to": 6351,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 11799,
+     "to": 2072,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 11799,
+     "to": 4165,
+     "source": 1
+    },
+    {
+     "type": "USES_TECHNIQUE",
+     "from": 11799,
+     "to": 9061,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 26001,
+     "to": 760,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 26001,
+     "to": 6351,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 11799,
+     "to": 11804,
+     "source": 4
+    },
+    {
+     "type": "USES",
+     "from": 11799,
+     "to": 4024,
+     "source": 4
+    },
+    {
+     "type": "USES",
+     "from": 11799,
+     "to": 900,
+     "source": 4
+    },
+    {
+     "type": "USES",
+     "from": 11799,
+     "to": 5900,
+     "source": 4
+    },
+    {
+     "type": "USES",
+     "from": 11799,
+     "to": 403,
+     "source": 4
+    },
+    {
+     "type": "USES",
+     "from": 11799,
+     "to": 6351,
+     "source": 4
+    },
+    {
+     "type": "USES",
+     "from": 11799,
+     "to": 2072,
+     "source": 4
+    },
+    {
+     "type": "USES",
+     "from": 25239,
+     "to": 760,
+     "source": 6
+    },
+    {
+     "type": "USES",
+     "from": 25239,
+     "to": 6351,
+     "source": 6
+    },
+    {
+     "type": "USES",
+     "from": 25239,
+     "to": 2072,
+     "source": 6
+    }
+   ]
+  },
+  "seconds": 7.6,
+  "reason": "The answer omits TheMealDB's recipe entirely (180 °C, 8–10 minutes) and wrongly says the sources don't identify which recipe bakes fastest across both sites, missing the reference's key conclusion that TheMealDB's is fastest; it also says no temperature is given for Anzac Biscuits I, which the reference states as 150 °C.",
+  "verdict": "wrong"
+ },
+ {
+  "id": 13,
+  "category": "multi_source",
+  "question": "What makes the asparagus soup creamy in the Life & Lemons recipe and in the Wikibooks recipe?",
+  "expected": "Life & Lemons: cashews, blended into the soup; Wikibooks: whipping or light cream, added after puréeing.",
+  "source_urls": [
+   "https://life-and-lemons.com/creamy-asparagus-soup-4/",
+   "https://en.wikibooks.org/wiki/Cookbook:Asparagus_Soup"
+  ],
+  "answer": "In the Life & Lemons recipe, the soup is made creamy by cashews, since the ingredients list includes 1 cup cashews (or more if too thin). [1] The Life & Lemons recipe does not use dairy, and its source says it is super creamy without dairy. [2] In the Wikibooks recipe, the soup is made creamy by adding cream, with the amount from ¼ to 1 cup of whipping or light cream. [3][4] The Wikibooks recipe notes that a full cup of whipping cream produces an especially luscious and velvety soup. [5]",
+  "refused": false,
+  "citations": [
+   {
+    "n": 1,
+    "url": "https://life-and-lemons.com/creamy-asparagus-soup-4/",
+    "page_id": 678,
+    "heading_path": "Creamy Asparagus Soup > Ingredients",
+    "quote": "1 cup cashews (or more if too thin)"
+   },
+   {
+    "n": 2,
+    "url": "https://life-and-lemons.com/creamy-asparagus-soup-4/",
+    "page_id": 678,
+    "heading_path": "Creamy Asparagus Soup",
+    "quote": "this soup is also super creamy and easy to make. But it does not include an ounce of dairy"
+   },
+   {
+    "n": 3,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Asparagus_Soup",
+    "page_id": 550,
+    "heading_path": "Asparagus Soup > Ingredients",
+    "quote": "¼–1 cup whipping or light cream"
+   },
+   {
+    "n": 4,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Asparagus_Soup",
+    "page_id": 550,
+    "heading_path": "Asparagus Soup > Procedure",
+    "quote": "Add the cream and enough of the remaining asparagus cooking water to give the soup the consistency you want"
+   },
+   {
+    "n": 5,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Asparagus_Soup",
+    "page_id": 550,
+    "heading_path": "Asparagus Soup > Notes, tips, and variations",
+    "quote": "using a full cup of whipping cream, produces an especially luscious and velvety soup"
+   }
+  ],
+  "retrieved_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Asparagus_Soup",
+   "https://life-and-lemons.com/creamy-asparagus-soup-4/",
+   "https://en.wikibooks.org/wiki/Cookbook:Asparagus",
+   "https://life-and-lemons.com/tangy-white-asparagus-salad/",
+   "https://life-and-lemons.com/creamy-tomato-asparagus-salad-3/"
+  ],
+  "subgraph": {
+   "nodes": [
+    {
+     "id": 14173,
+     "type": "Recipe",
+     "name": "Asparagus Soup"
+    },
+    {
+     "id": 14195,
+     "type": "Ingredient",
+     "name": "asparagus"
+    },
+    {
+     "id": 28,
+     "type": "Ingredient",
+     "name": "water"
+    },
+    {
+     "id": 123,
+     "type": "Ingredient",
+     "name": "salt"
+    },
+    {
+     "id": 403,
+     "type": "Ingredient",
+     "name": "butter"
+    },
+    {
+     "id": 2307,
+     "type": "Ingredient",
+     "name": "shallot"
+    },
+    {
+     "id": 382,
+     "type": "Ingredient",
+     "name": "cream"
+    },
+    {
+     "id": 384,
+     "type": "Ingredient",
+     "name": "black pepper"
+    },
+    {
+     "id": 1868,
+     "type": "Ingredient",
+     "name": "cayenne pepper"
+    },
+    {
+     "id": 2001,
+     "type": "Equipment",
+     "name": "Saucepan"
+    },
+    {
+     "id": 1501,
+     "type": "Equipment",
+     "name": "Tongs"
+    },
+    {
+     "id": 19,
+     "type": "Equipment",
+     "name": "Sieve"
+    },
+    {
+     "id": 494,
+     "type": "Equipment",
+     "name": "food processor"
+    },
+    {
+     "id": 14219,
+     "type": "Equipment",
+     "name": "flexible scraper"
+    },
+    {
+     "id": 21,
+     "type": "Equipment",
+     "name": "Wooden spoon"
+    },
+    {
+     "id": 1732,
+     "type": "Technique",
+     "name": "simmer"
+    },
+    {
+     "id": 14225,
+     "type": "Technique",
+     "name": "purée"
+    },
+    {
+     "id": 14227,
+     "type": "Technique",
+     "name": "strain"
+    },
+    {
+     "id": 14229,
+     "type": "Technique",
+     "name": "refrigerate"
+    },
+    {
+     "id": 14178,
+     "type": "Ingredient",
+     "name": "asparagus spears"
+    },
+    {
+     "id": 2123,
+     "type": "Ingredient",
+     "name": "unsalted butter"
+    },
+    {
+     "id": 14186,
+     "type": "Ingredient",
+     "name": "whipping or light cream"
+    },
+    {
+     "id": 29329,
+     "type": "Recipe",
+     "name": "Creamy Asparagus Soup"
+    }
+   ],
+   "edges": [
+    {
+     "type": "USES",
+     "from": 14173,
+     "to": 14195,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 14173,
+     "to": 28,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 14173,
+     "to": 123,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 14173,
+     "to": 403,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 14173,
+     "to": 2307,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 14173,
+     "to": 382,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 14173,
+     "to": 384,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 14173,
+     "to": 1868,
+     "source": 2
+    },
+    {
+     "type": "USES_EQUIPMENT",
+     "from": 14173,
+     "to": 2001,
+     "source": 2
+    },
+    {
+     "type": "USES_EQUIPMENT",
+     "from": 14173,
+     "to": 1501,
+     "source": 2
+    },
+    {
+     "type": "USES_EQUIPMENT",
+     "from": 14173,
+     "to": 19,
+     "source": 2
+    },
+    {
+     "type": "USES_EQUIPMENT",
+     "from": 14173,
+     "to": 494,
+     "source": 2
+    },
+    {
+     "type": "USES_EQUIPMENT",
+     "from": 14173,
+     "to": 14219,
+     "source": 2
+    },
+    {
+     "type": "USES_EQUIPMENT",
+     "from": 14173,
+     "to": 21,
+     "source": 2
+    },
+    {
+     "type": "USES_TECHNIQUE",
+     "from": 14173,
+     "to": 1732,
+     "source": 2
+    },
+    {
+     "type": "USES_TECHNIQUE",
+     "from": 14173,
+     "to": 14225,
+     "source": 2
+    },
+    {
+     "type": "USES_TECHNIQUE",
+     "from": 14173,
+     "to": 14227,
+     "source": 2
+    },
+    {
+     "type": "USES_TECHNIQUE",
+     "from": 14173,
+     "to": 14229,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 14173,
+     "to": 14178,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 14173,
+     "to": 28,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 14173,
+     "to": 2307,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 14173,
+     "to": 2123,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 14173,
+     "to": 14186,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 14173,
+     "to": 123,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 14173,
+     "to": 384,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 14173,
+     "to": 1868,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 29329,
+     "to": 14195,
+     "source": 4
+    }
+   ]
+  },
+  "seconds": 3.7,
+  "reason": "The answer states cashews for Life & Lemons and whipping or light cream for Wikibooks, matching both reference facts, with extra details that do not contradict them.",
+  "verdict": "correct"
+ },
+ {
+  "id": 14,
+  "category": "multi_source",
+  "question": "How is the alfajores dough shaped before baking on Wikibooks and on TheMealDB, and which method has fewer steps?",
+  "expected": "Wikibooks: dropped by small spoonfuls onto a buttered baking sheet; TheMealDB: chilled for 1 hour, then rolled out and cut into circles; Wikibooks' method is simpler.",
+  "source_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Alfajores_(Latin_American_Sandwich_Cookies)",
+   "http://spa:8080/spa/recipe/53138"
+  ],
+  "answer": "On Wikibooks the sources do not describe shaping a dough; the batter is dropped by small spoonfuls onto a baking sheet. [1] On TheMealDB the dough is rolled out and cut into circles before baking. [2] The TheMealDB method has fewer steps, with three numbered method steps (Make the Dough, Bake the Cookies, Assemble) before its pro tips, while the Wikibooks procedure has six numbered steps. [3][4]",
+  "refused": false,
+  "citations": [
+   {
+    "n": 1,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Alfajores_(Latin_American_Sandwich_Cookies)",
+    "page_id": 401,
+    "heading_path": "Alfajores (Latin American Sandwich Cookies) > Procedure",
+    "quote": "Drop batter by small spoonfuls onto well-buttered baking sheet."
+   },
+   {
+    "n": 2,
+    "url": "http://spa:8080/spa/recipe/53138",
+    "page_id": 257,
+    "heading_path": "Alfajores > Method",
+    "quote": "Roll out the dough, cut into circles, and bake at 180°C (350°F) for 12-15 minutes."
+   },
+   {
+    "n": 3,
+    "url": "http://spa:8080/spa/recipe/53138",
+    "page_id": 257,
+    "heading_path": "Alfajores > Method",
+    "quote": "3. Assemble: Spread dulce de leche on one cookie"
+   },
+   {
+    "n": 4,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Alfajores_(Latin_American_Sandwich_Cookies)",
+    "page_id": 401,
+    "heading_path": "Alfajores (Latin American Sandwich Cookies) > Procedure",
+    "quote": "6. Sandwich the cookies together with dulce de leche."
+   }
+  ],
+  "retrieved_urls": [
+   "http://spa:8080/spa/recipe/53138",
+   "https://en.wikibooks.org/wiki/Cookbook:Alfajores_(Latin_American_Sandwich_Cookies)",
+   "https://en.wikibooks.org/wiki/Cookbook:Dough",
+   "https://en.wikibooks.org/wiki/Cookbook:Algerian_Coca",
+   "http://spa:8080/spa/recipe/53392"
+  ],
+  "subgraph": {
+   "nodes": [
+    {
+     "id": 4001,
+     "type": "Recipe",
+     "name": "Alfajores"
+    },
+    {
+     "id": 4022,
+     "type": "Ingredient",
+     "name": "Dulce de leche"
+    },
+    {
+     "id": 403,
+     "type": "Ingredient",
+     "name": "butter"
+    },
+    {
+     "id": 1234,
+     "type": "Ingredient",
+     "name": "Sugar"
+    },
+    {
+     "id": 2708,
+     "type": "Ingredient",
+     "name": "egg yolks"
+    },
+    {
+     "id": 2243,
+     "type": "Ingredient",
+     "name": "lemon zest"
+    },
+    {
+     "id": 100,
+     "type": "Ingredient",
+     "name": "flour"
+    },
+    {
+     "id": 3035,
+     "type": "Ingredient",
+     "name": "Cornstarch"
+    },
+    {
+     "id": 4041,
+     "type": "Ingredient",
+     "name": "coconut flakes"
+    },
+    {
+     "id": 4043,
+     "type": "Ingredient",
+     "name": "melted chocolate"
+    },
+    {
+     "id": 19088,
+     "type": "Recipe",
+     "name": "Alfajores (Latin American Sandwich Cookies)"
+    },
+    {
+     "id": 818,
+     "type": "Ingredient",
+     "name": "Eggs"
+    },
+    {
+     "id": 3497,
+     "type": "Ingredient",
+     "name": "vanilla"
+    },
+    {
+     "id": 15443,
+     "type": "Ingredient",
+     "name": "lemon rind"
+    },
+    {
+     "id": 447,
+     "type": "Ingredient",
+     "name": "baking powder"
+    },
+    {
+     "id": 123,
+     "type": "Ingredient",
+     "name": "salt"
+    },
+    {
+     "id": 14394,
+     "type": "Technique",
+     "name": "Cookie"
+    },
+    {
+     "id": 8095,
+     "type": "Ingredient",
+     "name": "Cookie"
+    },
+    {
+     "id": 97,
+     "type": "Equipment",
+     "name": "Cup"
+    },
+    {
+     "id": 33334,
+     "type": "Equipment",
+     "name": "Milliliter"
+    },
+    {
+     "id": 33335,
+     "type": "Ingredient",
+     "name": "Milliliter"
+    },
+    {
+     "id": 4212,
+     "type": "Equipment",
+     "name": "teaspoon"
+    }
+   ],
+   "edges": [
+    {
+     "type": "USES",
+     "from": 4001,
+     "to": 4022,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 4001,
+     "to": 403,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 4001,
+     "to": 1234,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 4001,
+     "to": 2708,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 4001,
+     "to": 2243,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 4001,
+     "to": 100,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 4001,
+     "to": 3035,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 4001,
+     "to": 4041,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 4001,
+     "to": 4043,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 19088,
+     "to": 4022,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 19088,
+     "to": 403,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 19088,
+     "to": 1234,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 19088,
+     "to": 818,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 19088,
+     "to": 2708,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 19088,
+     "to": 3497,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 19088,
+     "to": 15443,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 19088,
+     "to": 3035,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 19088,
+     "to": 100,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 19088,
+     "to": 447,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 19088,
+     "to": 123,
+     "source": 2
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 19088,
+     "to": 14394,
+     "source": 4
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 19088,
+     "to": 8095,
+     "source": 4
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 19088,
+     "to": 4022,
+     "source": 4
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 19088,
+     "to": 97,
+     "source": 4
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 19088,
+     "to": 33334,
+     "source": 4
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 19088,
+     "to": 33335,
+     "source": 4
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 19088,
+     "to": 403,
+     "source": 4
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 19088,
+     "to": 1234,
+     "source": 4
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 19088,
+     "to": 818,
+     "source": 4
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 19088,
+     "to": 4212,
+     "source": 4
+    }
+   ]
+  },
+  "seconds": 6.5,
+  "reason": "The answer correctly gives the Wikibooks spoonful shaping and TheMealDB rolled-and-cut shaping, but it contradicts the reference on which method has fewer steps (it says TheMealDB, while the reference says Wikibooks is simpler), and it also wrongly says the Wikibooks sources do not describe shaping before saying it is dropped by spoonfuls.",
+  "verdict": "wrong"
+ },
+ {
+  "id": 15,
+  "category": "multi_source",
+  "question": "Besides the banana, what goes into the batter of Life & Lemons' \"Easy Pantry Staple Banana Pancakes\" and TheMealDB's \"Banana Pancakes\", and what is each fried in?",
+  "expected": "Life & Lemons: oats, dairy-free milk, maple syrup, chia seeds, baking powder and cinnamon, fried in coconut oil; TheMealDB: eggs, baking powder and vanilla, with the pan brushed with oil.",
+  "source_urls": [
+   "https://life-and-lemons.com/easy-pantry-staple-banana-pancakes/",
+   "http://spa:8080/spa/recipe/52855"
+  ],
+  "answer": "Besides the banana, the batter of Easy Pantry Staple Banana Pancakes contains oats, dairy-free milk, maple syrup, chia seeds, baking powder and cinnamon. [1][2][3][4][5][6] Easy Pantry Staple Banana Pancakes are fried in coconut oil. [7] Besides the banana, the batter of Banana Pancakes contains eggs, baking powder and vanilla. [8][9] Banana Pancakes are fried in oil. [10][11]",
+  "refused": false,
+  "citations": [
+   {
+    "n": 1,
+    "url": "https://life-and-lemons.com/easy-pantry-staple-banana-pancakes/",
+    "page_id": 689,
+    "heading_path": "Easy Pantry Staple Banana Pancakes > Ingredients",
+    "quote": "1 cup (108 gr.) oats"
+   },
+   {
+    "n": 2,
+    "url": "https://life-and-lemons.com/easy-pantry-staple-banana-pancakes/",
+    "page_id": 689,
+    "heading_path": "Easy Pantry Staple Banana Pancakes > Ingredients",
+    "quote": "1 cup (240 ml.) dairy-free milk"
+   },
+   {
+    "n": 3,
+    "url": "https://life-and-lemons.com/easy-pantry-staple-banana-pancakes/",
+    "page_id": 689,
+    "heading_path": "Easy Pantry Staple Banana Pancakes > Ingredients",
+    "quote": "2 tbsp maple syrup"
+   },
+   {
+    "n": 4,
+    "url": "https://life-and-lemons.com/easy-pantry-staple-banana-pancakes/",
+    "page_id": 689,
+    "heading_path": "Easy Pantry Staple Banana Pancakes > Ingredients",
+    "quote": "1.5 tbsp chia seeds"
+   },
+   {
+    "n": 5,
+    "url": "https://life-and-lemons.com/easy-pantry-staple-banana-pancakes/",
+    "page_id": 689,
+    "heading_path": "Easy Pantry Staple Banana Pancakes > Ingredients",
+    "quote": "½ tsp baking powder"
+   },
+   {
+    "n": 6,
+    "url": "https://life-and-lemons.com/easy-pantry-staple-banana-pancakes/",
+    "page_id": 689,
+    "heading_path": "Easy Pantry Staple Banana Pancakes > Ingredients",
+    "quote": "½ tsp cinnamon"
+   },
+   {
+    "n": 7,
+    "url": "https://life-and-lemons.com/easy-pantry-staple-banana-pancakes/",
+    "page_id": 689,
+    "heading_path": "Easy Pantry Staple Banana Pancakes > Ingredients",
+    "quote": "Coconut oil for frying"
+   },
+   {
+    "n": 8,
+    "url": "http://spa:8080/spa/recipe/52855",
+    "page_id": 215,
+    "heading_path": "Banana Pancakes > Method",
+    "quote": "Stir in the eggs, baking powder and vanilla"
+   },
+   {
+    "n": 9,
+    "url": "http://spa:8080/spa/recipe/52855",
+    "page_id": 215,
+    "heading_path": "Banana Pancakes > Ingredients",
+    "quote": "2 medium Eggs"
+   },
+   {
+    "n": 10,
+    "url": "http://spa:8080/spa/recipe/52855",
+    "page_id": 215,
+    "heading_path": "Banana Pancakes > Method",
+    "quote": "brush with half the oil"
+   },
+   {
+    "n": 11,
+    "url": "http://spa:8080/spa/recipe/52855",
+    "page_id": 215,
+    "heading_path": "Banana Pancakes > Ingredients",
+    "quote": "1 tsp Oil"
+   }
+  ],
+  "retrieved_urls": [
+   "https://life-and-lemons.com/easy-pantry-staple-banana-pancakes/",
+   "http://spa:8080/spa/recipe/52855",
+   "https://life-and-lemons.com/fluffy-lemon-buttermilk-pancakes/",
+   "https://life-and-lemons.com/chocolate-banana-pancakes/",
+   "https://life-and-lemons.com/carrot-cake-pancakes-with-vanilla-frosting/"
+  ],
+  "subgraph": {
+   "nodes": [
+    {
+     "id": 27586,
+     "type": "Recipe",
+     "name": "Banana Pancakes"
+    },
+    {
+     "id": 3587,
+     "type": "Ingredient",
+     "name": "banana"
+    },
+    {
+     "id": 818,
+     "type": "Ingredient",
+     "name": "Eggs"
+    },
+    {
+     "id": 447,
+     "type": "Ingredient",
+     "name": "baking powder"
+    },
+    {
+     "id": 3497,
+     "type": "Ingredient",
+     "name": "vanilla"
+    },
+    {
+     "id": 798,
+     "type": "Ingredient",
+     "name": "Oil"
+    },
+    {
+     "id": 1911,
+     "type": "Ingredient",
+     "name": "Batter"
+    },
+    {
+     "id": 10728,
+     "type": "Ingredient",
+     "name": "pecans"
+    },
+    {
+     "id": 4584,
+     "type": "Ingredient",
+     "name": "raspberries"
+    },
+    {
+     "id": 2107,
+     "type": "Equipment",
+     "name": "non-stick frying pan"
+    },
+    {
+     "id": 27622,
+     "type": "Equipment",
+     "name": "pancake pan"
+    },
+    {
+     "id": 7349,
+     "type": "Recipe",
+     "name": "Easy Pantry Staple Banana Pancakes"
+    },
+    {
+     "id": 445,
+     "type": "Ingredient",
+     "name": "oats"
+    },
+    {
+     "id": 10576,
+     "type": "Ingredient",
+     "name": "dairy-free milk"
+    },
+    {
+     "id": 461,
+     "type": "Ingredient",
+     "name": "maple syrup"
+    },
+    {
+     "id": 419,
+     "type": "Ingredient",
+     "name": "Chia Seeds"
+    },
+    {
+     "id": 421,
+     "type": "Ingredient",
+     "name": "Cinnamon"
+    },
+    {
+     "id": 766,
+     "type": "Ingredient",
+     "name": "coconut oil"
+    },
+    {
+     "id": 7343,
+     "type": "Recipe",
+     "name": "Chocolate Banana Pancakes"
+    },
+    {
+     "id": 7347,
+     "type": "Recipe",
+     "name": "Blueberry Ricotta Pancakes"
+    },
+    {
+     "id": 18547,
+     "type": "Recipe",
+     "name": "Rustic Mushroom Bruschetta"
+    },
+    {
+     "id": 8356,
+     "type": "Ingredient",
+     "name": "Vanilla Extract"
+    },
+    {
+     "id": 27599,
+     "type": "Ingredient",
+     "name": "Pecan Nuts"
+    },
+    {
+     "id": 7315,
+     "type": "Recipe",
+     "name": "Carrot Cake Pancakes with Vanilla Frosting"
+    },
+    {
+     "id": 7345,
+     "type": "Recipe",
+     "name": "Fluffy Lemon Buttermilk Pancakes"
+    }
+   ],
+   "edges": [
+    {
+     "type": "USES",
+     "from": 27586,
+     "to": 3587,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 27586,
+     "to": 818,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 27586,
+     "to": 447,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 27586,
+     "to": 3497,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 27586,
+     "to": 798,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 27586,
+     "to": 1911,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 27586,
+     "to": 10728,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 27586,
+     "to": 4584,
+     "source": 2
+    },
+    {
+     "type": "USES_EQUIPMENT",
+     "from": 27586,
+     "to": 2107,
+     "source": 2
+    },
+    {
+     "type": "USES_EQUIPMENT",
+     "from": 27586,
+     "to": 27622,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 7349,
+     "to": 3587,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 7349,
+     "to": 445,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 7349,
+     "to": 10576,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 7349,
+     "to": 461,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 7349,
+     "to": 419,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 7349,
+     "to": 447,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 7349,
+     "to": 421,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 7349,
+     "to": 766,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 7349,
+     "to": 7343,
+     "source": 4
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 7349,
+     "to": 7347,
+     "source": 4
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 7349,
+     "to": 18547,
+     "source": 4
+    },
+    {
+     "type": "USES",
+     "from": 27586,
+     "to": 3587,
+     "source": 5
+    },
+    {
+     "type": "USES",
+     "from": 27586,
+     "to": 818,
+     "source": 5
+    },
+    {
+     "type": "USES",
+     "from": 27586,
+     "to": 447,
+     "source": 5
+    },
+    {
+     "type": "USES",
+     "from": 27586,
+     "to": 8356,
+     "source": 5
+    },
+    {
+     "type": "USES",
+     "from": 27586,
+     "to": 798,
+     "source": 5
+    },
+    {
+     "type": "USES",
+     "from": 27586,
+     "to": 27599,
+     "source": 5
+    },
+    {
+     "type": "USES",
+     "from": 27586,
+     "to": 4584,
+     "source": 5
+    },
+    {
+     "type": "HAS_COMPONENT",
+     "from": 7315,
+     "to": 7343,
+     "source": 8
+    },
+    {
+     "type": "HAS_COMPONENT",
+     "from": 7315,
+     "to": 7345,
+     "source": 8
+    }
+   ]
+  },
+  "seconds": 7.3,
+  "reason": "The answer lists all Life & Lemons batter ingredients and its coconut oil frying medium, and lists TheMealDB's eggs, baking powder and vanilla with frying in oil, which matches the reference's 'pan brushed with oil' in substance, so all key facts are present and none contradicted.",
+  "verdict": "correct"
+ },
+ {
+  "id": 16,
+  "category": "multi_source",
+  "question": "What creamy base does the Life & Lemons artichoke dip use, and what does the Wikibooks \"Artichoke Dip with Parmesan\" use?",
+  "expected": "Life & Lemons: a ripe avocado, blended with the jarred artichokes; Wikibooks: mayonnaise, with Parmesan or Romano cheese.",
+  "source_urls": [
+   "https://life-and-lemons.com/delicious-artichoke-dip/",
+   "https://en.wikibooks.org/wiki/Cookbook:Artichoke_Dip_with_Parmesan"
+  ],
+  "answer": "The Wikibooks \"Artichoke Dip with Parmesan\" uses a mayonnaise base. [1][2]",
+  "refused": false,
+  "citations": [
+   {
+    "n": 1,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Artichoke_Dip_with_Parmesan",
+    "page_id": 531,
+    "heading_path": "Artichoke Dip with Parmesan",
+    "quote": "a mayonnaise base"
+   },
+   {
+    "n": 2,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Artichoke_Dip_with_Parmesan",
+    "page_id": 531,
+    "heading_path": "Artichoke Dip with Parmesan > Ingredients",
+    "quote": "Mayonnaise"
+   }
+  ],
+  "retrieved_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Artichoke_Dip_with_Parmesan",
+   "https://life-and-lemons.com/delicious-artichoke-dip/",
+   "https://en.wikibooks.org/wiki/Cookbook:Artichoke",
+   "https://en.wikibooks.org/wiki/Cookbook:Sour_Cream",
+   "https://life-and-lemons.com/vegan-spinach-artichoke-dip-2/"
+  ],
+  "subgraph": {
+   "nodes": [
+    {
+     "id": 13739,
+     "type": "Ingredient",
+     "name": "soft tofu"
+    },
+    {
+     "id": 111,
+     "type": "Ingredient",
+     "name": "mayonnaise"
+    },
+    {
+     "id": 13718,
+     "type": "Recipe",
+     "name": "Artichoke Dip with Parmesan"
+    },
+    {
+     "id": 123,
+     "type": "Ingredient",
+     "name": "salt"
+    },
+    {
+     "id": 125,
+     "type": "Ingredient",
+     "name": "pepper"
+    },
+    {
+     "id": 11847,
+     "type": "Ingredient",
+     "name": "Scallions"
+    },
+    {
+     "id": 5593,
+     "type": "Ingredient",
+     "name": "dill weed"
+    },
+    {
+     "id": 1921,
+     "type": "Ingredient",
+     "name": "olives"
+    },
+    {
+     "id": 197,
+     "type": "Ingredient",
+     "name": "tomatoes"
+    },
+    {
+     "id": 4409,
+     "type": "Ingredient",
+     "name": "spinach"
+    },
+    {
+     "id": 11298,
+     "type": "Ingredient",
+     "name": "sour cream"
+    },
+    {
+     "id": 7154,
+     "type": "Ingredient",
+     "name": "cream cheese"
+    },
+    {
+     "id": 222,
+     "type": "Ingredient",
+     "name": "garlic"
+    },
+    {
+     "id": 13762,
+     "type": "Ingredient",
+     "name": "green chilis"
+    },
+    {
+     "id": 13764,
+     "type": "Ingredient",
+     "name": "Dijon Mustard"
+    },
+    {
+     "id": 13720,
+     "type": "Ingredient",
+     "name": "artichoke hearts"
+    },
+    {
+     "id": 369,
+     "type": "Ingredient",
+     "name": "Parmesan cheese"
+    },
+    {
+     "id": 15958,
+     "type": "Ingredient",
+     "name": "Artichokes"
+    },
+    {
+     "id": 13641,
+     "type": "Equipment",
+     "name": "Knife Skills"
+    },
+    {
+     "id": 13642,
+     "type": "Technique",
+     "name": "Knife Skills"
+    },
+    {
+     "id": 39897,
+     "type": "Ingredient",
+     "name": "Pecorino Romano Cheese"
+    },
+    {
+     "id": 3823,
+     "type": "Technique",
+     "name": "broiling"
+    },
+    {
+     "id": 1554,
+     "type": "Ingredient",
+     "name": "tofu"
+    },
+    {
+     "id": 8403,
+     "type": "Ingredient",
+     "name": "Green onion"
+    },
+    {
+     "id": 5589,
+     "type": "Ingredient",
+     "name": "Dill"
+    }
+   ],
+   "edges": [
+    {
+     "type": "SUBSTITUTE_FOR",
+     "from": 13739,
+     "to": 111,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 13718,
+     "to": 123,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 13718,
+     "to": 125,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 13718,
+     "to": 11847,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 13718,
+     "to": 5593,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 13718,
+     "to": 1921,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 13718,
+     "to": 197,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 13718,
+     "to": 4409,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 13718,
+     "to": 11298,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 13718,
+     "to": 7154,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 13718,
+     "to": 222,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 13718,
+     "to": 13762,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 13718,
+     "to": 13764,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 13718,
+     "to": 13720,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 13718,
+     "to": 111,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 13718,
+     "to": 369,
+     "source": 2
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 13718,
+     "to": 15958,
+     "source": 2
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 13718,
+     "to": 13641,
+     "source": 2
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 13718,
+     "to": 13642,
+     "source": 2
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 13718,
+     "to": 111,
+     "source": 2
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 13718,
+     "to": 369,
+     "source": 2
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 13718,
+     "to": 39897,
+     "source": 2
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 13718,
+     "to": 3823,
+     "source": 2
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 13718,
+     "to": 1554,
+     "source": 2
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 13718,
+     "to": 123,
+     "source": 2
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 13718,
+     "to": 125,
+     "source": 2
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 13718,
+     "to": 8403,
+     "source": 2
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 13718,
+     "to": 5589,
+     "source": 2
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 13718,
+     "to": 1921,
+     "source": 2
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 13718,
+     "to": 197,
+     "source": 2
+    }
+   ]
+  },
+  "seconds": 3.4,
+  "reason": "The answer correctly gives mayonnaise for the Wikibooks recipe but omits the Life & Lemons avocado base entirely, so it misses one of the two key facts asked for.",
+  "verdict": "partial"
+ },
+ {
+  "id": 17,
+  "category": "multi_hop",
+  "question": "The Wikibooks Ager Soup recipe adds 2 teaspoons of \"nune\". What is nune made from, and what can you use if you can't get it?",
+  "expected": "Nune links to the Iru page. Iru is a fermented seasoning made from African locust beans: boiled, pounded, fermented in a calabash for a couple of days, then salted and dried. Substitutes are similar fermented oilseed products, ogiri or ugba. Dehydrated stock adds savoury flavour but can't properly replace it.",
+  "source_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Ager_Soup",
+   "https://en.wikibooks.org/wiki/Cookbook:Iru"
+  ],
+  "answer": "Nune is locust bean cake. [1]",
+  "refused": false,
+  "citations": [
+   {
+    "n": 1,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Ager_Soup",
+    "page_id": 376,
+    "heading_path": "Ager Soup > Ingredients",
+    "quote": "2 teaspoons nune (locust bean cake)"
+   }
+  ],
+  "retrieved_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Ager_Soup",
+   "https://en.wikibooks.org/wiki/Cookbook:Iru",
+   "https://en.wikibooks.org/wiki/Cookbook:Dehydrated_Broth",
+   "https://en.wikibooks.org/wiki/Cookbook:Atyever_Soup",
+   "https://en.wikibooks.org/wiki/Cookbook:Broth_and_Stock"
+  ],
+  "subgraph": {
+   "nodes": [
+    {
+     "id": 36778,
+     "type": "Recipe",
+     "name": "Ager Soup"
+    },
+    {
+     "id": 36783,
+     "type": "Ingredient",
+     "name": "ager leaves"
+    },
+    {
+     "id": 2877,
+     "type": "Ingredient",
+     "name": "Palm oil"
+    },
+    {
+     "id": 1088,
+     "type": "Ingredient",
+     "name": "Beef"
+    },
+    {
+     "id": 23280,
+     "type": "Ingredient",
+     "name": "smoke-dried catfish"
+    },
+    {
+     "id": 36791,
+     "type": "Ingredient",
+     "name": "nune"
+    },
+    {
+     "id": 23284,
+     "type": "Ingredient",
+     "name": "maggi cubes"
+    },
+    {
+     "id": 161,
+     "type": "Ingredient",
+     "name": "bell peppers"
+    },
+    {
+     "id": 197,
+     "type": "Ingredient",
+     "name": "tomatoes"
+    },
+    {
+     "id": 123,
+     "type": "Ingredient",
+     "name": "salt"
+    },
+    {
+     "id": 36802,
+     "type": "Ingredient",
+     "name": "ager stalk"
+    },
+    {
+     "id": 28,
+     "type": "Ingredient",
+     "name": "water"
+    },
+    {
+     "id": 36808,
+     "type": "Ingredient",
+     "name": "blended pepper"
+    },
+    {
+     "id": 36810,
+     "type": "Ingredient",
+     "name": "blended tomato"
+    },
+    {
+     "id": 4320,
+     "type": "Ingredient",
+     "name": "Fish"
+    },
+    {
+     "id": 22848,
+     "type": "Ingredient",
+     "name": "Swallow"
+    },
+    {
+     "id": 75,
+     "type": "Cuisine",
+     "name": "Nigerian"
+    },
+    {
+     "id": 16100,
+     "type": "Ingredient",
+     "name": "Soup"
+    },
+    {
+     "id": 17471,
+     "type": "Ingredient",
+     "name": "Okoho"
+    },
+    {
+     "id": 13138,
+     "type": "Equipment",
+     "name": "Tablespoon"
+    },
+    {
+     "id": 862,
+     "type": "Ingredient",
+     "name": "Kilogram"
+    },
+    {
+     "id": 4895,
+     "type": "Technique",
+     "name": "Dryfish"
+    },
+    {
+     "id": 4795,
+     "type": "Ingredient",
+     "name": "dryfish"
+    },
+    {
+     "id": 4212,
+     "type": "Equipment",
+     "name": "teaspoon"
+    }
+   ],
+   "edges": [
+    {
+     "type": "USES",
+     "from": 36778,
+     "to": 36783,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 36778,
+     "to": 2877,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 36778,
+     "to": 1088,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 36778,
+     "to": 23280,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 36778,
+     "to": 36791,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 36778,
+     "to": 23284,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 36778,
+     "to": 161,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 36778,
+     "to": 197,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 36778,
+     "to": 123,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 36778,
+     "to": 36802,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 36778,
+     "to": 28,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 36778,
+     "to": 2877,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 36778,
+     "to": 36808,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 36778,
+     "to": 36810,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 36778,
+     "to": 1088,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 36778,
+     "to": 4320,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 36778,
+     "to": 36791,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 36778,
+     "to": 23284,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 36778,
+     "to": 123,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 36778,
+     "to": 22848,
+     "source": 2
+    },
+    {
+     "type": "FROM_CUISINE",
+     "from": 36778,
+     "to": 75,
+     "source": 4
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 36778,
+     "to": 16100,
+     "source": 4
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 36778,
+     "to": 17471,
+     "source": 4
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 36778,
+     "to": 13138,
+     "source": 4
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 36778,
+     "to": 2877,
+     "source": 4
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 36778,
+     "to": 862,
+     "source": 4
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 36778,
+     "to": 1088,
+     "source": 4
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 36778,
+     "to": 4895,
+     "source": 4
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 36778,
+     "to": 4795,
+     "source": 4
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 36778,
+     "to": 4212,
+     "source": 4
+    }
+   ]
+  },
+  "seconds": 3.6,
+  "reason": "The answer identifies nune as locust bean cake, which roughly matches the reference's African locust beans origin, but it omits the substitutes (ogiri, ugba, similar fermented oilseed products) and the dehydrated stock note, and does not mention the fermented, salted, dried preparation, so it covers only part of the question.",
+  "verdict": "partial"
+ },
+ {
+  "id": 18,
+  "category": "multi_hop",
+  "question": "Life & Lemons' Savory Breakfast Bowls are topped with a homemade green sauce that has its own recipe on the site. Which seeds is it made from, and how much; how long does it take to make; and how many servings does a batch make?",
+  "expected": "The sauce is the Five Minute Vegan Pepita Cilantro Pesto: ½ cup (about 70 g) pepita seeds, blended with cilantro, nutritional yeast, garlic and olive oil. It takes 5 minutes and makes 8 servings.",
+  "source_urls": [
+   "https://life-and-lemons.com/savory-breakfast-bowl/",
+   "https://life-and-lemons.com/five-minute-vegan-pepita-cilantro-pesto-2/"
+  ],
+  "answer": "The Five Minute Vegan Pepita Cilantro Pesto is made from pepita seeds, 1/2 cup (ca. 70 gr.). [1]",
+  "refused": false,
+  "citations": [
+   {
+    "n": 1,
+    "url": "https://life-and-lemons.com/five-minute-vegan-pepita-cilantro-pesto-2/",
+    "page_id": 449,
+    "heading_path": "Five Minute Vegan Pepita Cilantro Pesto > Ingredients",
+    "quote": "1/2 cup (ca. 70 gr.) pepita seeds"
+   }
+  ],
+  "retrieved_urls": [
+   "https://life-and-lemons.com/savory-breakfast-bowl/",
+   "https://life-and-lemons.com/five-minute-vegan-pepita-cilantro-pesto-2/",
+   "https://life-and-lemons.com/easy-green-shakshuka-with-pesto/",
+   "https://life-and-lemons.com/winter-veggie-buddha-bowl-5/",
+   "https://life-and-lemons.com/spicy-breakfast-bowl/"
+  ],
+  "subgraph": {
+   "nodes": [
+    {
+     "id": 13980,
+     "type": "Ingredient",
+     "name": "vegan feta"
+    },
+    {
+     "id": 1201,
+     "type": "Ingredient",
+     "name": "Feta Cheese"
+    },
+    {
+     "id": 9982,
+     "type": "Ingredient",
+     "name": "lentils"
+    },
+    {
+     "id": 2357,
+     "type": "Ingredient",
+     "name": "chickpeas"
+    },
+    {
+     "id": 4932,
+     "type": "Ingredient",
+     "name": "black beans"
+    },
+    {
+     "id": 24174,
+     "type": "Ingredient",
+     "name": "fried tofu"
+    },
+    {
+     "id": 6877,
+     "type": "Ingredient",
+     "name": "tempeh"
+    },
+    {
+     "id": 24151,
+     "type": "Recipe",
+     "name": "Savory Breakfast Bowls"
+    },
+    {
+     "id": 14985,
+     "type": "Recipe",
+     "name": "Five Minute Vegan Pepita Cilantro Pesto"
+    },
+    {
+     "id": 8121,
+     "type": "Ingredient",
+     "name": "sweet potatoes"
+    },
+    {
+     "id": 14195,
+     "type": "Ingredient",
+     "name": "asparagus"
+    },
+    {
+     "id": 818,
+     "type": "Ingredient",
+     "name": "Eggs"
+    },
+    {
+     "id": 2359,
+     "type": "Ingredient",
+     "name": "red onion"
+    },
+    {
+     "id": 518,
+     "type": "Ingredient",
+     "name": "mushrooms"
+    },
+    {
+     "id": 262,
+     "type": "Ingredient",
+     "name": "olive oil"
+    },
+    {
+     "id": 1649,
+     "type": "Ingredient",
+     "name": "Cherry Tomatoes"
+    },
+    {
+     "id": 798,
+     "type": "Ingredient",
+     "name": "Oil"
+    },
+    {
+     "id": 123,
+     "type": "Ingredient",
+     "name": "salt"
+    },
+    {
+     "id": 125,
+     "type": "Ingredient",
+     "name": "pepper"
+    },
+    {
+     "id": 1568,
+     "type": "Ingredient",
+     "name": "chili flakes"
+    },
+    {
+     "id": 36870,
+     "type": "Recipe",
+     "name": "Garlicky Smashed White Beans on Toast"
+    },
+    {
+     "id": 26593,
+     "type": "Recipe",
+     "name": "Garam Masala Omelette"
+    },
+    {
+     "id": 15008,
+     "type": "Recipe",
+     "name": "Easy Green Shakshuka with Pesto"
+    },
+    {
+     "id": 9698,
+     "type": "Recipe",
+     "name": "Gluten-free Vegetable Frittata"
+    }
+   ],
+   "edges": [
+    {
+     "type": "SUBSTITUTE_FOR",
+     "from": 13980,
+     "to": 1201,
+     "source": 1
+    },
+    {
+     "type": "SUBSTITUTE_FOR",
+     "from": 9982,
+     "to": 2357,
+     "source": 1
+    },
+    {
+     "type": "SUBSTITUTE_FOR",
+     "from": 9982,
+     "to": 4932,
+     "source": 1
+    },
+    {
+     "type": "SUBSTITUTE_FOR",
+     "from": 24174,
+     "to": 1201,
+     "source": 1
+    },
+    {
+     "type": "SUBSTITUTE_FOR",
+     "from": 6877,
+     "to": 1201,
+     "source": 1
+    },
+    {
+     "type": "HAS_COMPONENT",
+     "from": 24151,
+     "to": 14985,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 24151,
+     "to": 9982,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 24151,
+     "to": 8121,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 24151,
+     "to": 14195,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 24151,
+     "to": 1201,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 24151,
+     "to": 818,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 24151,
+     "to": 2359,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 24151,
+     "to": 518,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 24151,
+     "to": 262,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 24151,
+     "to": 1649,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 24151,
+     "to": 8121,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 24151,
+     "to": 798,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 24151,
+     "to": 2359,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 24151,
+     "to": 518,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 24151,
+     "to": 9982,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 24151,
+     "to": 14195,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 24151,
+     "to": 1649,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 24151,
+     "to": 123,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 24151,
+     "to": 125,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 24151,
+     "to": 1568,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 24151,
+     "to": 14985,
+     "source": 4
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 24151,
+     "to": 36870,
+     "source": 4
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 24151,
+     "to": 26593,
+     "source": 4
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 24151,
+     "to": 15008,
+     "source": 4
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 24151,
+     "to": 9698,
+     "source": 4
+    }
+   ]
+  },
+  "seconds": 3.6,
+  "reason": "The answer correctly identifies the seeds (pepitas) and amount (1/2 cup, about 70 g), but omits the prep time of 5 minutes and the 8-serving yield, which are key facts the question asked for.",
+  "verdict": "partial"
+ },
+ {
+  "id": 19,
+  "category": "multi_hop",
+  "question": "The Wikibooks Acid Drops recipe cooks its syrup to a named sugar stage. Roughly what is the sugar concentration at that stage, and which other sweets are made at it?",
+  "expected": "Acid Drops cooks the syrup to the hard crack stage (310°F). The Cooking Sugar page gives that stage as 300–310°F, about 99% sugar, used for toffee and hard candy.",
+  "source_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Acid_Drops",
+   "https://en.wikibooks.org/wiki/Cookbook:Cooking_Sugar"
+  ],
+  "answer": "The hard crack stage has a sugar concentration of approximately 99%. [1] Toffee and hard candy are the other sweets made at the hard crack stage. [2] The Acid Drops recipe cooks its syrup until it reaches 310°F (155°C/hard crack stage). [3]",
+  "refused": false,
+  "citations": [
+   {
+    "n": 1,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Cooking_Sugar",
+    "page_id": 1320,
+    "heading_path": "Cooking Sugar > Stages of Cooked Sugar",
+    "quote": "Sugar concentration: approximately 99%"
+   },
+   {
+    "n": 2,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Cooking_Sugar",
+    "page_id": 1320,
+    "heading_path": "Cooking Sugar > Stages of Cooked Sugar",
+    "quote": "Uses: Toffee and Hard Candy."
+   },
+   {
+    "n": 3,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Acid_Drops",
+    "page_id": 352,
+    "heading_path": "Acid Drops > Procedure",
+    "quote": "Stir gently until syrup reaches 310°F (155°C/hard crack stage)"
+   }
+  ],
+  "retrieved_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Acid_Drops",
+   "https://en.wikibooks.org/wiki/Cookbook:Cooking_Sugar",
+   "https://en.wikibooks.org/wiki/Cookbook:Syrup",
+   "https://en.wikibooks.org/wiki/Cookbook:Sugar",
+   "https://en.wikibooks.org/wiki/Cookbook:Simple_Syrup"
+  ],
+  "subgraph": {
+   "nodes": [
+    {
+     "id": 25008,
+     "type": "Recipe",
+     "name": "Acid Drops"
+    },
+    {
+     "id": 6673,
+     "type": "Ingredient",
+     "name": "citric acid"
+    },
+    {
+     "id": 2129,
+     "type": "Ingredient",
+     "name": "powdered sugar"
+    },
+    {
+     "id": 1234,
+     "type": "Ingredient",
+     "name": "Sugar"
+    },
+    {
+     "id": 28,
+     "type": "Ingredient",
+     "name": "water"
+    },
+    {
+     "id": 2002,
+     "type": "Ingredient",
+     "name": "Cream of Tartar"
+    },
+    {
+     "id": 25036,
+     "type": "Technique",
+     "name": "hard crack stage"
+    },
+    {
+     "id": 6860,
+     "type": "Ingredient",
+     "name": "tartaric acid"
+    },
+    {
+     "id": 97,
+     "type": "Equipment",
+     "name": "Cup"
+    },
+    {
+     "id": 33334,
+     "type": "Equipment",
+     "name": "Milliliter"
+    },
+    {
+     "id": 33335,
+     "type": "Ingredient",
+     "name": "Milliliter"
+    },
+    {
+     "id": 4212,
+     "type": "Equipment",
+     "name": "teaspoon"
+    },
+    {
+     "id": 13138,
+     "type": "Equipment",
+     "name": "Tablespoon"
+    },
+    {
+     "id": 24634,
+     "type": "Technique",
+     "name": "Cooking Sugar"
+    },
+    {
+     "id": 24638,
+     "type": "Ingredient",
+     "name": "Cooking Sugar"
+    },
+    {
+     "id": 753,
+     "type": "Equipment",
+     "name": "Spatula"
+    },
+    {
+     "id": 38953,
+     "type": "Equipment",
+     "name": "Sifter"
+    },
+    {
+     "id": 3007,
+     "type": "Ingredient",
+     "name": "white granulated sugar"
+    },
+    {
+     "id": 8034,
+     "type": "Ingredient",
+     "name": "Agave syrup"
+    },
+    {
+     "id": 8017,
+     "type": "Ingredient",
+     "name": "syrup"
+    },
+    {
+     "id": 8042,
+     "type": "Ingredient",
+     "name": "Cider syrup"
+    },
+    {
+     "id": 461,
+     "type": "Ingredient",
+     "name": "maple syrup"
+    },
+    {
+     "id": 31136,
+     "type": "Recipe",
+     "name": "Simple Syrup"
+    }
+   ],
+   "edges": [
+    {
+     "type": "USES",
+     "from": 25008,
+     "to": 6673,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 25008,
+     "to": 2129,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 25008,
+     "to": 1234,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 25008,
+     "to": 28,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 25008,
+     "to": 2002,
+     "source": 1
+    },
+    {
+     "type": "USES_TECHNIQUE",
+     "from": 25008,
+     "to": 25036,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 25008,
+     "to": 6860,
+     "source": 2
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 25008,
+     "to": 97,
+     "source": 2
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 25008,
+     "to": 33334,
+     "source": 2
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 25008,
+     "to": 33335,
+     "source": 2
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 25008,
+     "to": 1234,
+     "source": 2
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 25008,
+     "to": 28,
+     "source": 2
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 25008,
+     "to": 4212,
+     "source": 2
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 25008,
+     "to": 2002,
+     "source": 2
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 25008,
+     "to": 13138,
+     "source": 2
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 25008,
+     "to": 6673,
+     "source": 2
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 25008,
+     "to": 24634,
+     "source": 2
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 25008,
+     "to": 24638,
+     "source": 2
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 25008,
+     "to": 753,
+     "source": 2
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 25008,
+     "to": 38953,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 25008,
+     "to": 3007,
+     "source": 4
+    },
+    {
+     "type": "USES",
+     "from": 25008,
+     "to": 28,
+     "source": 4
+    },
+    {
+     "type": "USES",
+     "from": 25008,
+     "to": 2002,
+     "source": 4
+    },
+    {
+     "type": "USES",
+     "from": 25008,
+     "to": 6673,
+     "source": 4
+    },
+    {
+     "type": "VARIETY_OF",
+     "from": 8034,
+     "to": 8017,
+     "source": 6
+    },
+    {
+     "type": "VARIETY_OF",
+     "from": 8042,
+     "to": 8017,
+     "source": 6
+    },
+    {
+     "type": "VARIETY_OF",
+     "from": 461,
+     "to": 8017,
+     "source": 6
+    },
+    {
+     "type": "USES",
+     "from": 31136,
+     "to": 1234,
+     "source": 8
+    }
+   ]
+  },
+  "seconds": 4.3,
+  "reason": "The answer gives the hard crack stage, the roughly 99% sugar concentration, 310°F, and toffee and hard candy as the other sweets, matching the reference's key facts without contradiction; it omits the 300–310°F range but that is a minor detail.",
+  "verdict": "correct"
+ },
+ {
+  "id": 20,
+  "category": "multi_hop",
+  "question": "The Wikibooks Atomic Fudge Cake melts its chocolate in a particular piece of equipment. What's the highest temperature that equipment lets the chocolate reach, and why?",
+  "expected": "It's a double boiler. A double boiler is a double-walled pot with water between the walls, which limits the maximum temperature to the boiling point of water: about 200–212°F (93–100°C). Melting chocolate is its most common use.",
+  "source_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Atomic_Fudge_Cake",
+   "https://en.wikibooks.org/wiki/Cookbook:Double_Boiler"
+  ],
+  "answer": "The Atomic Fudge Cake melts its chocolate in a double boiler, which lets the chocolate reach at most the boiling point of water, about 200 °F to 212 °F (93°C to 100 °C). [1][2] The reason is that a double boiler is a double-walled pot with water between the walls, and this construction caps the temperature at the boiling point of water. [3][4]",
+  "refused": false,
+  "citations": [
+   {
+    "n": 1,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Atomic_Fudge_Cake",
+    "page_id": 562,
+    "heading_path": "Atomic Fudge Cake > Procedure",
+    "quote": "Melt the chocolate by placing it in a double boiler."
+   },
+   {
+    "n": 2,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Double_Boiler",
+    "page_id": 1376,
+    "heading_path": "Double Boiler",
+    "quote": "This construction limits the maximum temperature to the boiling point of water, which is generally about 200 °F to 212 °F (93°C to 100 °C)."
+   },
+   {
+    "n": 3,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Double_Boiler",
+    "page_id": 1376,
+    "heading_path": "Double Boiler",
+    "quote": "A double boiler is a double-walled cooking pot with water in between the walls."
+   },
+   {
+    "n": 4,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Double_Boiler",
+    "page_id": 1376,
+    "heading_path": "Double Boiler",
+    "quote": "This construction limits the maximum temperature to the boiling point of water"
+   }
+  ],
+  "retrieved_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Atomic_Fudge_Cake",
+   "https://en.wikibooks.org/wiki/Cookbook:Oven",
+   "https://en.wikibooks.org/wiki/Cookbook:Chocolate",
+   "https://en.wikibooks.org/wiki/Cookbook:Double_Boiler",
+   "https://en.wikibooks.org/wiki/Cookbook:Sugar"
+  ],
+  "subgraph": {
+   "nodes": [
+    {
+     "id": 27181,
+     "type": "Ingredient",
+     "name": "unsweetened chocolate"
+    },
+    {
+     "id": 879,
+     "type": "Ingredient",
+     "name": "dark chocolate"
+    },
+    {
+     "id": 27119,
+     "type": "Recipe",
+     "name": "Atomic Fudge Cake"
+    },
+    {
+     "id": 27744,
+     "type": "Ingredient",
+     "name": "Category:Recipes for cake"
+    },
+    {
+     "id": 97,
+     "type": "Equipment",
+     "name": "Cup"
+    },
+    {
+     "id": 33334,
+     "type": "Equipment",
+     "name": "Milliliter"
+    },
+    {
+     "id": 33335,
+     "type": "Ingredient",
+     "name": "Milliliter"
+    },
+    {
+     "id": 1234,
+     "type": "Ingredient",
+     "name": "Sugar"
+    },
+    {
+     "id": 23529,
+     "type": "Technique",
+     "name": "Flour"
+    },
+    {
+     "id": 100,
+     "type": "Ingredient",
+     "name": "flour"
+    },
+    {
+     "id": 4204,
+     "type": "Ingredient",
+     "name": "chocolate"
+    },
+    {
+     "id": 4212,
+     "type": "Equipment",
+     "name": "teaspoon"
+    },
+    {
+     "id": 2439,
+     "type": "Ingredient",
+     "name": "baking soda"
+    },
+    {
+     "id": 447,
+     "type": "Ingredient",
+     "name": "baking powder"
+    },
+    {
+     "id": 123,
+     "type": "Ingredient",
+     "name": "salt"
+    },
+    {
+     "id": 818,
+     "type": "Ingredient",
+     "name": "Eggs"
+    },
+    {
+     "id": 14089,
+     "type": "Technique",
+     "name": "Milk"
+    },
+    {
+     "id": 434,
+     "type": "Ingredient",
+     "name": "milk"
+    },
+    {
+     "id": 1171,
+     "type": "Ingredient",
+     "name": "vegetable oil"
+    },
+    {
+     "id": 3497,
+     "type": "Ingredient",
+     "name": "vanilla"
+    },
+    {
+     "id": 28,
+     "type": "Ingredient",
+     "name": "water"
+    },
+    {
+     "id": 3022,
+     "type": "Ingredient",
+     "name": "Ounce"
+    },
+    {
+     "id": 24633,
+     "type": "Ingredient",
+     "name": "Gram"
+    },
+    {
+     "id": 382,
+     "type": "Ingredient",
+     "name": "cream"
+    },
+    {
+     "id": 22412,
+     "type": "Equipment",
+     "name": "cake pan"
+    },
+    {
+     "id": 8778,
+     "type": "Technique",
+     "name": "Baking"
+    },
+    {
+     "id": 1995,
+     "type": "Equipment",
+     "name": "oven"
+    },
+    {
+     "id": 22261,
+     "type": "Equipment",
+     "name": "double boiler"
+    },
+    {
+     "id": 421,
+     "type": "Ingredient",
+     "name": "Cinnamon"
+    },
+    {
+     "id": 6438,
+     "type": "Ingredient",
+     "name": "dry ingredients"
+    }
+   ],
+   "edges": [
+    {
+     "type": "SUBSTITUTE_FOR",
+     "from": 27181,
+     "to": 879,
+     "source": 2
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 27119,
+     "to": 27744,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 27119,
+     "to": 97,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 27119,
+     "to": 33334,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 27119,
+     "to": 33335,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 27119,
+     "to": 1234,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 27119,
+     "to": 23529,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 27119,
+     "to": 100,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 27119,
+     "to": 4204,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 27119,
+     "to": 4212,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 27119,
+     "to": 2439,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 27119,
+     "to": 447,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 27119,
+     "to": 123,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 27119,
+     "to": 818,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 27119,
+     "to": 14089,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 27119,
+     "to": 434,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 27119,
+     "to": 1171,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 27119,
+     "to": 3497,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 27119,
+     "to": 28,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 27119,
+     "to": 3022,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 27119,
+     "to": 24633,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 27119,
+     "to": 382,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 27119,
+     "to": 22412,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 27119,
+     "to": 8778,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 27119,
+     "to": 1995,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 27119,
+     "to": 22261,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 27119,
+     "to": 421,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 27119,
+     "to": 6438,
+     "source": 4
+    },
+    {
+     "type": "USES",
+     "from": 27119,
+     "to": 818,
+     "source": 4
+    },
+    {
+     "type": "USES",
+     "from": 27119,
+     "to": 434,
+     "source": 4
+    }
+   ]
+  },
+  "seconds": 4.9,
+  "reason": "The answer identifies the double boiler, gives the boiling-point ceiling of about 200–212°F (93–100°C), and explains the double-walled water-between-walls construction as the reason, matching the reference's key facts without contradiction.",
+  "verdict": "correct"
+ },
+ {
+  "id": 21,
+  "category": "multi_hop",
+  "question": "The Wikibooks Ají de Gallina recipe calls for 3 hot yellow South American chilis. Which chili variety is meant, how hot is it on the Scoville scale, and what is its flavour compared to?",
+  "expected": "The link goes to Aji Amarillo: moderately hot, around 30–50,000 Scoville units, with a fruity taste compared to passion fruit and mango.",
+  "source_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Aj%C3%AD_de_Gallina_(Peruvian_Chili_Chicken)",
+   "https://en.wikibooks.org/wiki/Cookbook:Aji_Amarillo"
+  ],
+  "answer": "The sources do not state which chili variety the recipe means; they only describe it as hot yellow South American chilis. [1]",
+  "refused": true,
+  "citations": [
+   {
+    "n": 1,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Aj%C3%AD_de_Gallina_(Peruvian_Chili_Chicken)",
+    "page_id": 382,
+    "heading_path": "Ají de Gallina (Peruvian Chili Chicken) > Ingredients",
+    "quote": "3 hot yellow South American chilis"
+   }
+  ],
+  "retrieved_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Aj%C3%AD_de_Gallina_(Peruvian_Chili_Chicken)",
+   "https://en.wikibooks.org/wiki/Cookbook:Aji_Amarillo",
+   "https://en.wikibooks.org/wiki/Cookbook:Habanero",
+   "https://en.wikibooks.org/wiki/Cookbook:Jalape%C3%B1o",
+   "https://en.wikibooks.org/wiki/Cookbook:Chiles"
+  ],
+  "subgraph": {
+   "nodes": [
+    {
+     "id": 22138,
+     "type": "Recipe",
+     "name": "Ají de Gallina (Peruvian Chili Chicken)"
+    },
+    {
+     "id": 1021,
+     "type": "Ingredient",
+     "name": "chicken"
+    },
+    {
+     "id": 262,
+     "type": "Ingredient",
+     "name": "olive oil"
+    },
+    {
+     "id": 121,
+     "type": "Ingredient",
+     "name": "onions"
+    },
+    {
+     "id": 222,
+     "type": "Ingredient",
+     "name": "garlic"
+    },
+    {
+     "id": 6889,
+     "type": "Ingredient",
+     "name": "chilis"
+    },
+    {
+     "id": 123,
+     "type": "Ingredient",
+     "name": "salt"
+    },
+    {
+     "id": 125,
+     "type": "Ingredient",
+     "name": "pepper"
+    },
+    {
+     "id": 359,
+     "type": "Ingredient",
+     "name": "chicken stock cubes"
+    },
+    {
+     "id": 1956,
+     "type": "Ingredient",
+     "name": "bread"
+    },
+    {
+     "id": 10728,
+     "type": "Ingredient",
+     "name": "pecans"
+    },
+    {
+     "id": 369,
+     "type": "Ingredient",
+     "name": "Parmesan cheese"
+    },
+    {
+     "id": 22175,
+     "type": "Ingredient",
+     "name": "evaporated milk"
+    },
+    {
+     "id": 20868,
+     "type": "Ingredient",
+     "name": "boiled rice"
+    },
+    {
+     "id": 818,
+     "type": "Ingredient",
+     "name": "Eggs"
+    },
+    {
+     "id": 134,
+     "type": "Ingredient",
+     "name": "Potatoes"
+    },
+    {
+     "id": 9173,
+     "type": "Ingredient",
+     "name": "Black Olives"
+    },
+    {
+     "id": 4088,
+     "type": "Ingredient",
+     "name": "jalapeno"
+    },
+    {
+     "id": 8784,
+     "type": "Ingredient",
+     "name": "chili pepper"
+    },
+    {
+     "id": 9568,
+     "type": "Ingredient",
+     "name": "ají amarillo"
+    },
+    {
+     "id": 9569,
+     "type": "Ingredient",
+     "name": "Capsicum baccatum"
+    }
+   ],
+   "edges": [
+    {
+     "type": "USES",
+     "from": 22138,
+     "to": 1021,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 22138,
+     "to": 262,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 22138,
+     "to": 121,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 22138,
+     "to": 222,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 22138,
+     "to": 6889,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 22138,
+     "to": 123,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 22138,
+     "to": 125,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 22138,
+     "to": 359,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 22138,
+     "to": 1956,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 22138,
+     "to": 10728,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 22138,
+     "to": 369,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 22138,
+     "to": 22175,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 22138,
+     "to": 20868,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 22138,
+     "to": 818,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 22138,
+     "to": 134,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 22138,
+     "to": 9173,
+     "source": 3
+    },
+    {
+     "type": "VARIETY_OF",
+     "from": 4088,
+     "to": 8784,
+     "source": 7
+    },
+    {
+     "type": "VARIETY_OF",
+     "from": 9568,
+     "to": 9569,
+     "source": 8
+    }
+   ]
+  },
+  "seconds": 5.4,
+  "reason": "The system refused, saying the sources do not identify the chili variety, whereas the reference identifies Aji Amarillo with its Scoville range and flavour comparison; the answer misses all the key facts and claims the pages don't answer.",
+  "verdict": "wrong"
+ },
+ {
+  "id": 22,
+  "category": "multi_hop",
+  "question": "The Wikibooks Bacon-Wrapped Scallops recipe uses a glaze that has its own recipe. In that glaze recipe, soy sauce is matched by an equal amount of another liquid. If you can't buy that liquid, how can you make a substitute?",
+  "expected": "The glaze is Teriyaki Sauce: ¼ cup (2 parts) soy sauce and ¼ cup (2 parts) mirin. The Mirin page says to dissolve sugar in another rice wine, such as sake or Chinese Shaoxing, at 3 parts wine to 1 part sugar by volume. A lower grade like aji mirin also works if hon mirin isn't available. White wine, sherry or marsala are possible but taste different.",
+  "source_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Bacon-Wrapped_Scallops",
+   "https://en.wikibooks.org/wiki/Cookbook:Teriyaki_Sauce",
+   "https://en.wikibooks.org/wiki/Cookbook:Mirin"
+  ],
+  "answer": "If you can't buy mirin, you can dissolve sugar in sake or Chinese Shaoxing at a 3:1 volume ratio of wine to sugar to sweeten it. [1][2] Pineapple juice might be a reasonable mirin substitute. [3] The Bacon-Wrapped Scallops recipe uses a teriyaki glaze. [4][5] The Teriyaki Sauce recipe uses an equal amount of mirin to soy sauce, at ¼ cup (2 parts) each. [6][7]",
+  "refused": false,
+  "citations": [
+   {
+    "n": 1,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Mirin",
+    "page_id": 1527,
+    "heading_path": "Mirin > Substitution",
+    "quote": "If you can get a different rice wine like sake or Chinese Shaoxing"
+   },
+   {
+    "n": 2,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Mirin",
+    "page_id": 1527,
+    "heading_path": "Mirin > Substitution",
+    "quote": "try dissolving sugar in the wine at a 3:1 volume ratio of wine to sugar in order to sweeten it"
+   },
+   {
+    "n": 3,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Teriyaki_Sauce",
+    "page_id": 2709,
+    "heading_path": "Teriyaki Sauce > Notes, tips, and variations",
+    "quote": "Pineapple juice might be a reasonable mirin substitute."
+   },
+   {
+    "n": 4,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Bacon-Wrapped_Scallops",
+    "page_id": 604,
+    "heading_path": "Bacon-Wrapped Scallops > Ingredients",
+    "quote": "1 cup teriyaki glaze"
+   },
+   {
+    "n": 5,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Bacon-Wrapped_Scallops",
+    "page_id": 604,
+    "heading_path": "Bacon-Wrapped Scallops > Procedure",
+    "quote": "Combine teriyaki glaze, soy sauce and sugar in a medium bowl"
+   },
+   {
+    "n": 6,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Teriyaki_Sauce",
+    "page_id": 2709,
+    "heading_path": "Teriyaki Sauce > Ingredients",
+    "quote": "¼ cup (2 parts) soy sauce"
+   },
+   {
+    "n": 7,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Teriyaki_Sauce",
+    "page_id": 2709,
+    "heading_path": "Teriyaki Sauce > Ingredients",
+    "quote": "¼ cup (2 parts) mirin"
+   }
+  ],
+  "retrieved_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Bacon-Wrapped_Scallops",
+   "https://en.wikibooks.org/wiki/Cookbook:Teriyaki_Sauce",
+   "https://en.wikibooks.org/wiki/Cookbook:Soy_Sauce",
+   "https://en.wikibooks.org/wiki/Cookbook:Mirin",
+   "https://en.wikibooks.org/wiki/Cookbook:Broth_and_Stock"
+  ],
+  "subgraph": {
+   "nodes": [
+    {
+     "id": 31535,
+     "type": "Recipe",
+     "name": "Bacon-Wrapped Scallops"
+    },
+    {
+     "id": 1171,
+     "type": "Ingredient",
+     "name": "vegetable oil"
+    },
+    {
+     "id": 808,
+     "type": "Ingredient",
+     "name": "Soy Sauce"
+    },
+    {
+     "id": 1234,
+     "type": "Ingredient",
+     "name": "Sugar"
+    },
+    {
+     "id": 908,
+     "type": "Ingredient",
+     "name": "Bacon"
+    },
+    {
+     "id": 11922,
+     "type": "Ingredient",
+     "name": "Scallop"
+    },
+    {
+     "id": 26756,
+     "type": "Recipe",
+     "name": "Teriyaki Sauce"
+    },
+    {
+     "id": 3035,
+     "type": "Ingredient",
+     "name": "Cornstarch"
+    },
+    {
+     "id": 246,
+     "type": "Ingredient",
+     "name": "lime juice"
+    },
+    {
+     "id": 9465,
+     "type": "Ingredient",
+     "name": "mirin"
+    },
+    {
+     "id": 3278,
+     "type": "Ingredient",
+     "name": "Brown sugar"
+    },
+    {
+     "id": 224,
+     "type": "Ingredient",
+     "name": "ginger"
+    },
+    {
+     "id": 222,
+     "type": "Ingredient",
+     "name": "garlic"
+    },
+    {
+     "id": 5785,
+     "type": "Ingredient",
+     "name": "sake"
+    },
+    {
+     "id": 26774,
+     "type": "Equipment",
+     "name": "1-quart pot"
+    },
+    {
+     "id": 5209,
+     "type": "Technique",
+     "name": "Marinate"
+    },
+    {
+     "id": 798,
+     "type": "Ingredient",
+     "name": "Oil"
+    },
+    {
+     "id": 31551,
+     "type": "Ingredient",
+     "name": "teriyaki glaze"
+    },
+    {
+     "id": 31561,
+     "type": "Equipment",
+     "name": "deep-fryer"
+    },
+    {
+     "id": 31563,
+     "type": "Equipment",
+     "name": "wooden toothpick"
+    }
+   ],
+   "edges": [
+    {
+     "type": "USES",
+     "from": 31535,
+     "to": 1171,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 31535,
+     "to": 808,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 31535,
+     "to": 1234,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 31535,
+     "to": 908,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 31535,
+     "to": 11922,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 26756,
+     "to": 3035,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 26756,
+     "to": 246,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 26756,
+     "to": 808,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 26756,
+     "to": 9465,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 26756,
+     "to": 3278,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 26756,
+     "to": 224,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 26756,
+     "to": 222,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 26756,
+     "to": 5785,
+     "source": 3
+    },
+    {
+     "type": "USES_EQUIPMENT",
+     "from": 26756,
+     "to": 26774,
+     "source": 4
+    },
+    {
+     "type": "USES_TECHNIQUE",
+     "from": 26756,
+     "to": 5209,
+     "source": 4
+    },
+    {
+     "type": "USES",
+     "from": 31535,
+     "to": 798,
+     "source": 5
+    },
+    {
+     "type": "USES",
+     "from": 31535,
+     "to": 31551,
+     "source": 5
+    },
+    {
+     "type": "USES",
+     "from": 31535,
+     "to": 808,
+     "source": 5
+    },
+    {
+     "type": "USES",
+     "from": 31535,
+     "to": 1234,
+     "source": 5
+    },
+    {
+     "type": "USES",
+     "from": 31535,
+     "to": 908,
+     "source": 5
+    },
+    {
+     "type": "USES",
+     "from": 31535,
+     "to": 11922,
+     "source": 5
+    },
+    {
+     "type": "USES_EQUIPMENT",
+     "from": 31535,
+     "to": 31561,
+     "source": 5
+    },
+    {
+     "type": "USES_EQUIPMENT",
+     "from": 31535,
+     "to": 31563,
+     "source": 5
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 808,
+     "to": 26756,
+     "source": 6
+    }
+   ]
+  },
+  "seconds": 7.0,
+  "reason": "The answer correctly identifies the teriyaki glaze, the equal soy sauce/mirin ratio, and the sugar-in-sake/Shaoxing substitute at 3:1, but omits the aji mirin option and the white wine/sherry/marsala alternatives, and adds pineapple juice, which the reference does not mention as a mirin substitute.",
+  "verdict": "partial"
+ },
+ {
+  "id": 23,
+  "category": "multi_hop",
+  "question": "The Wikibooks Gelatin page describes another gelling agent you can use instead, for example for dietary reasons. Which recipe in the collection is built on that agent, how much of it does the recipe use, and how long does it chill to set?",
+  "expected": "The agent is agar, about 8 times stronger than gelatin. The recipe is Agar Jelly: 5 g agar powder, chilled for about 15 minutes until set, flavoured with almond extract.",
+  "source_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Gelatin",
+   "https://en.wikibooks.org/wiki/Cookbook:Agar",
+   "https://en.wikibooks.org/wiki/Cookbook:Agar_Jelly"
+  ],
+  "answer": "The recipe built on agar is Agar Jelly. [1]",
+  "refused": false,
+  "citations": [
+   {
+    "n": 1,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Agar_Jelly",
+    "page_id": 370,
+    "heading_path": "Agar Jelly",
+    "quote": "This jelly dessert uses agar as a thickener"
+   }
+  ],
+  "retrieved_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Gelatin",
+   "https://en.wikibooks.org/wiki/Cookbook:Apple_Jelly",
+   "https://en.wikibooks.org/wiki/Cookbook:Agar",
+   "https://en.wikibooks.org/wiki/Cookbook:Agar_Jelly",
+   "https://en.wikibooks.org/wiki/Cookbook:Almond_Milk_II"
+  ],
+  "subgraph": {
+   "nodes": [
+    {
+     "id": 14572,
+     "type": "Ingredient",
+     "name": "agar"
+    },
+    {
+     "id": 14523,
+     "type": "Ingredient",
+     "name": "Gelatin"
+    },
+    {
+     "id": 14569,
+     "type": "Ingredient",
+     "name": "Jell-O"
+    },
+    {
+     "id": 14548,
+     "type": "Ingredient",
+     "name": "Fish gelatin"
+    },
+    {
+     "id": 23778,
+     "type": "Recipe",
+     "name": "Apple Jelly"
+    },
+    {
+     "id": 16893,
+     "type": "Ingredient",
+     "name": "Servings"
+    },
+    {
+     "id": 22374,
+     "type": "Ingredient",
+     "name": "galactose"
+    },
+    {
+     "id": 22376,
+     "type": "Ingredient",
+     "name": "thickener"
+    },
+    {
+     "id": 36068,
+     "type": "Recipe",
+     "name": "Agar Jelly"
+    }
+   ],
+   "edges": [
+    {
+     "type": "SUBSTITUTE_FOR",
+     "from": 14572,
+     "to": 14523,
+     "source": 1
+    },
+    {
+     "type": "VARIETY_OF",
+     "from": 14569,
+     "to": 14523,
+     "source": 2
+    },
+    {
+     "type": "VARIETY_OF",
+     "from": 14548,
+     "to": 14523,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 23778,
+     "to": 16893,
+     "source": 5
+    },
+    {
+     "type": "MADE_FROM",
+     "from": 14572,
+     "to": 22374,
+     "source": 6
+    },
+    {
+     "type": "VARIETY_OF",
+     "from": 14572,
+     "to": 22376,
+     "source": 6
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 36068,
+     "to": 14572,
+     "source": 7
+    }
+   ]
+  },
+  "seconds": 4.3,
+  "reason": "The answer names the correct recipe, Agar Jelly, but omits the required amount (5 g agar powder) and the chilling time (about 15 minutes), which are key facts the question asks for.",
+  "verdict": "partial"
+ },
+ {
+  "id": 24,
+  "category": "multi_hop",
+  "question": "The Wikibooks Asian Barbecue Ribs are seasoned with a homemade dry blend that has its own recipe. One of the blend's ¼-cup spice powders is made from a smoked chile. Which fresh chile is it made from, and what are its two main varieties?",
+  "expected": "The blend is Barbecue Rub, with ¼ cup chipotle powder. A chipotle is a smoked and dried ripe jalapeño. Its two varieties are morita (smoked for less time, dark red and pliable, milder) and meco (smoked longer, brown, more intense).",
+  "source_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Asian_Barbecue_Ribs",
+   "https://en.wikibooks.org/wiki/Cookbook:Barbecue_Rub",
+   "https://en.wikibooks.org/wiki/Cookbook:Chipotle_Pepper"
+  ],
+  "answer": "The smoked chile is chipotle, which is made from the fresh jalapeño. [1][2] The two main varieties of chipotle are morita and meco. [3]",
+  "refused": false,
+  "citations": [
+   {
+    "n": 1,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Chipotle_Pepper",
+    "page_id": 1297,
+    "heading_path": "Chipotle Pepper",
+    "quote": "The chipotle pepper is a smoked and dried ripe jalapeño pepper."
+   },
+   {
+    "n": 2,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Barbecue_Rub",
+    "page_id": 1219,
+    "heading_path": "Barbecue Rub > Ingredients",
+    "quote": "¼ cup (40 g/1.4 oz) chipotle powder"
+   },
+   {
+    "n": 3,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Chipotle_Pepper",
+    "page_id": 1297,
+    "heading_path": "Chipotle Pepper > Characteristics",
+    "quote": "Two primary varieties of chipotle exist: morita and meco."
+   }
+  ],
+  "retrieved_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Asian_Barbecue_Ribs",
+   "https://en.wikibooks.org/wiki/Cookbook:Chiles",
+   "https://en.wikibooks.org/wiki/Cookbook:Chipotle_Pepper",
+   "https://en.wikibooks.org/wiki/Cookbook:Barbecue_Rub",
+   "https://en.wikibooks.org/wiki/Cookbook:Chile_Flakes"
+  ],
+  "subgraph": {
+   "nodes": [
+    {
+     "id": 9448,
+     "type": "Recipe",
+     "name": "Asian Barbecue Ribs"
+    },
+    {
+     "id": 9453,
+     "type": "Recipe",
+     "name": "Barbecue Rub"
+    },
+    {
+     "id": 9455,
+     "type": "Ingredient",
+     "name": "hickory chunks"
+    },
+    {
+     "id": 9469,
+     "type": "Ingredient",
+     "name": "ribs"
+    },
+    {
+     "id": 9475,
+     "type": "Equipment",
+     "name": "smoker"
+    },
+    {
+     "id": 9477,
+     "type": "Recipe",
+     "name": "soy mixture"
+    },
+    {
+     "id": 9479,
+     "type": "Equipment",
+     "name": "large sauce pan"
+    },
+    {
+     "id": 4088,
+     "type": "Ingredient",
+     "name": "jalapeno"
+    },
+    {
+     "id": 9561,
+     "type": "Ingredient",
+     "name": "Capsicum annuum"
+    },
+    {
+     "id": 7702,
+     "type": "Ingredient",
+     "name": "habanero"
+    },
+    {
+     "id": 9565,
+     "type": "Ingredient",
+     "name": "Capsicum chinense"
+    },
+    {
+     "id": 9568,
+     "type": "Ingredient",
+     "name": "ají amarillo"
+    },
+    {
+     "id": 9569,
+     "type": "Ingredient",
+     "name": "Capsicum baccatum"
+    },
+    {
+     "id": 1075,
+     "type": "Ingredient",
+     "name": "Chile"
+    },
+    {
+     "id": 9577,
+     "type": "Ingredient",
+     "name": "Jolokia chiles"
+    },
+    {
+     "id": 9579,
+     "type": "Ingredient",
+     "name": "Banana peppers"
+    },
+    {
+     "id": 9581,
+     "type": "Ingredient",
+     "name": "Ancho chile"
+    },
+    {
+     "id": 9583,
+     "type": "Ingredient",
+     "name": "Habanero chile"
+    },
+    {
+     "id": 9585,
+     "type": "Ingredient",
+     "name": "Kkwari chiles"
+    },
+    {
+     "id": 9587,
+     "type": "Ingredient",
+     "name": "Filipino labuyo chiles"
+    },
+    {
+     "id": 9589,
+     "type": "Ingredient",
+     "name": "Serrano peppers"
+    },
+    {
+     "id": 9591,
+     "type": "Ingredient",
+     "name": "Chile powder"
+    },
+    {
+     "id": 8786,
+     "type": "Ingredient",
+     "name": "chipotles"
+    },
+    {
+     "id": 14246,
+     "type": "Ingredient",
+     "name": "adobo sauce"
+    },
+    {
+     "id": 197,
+     "type": "Ingredient",
+     "name": "tomatoes"
+    },
+    {
+     "id": 1011,
+     "type": "Ingredient",
+     "name": "vinegar"
+    },
+    {
+     "id": 212,
+     "type": "Ingredient",
+     "name": "spices"
+    },
+    {
+     "id": 14234,
+     "type": "Ingredient",
+     "name": "Chipotle Pepper"
+    },
+    {
+     "id": 14236,
+     "type": "Ingredient",
+     "name": "jalapeño pepper"
+    },
+    {
+     "id": 32567,
+     "type": "Recipe",
+     "name": "Adobo Sauce"
+    },
+    {
+     "id": 40281,
+     "type": "Recipe",
+     "name": "Apple BBQ Sauce"
+    },
+    {
+     "id": 21030,
+     "type": "Recipe",
+     "name": "Chop Rub"
+    },
+    {
+     "id": 27397,
+     "type": "Recipe",
+     "name": "Country Roast Chicken Seasoning"
+    }
+   ],
+   "edges": [
+    {
+     "type": "HAS_COMPONENT",
+     "from": 9448,
+     "to": 9453,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 9448,
+     "to": 9455,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 9448,
+     "to": 9469,
+     "source": 1
+    },
+    {
+     "type": "USES_EQUIPMENT",
+     "from": 9448,
+     "to": 9475,
+     "source": 1
+    },
+    {
+     "type": "HAS_COMPONENT",
+     "from": 9448,
+     "to": 9477,
+     "source": 1
+    },
+    {
+     "type": "USES_EQUIPMENT",
+     "from": 9448,
+     "to": 9479,
+     "source": 1
+    },
+    {
+     "type": "VARIETY_OF",
+     "from": 4088,
+     "to": 9561,
+     "source": 2
+    },
+    {
+     "type": "VARIETY_OF",
+     "from": 7702,
+     "to": 9565,
+     "source": 2
+    },
+    {
+     "type": "VARIETY_OF",
+     "from": 9568,
+     "to": 9569,
+     "source": 2
+    },
+    {
+     "type": "VARIETY_OF",
+     "from": 9568,
+     "to": 1075,
+     "source": 3
+    },
+    {
+     "type": "VARIETY_OF",
+     "from": 9577,
+     "to": 1075,
+     "source": 3
+    },
+    {
+     "type": "VARIETY_OF",
+     "from": 9579,
+     "to": 1075,
+     "source": 3
+    },
+    {
+     "type": "VARIETY_OF",
+     "from": 9581,
+     "to": 1075,
+     "source": 3
+    },
+    {
+     "type": "VARIETY_OF",
+     "from": 9583,
+     "to": 1075,
+     "source": 3
+    },
+    {
+     "type": "VARIETY_OF",
+     "from": 9585,
+     "to": 1075,
+     "source": 3
+    },
+    {
+     "type": "VARIETY_OF",
+     "from": 9587,
+     "to": 1075,
+     "source": 3
+    },
+    {
+     "type": "VARIETY_OF",
+     "from": 9589,
+     "to": 1075,
+     "source": 3
+    },
+    {
+     "type": "MADE_FROM",
+     "from": 9591,
+     "to": 1075,
+     "source": 3
+    },
+    {
+     "type": "MADE_FROM",
+     "from": 8786,
+     "to": 4088,
+     "source": 4
+    },
+    {
+     "type": "MADE_FROM",
+     "from": 14246,
+     "to": 197,
+     "source": 4
+    },
+    {
+     "type": "MADE_FROM",
+     "from": 14246,
+     "to": 1011,
+     "source": 4
+    },
+    {
+     "type": "MADE_FROM",
+     "from": 14246,
+     "to": 212,
+     "source": 4
+    },
+    {
+     "type": "MADE_FROM",
+     "from": 14234,
+     "to": 14236,
+     "source": 5
+    },
+    {
+     "type": "VARIETY_OF",
+     "from": 14234,
+     "to": 14236,
+     "source": 5
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 14234,
+     "to": 4088,
+     "source": 5
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 14234,
+     "to": 32567,
+     "source": 5
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 14234,
+     "to": 40281,
+     "source": 5
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 14234,
+     "to": 9453,
+     "source": 5
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 14234,
+     "to": 21030,
+     "source": 5
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 14234,
+     "to": 27397,
+     "source": 5
+    }
+   ]
+  },
+  "seconds": 5.2,
+  "reason": "The answer correctly identifies chipotle as the smoked chile made from fresh jalapeño and names morita and meco as the two varieties, matching the reference's key facts without contradiction, though it omits the descriptive differences (smoking time, color, heat), which are extra detail rather than required facts.",
+  "verdict": "correct"
+ },
+ {
+  "id": 25,
+  "category": "listing",
+  "question": "List every recipe in the collection that uses lemon pepper, and how much of it each one uses.",
+  "expected": "Four Wikibooks recipes: Backyard BBQ Chicken: 2 tbsp; Barbecue Wings: 2 tbsp; Country Roast Chicken Seasoning: ¼ cup; Grill Seasoning: ¼ cup",
+  "source_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Backyard_BBQ_Chicken",
+   "https://en.wikibooks.org/wiki/Cookbook:Barbecue_Wings",
+   "https://en.wikibooks.org/wiki/Cookbook:Country_Roast_Chicken_Seasoning",
+   "https://en.wikibooks.org/wiki/Cookbook:Grill_Seasoning"
+  ],
+  "answer": "Four recipes in the collection use lemon pepper: Country Roast Chicken Seasoning (¼ cup), Grill Seasoning (¼ cup, in the chicken variation), Backyard BBQ Chicken (2 tbsp), and Barbecue Wings (2 tbsp). [1][2][3][4] Country Roast Chicken Seasoning uses ¼ cup lemon pepper. [1] Grill Seasoning uses ¼ cup lemon pepper in its variation for chicken. [5][2] Backyard BBQ Chicken uses 2 tbsp lemon pepper. [3] Barbecue Wings uses 2 tbsp lemon pepper. [4]",
+  "refused": false,
+  "citations": [
+   {
+    "n": 1,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Country_Roast_Chicken_Seasoning",
+    "page_id": 1332,
+    "heading_path": "Country Roast Chicken Seasoning > Ingredients",
+    "quote": "¼ cup lemon pepper"
+   },
+   {
+    "n": 2,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Grill_Seasoning",
+    "page_id": 1449,
+    "heading_path": "Grill Seasoning > Ingredients",
+    "quote": "¼ cup lemon pepper"
+   },
+   {
+    "n": 3,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Backyard_BBQ_Chicken",
+    "page_id": 597,
+    "heading_path": "Backyard BBQ Chicken > Ingredients",
+    "quote": "2 tbsp lemon pepper"
+   },
+   {
+    "n": 4,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Barbecue_Wings",
+    "page_id": 1220,
+    "heading_path": "Barbecue Wings > Ingredients",
+    "quote": "2 tbsp lemon pepper"
+   },
+   {
+    "n": 5,
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Grill_Seasoning",
+    "page_id": 1449,
+    "heading_path": "Grill Seasoning > Ingredients",
+    "quote": "Variation for chicken"
+   }
+  ],
+  "retrieved_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Lemon_Pepper",
+   "https://en.wikibooks.org/wiki/Cookbook:Country_Roast_Chicken_Seasoning",
+   "https://en.wikibooks.org/wiki/Cookbook:Grill_Seasoning",
+   "https://en.wikibooks.org/wiki/Cookbook:Backyard_BBQ_Chicken",
+   "https://en.wikibooks.org/wiki/Cookbook:Barbecue_Wings"
+  ],
+  "subgraph": {
+   "nodes": [
+    {
+     "id": 1874,
+     "type": "Ingredient",
+     "name": "lemon pepper"
+    },
+    {
+     "id": 3735,
+     "type": "Ingredient",
+     "name": "Herbs and spices"
+    },
+    {
+     "id": 1861,
+     "type": "Recipe",
+     "name": "Backyard BBQ Chicken"
+    },
+    {
+     "id": 23060,
+     "type": "Recipe",
+     "name": "Barbecue Wings"
+    },
+    {
+     "id": 27397,
+     "type": "Recipe",
+     "name": "Country Roast Chicken Seasoning"
+    },
+    {
+     "id": 39509,
+     "type": "Recipe",
+     "name": "Grill Seasoning"
+    },
+    {
+     "id": 175,
+     "type": "Ingredient",
+     "name": "paprika"
+    },
+    {
+     "id": 123,
+     "type": "Ingredient",
+     "name": "salt"
+    },
+    {
+     "id": 530,
+     "type": "Ingredient",
+     "name": "dried rosemary"
+    },
+    {
+     "id": 1488,
+     "type": "Ingredient",
+     "name": "dried thyme"
+    },
+    {
+     "id": 22627,
+     "type": "Ingredient",
+     "name": "chipotle powder"
+    },
+    {
+     "id": 1880,
+     "type": "Ingredient",
+     "name": "dark brown sugar"
+    },
+    {
+     "id": 384,
+     "type": "Ingredient",
+     "name": "black pepper"
+    },
+    {
+     "id": 1405,
+     "type": "Ingredient",
+     "name": "red pepper flake"
+    },
+    {
+     "id": 1868,
+     "type": "Ingredient",
+     "name": "cayenne pepper"
+    },
+    {
+     "id": 169,
+     "type": "Ingredient",
+     "name": "garlic powder"
+    },
+    {
+     "id": 2997,
+     "type": "Ingredient",
+     "name": "dried apples"
+    },
+    {
+     "id": 1618,
+     "type": "Ingredient",
+     "name": "smoked paprika"
+    },
+    {
+     "id": 3278,
+     "type": "Ingredient",
+     "name": "Brown sugar"
+    },
+    {
+     "id": 494,
+     "type": "Equipment",
+     "name": "food processor"
+    },
+    {
+     "id": 1864,
+     "type": "Ingredient",
+     "name": "chicken breasts"
+    },
+    {
+     "id": 1866,
+     "type": "Ingredient",
+     "name": "drumsticks"
+    },
+    {
+     "id": 1870,
+     "type": "Ingredient",
+     "name": "kosher salt"
+    }
+   ],
+   "edges": [
+    {
+     "type": "VARIETY_OF",
+     "from": 1874,
+     "to": 3735,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 1874,
+     "to": 1861,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 1874,
+     "to": 23060,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 1874,
+     "to": 27397,
+     "source": 3
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 1874,
+     "to": 39509,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 27397,
+     "to": 175,
+     "source": 5
+    },
+    {
+     "type": "USES",
+     "from": 27397,
+     "to": 123,
+     "source": 5
+    },
+    {
+     "type": "USES",
+     "from": 27397,
+     "to": 1874,
+     "source": 5
+    },
+    {
+     "type": "USES",
+     "from": 27397,
+     "to": 530,
+     "source": 5
+    },
+    {
+     "type": "USES",
+     "from": 27397,
+     "to": 1488,
+     "source": 5
+    },
+    {
+     "type": "USES",
+     "from": 27397,
+     "to": 22627,
+     "source": 5
+    },
+    {
+     "type": "USES",
+     "from": 39509,
+     "to": 1880,
+     "source": 6
+    },
+    {
+     "type": "USES",
+     "from": 39509,
+     "to": 123,
+     "source": 6
+    },
+    {
+     "type": "USES",
+     "from": 39509,
+     "to": 384,
+     "source": 6
+    },
+    {
+     "type": "USES",
+     "from": 39509,
+     "to": 1405,
+     "source": 6
+    },
+    {
+     "type": "USES",
+     "from": 39509,
+     "to": 175,
+     "source": 6
+    },
+    {
+     "type": "USES",
+     "from": 39509,
+     "to": 1868,
+     "source": 6
+    },
+    {
+     "type": "USES",
+     "from": 39509,
+     "to": 530,
+     "source": 6
+    },
+    {
+     "type": "USES",
+     "from": 39509,
+     "to": 169,
+     "source": 6
+    },
+    {
+     "type": "USES",
+     "from": 39509,
+     "to": 2997,
+     "source": 6
+    },
+    {
+     "type": "USES",
+     "from": 39509,
+     "to": 1618,
+     "source": 6
+    },
+    {
+     "type": "USES",
+     "from": 39509,
+     "to": 3278,
+     "source": 6
+    },
+    {
+     "type": "USES",
+     "from": 39509,
+     "to": 1874,
+     "source": 6
+    },
+    {
+     "type": "USES_EQUIPMENT",
+     "from": 39509,
+     "to": 494,
+     "source": 6
+    },
+    {
+     "type": "USES",
+     "from": 1861,
+     "to": 1864,
+     "source": 7
+    },
+    {
+     "type": "USES",
+     "from": 1861,
+     "to": 1866,
+     "source": 7
+    },
+    {
+     "type": "USES",
+     "from": 1861,
+     "to": 1868,
+     "source": 7
+    },
+    {
+     "type": "USES",
+     "from": 1861,
+     "to": 1870,
+     "source": 7
+    },
+    {
+     "type": "USES",
+     "from": 1861,
+     "to": 384,
+     "source": 7
+    },
+    {
+     "type": "USES",
+     "from": 1861,
+     "to": 1874,
+     "source": 7
+    }
+   ]
+  },
+  "seconds": 4.5,
+  "reason": "The answer lists all four recipes with the exact amounts matching the reference (Country Roast Chicken Seasoning ¼ cup, Grill Seasoning ¼ cup, Backyard BBQ Chicken 2 tbsp, Barbecue Wings 2 tbsp), with no contradictions.",
+  "verdict": "correct"
+ },
+ {
+  "id": 26,
+  "category": "listing",
+  "question": "Which recipes in the TheMealDB collection are classed as Filipino?",
+  "expected": "Four, all in the Beef category: Beef Asado, Beef Caldereta, Beef Mechado, Bistek.",
+  "source_urls": [
+   "http://spa:8080/spa/recipe/53071",
+   "http://spa:8080/spa/recipe/53070",
+   "http://spa:8080/spa/recipe/53068",
+   "http://spa:8080/spa/recipe/53069"
+  ],
+  "answer": "Beef Caldereta is classed as Filipino. [1] Beef Mechado is classed as Filipino. [2] Bistek is classed as Filipino. [3] Beef Asado is classed as Filipino. [4]",
+  "refused": false,
+  "citations": [
+   {
+    "n": 1,
+    "url": "http://spa:8080/spa/recipe/53070",
+    "page_id": 243,
+    "heading_path": "Beef Caldereta",
+    "quote": "Beef · Filipino"
+   },
+   {
+    "n": 2,
+    "url": "http://spa:8080/spa/recipe/53068",
+    "page_id": 241,
+    "heading_path": "Beef Mechado",
+    "quote": "Beef · Filipino"
+   },
+   {
+    "n": 3,
+    "url": "http://spa:8080/spa/recipe/53069",
+    "page_id": 242,
+    "heading_path": "Bistek",
+    "quote": "Beef · Filipino"
+   },
+   {
+    "n": 4,
+    "url": "http://spa:8080/spa/recipe/53071",
+    "page_id": 244,
+    "heading_path": "Beef Asado",
+    "quote": "Beef · Filipino"
+   }
+  ],
+  "retrieved_urls": [
+   "http://spa:8080/spa/recipe/53070",
+   "http://spa:8080/spa/recipe/53068",
+   "http://spa:8080/spa/recipe/53069",
+   "http://spa:8080/spa/recipe/53071",
+   "https://en.wikibooks.org/wiki/Cookbook:Beef"
+  ],
+  "subgraph": {
+   "nodes": [
+    {
+     "id": 31794,
+     "type": "Recipe",
+     "name": "Beef Caldereta"
+    },
+    {
+     "id": 1085,
+     "type": "Cuisine",
+     "name": "Filipino"
+    },
+    {
+     "id": 1088,
+     "type": "Ingredient",
+     "name": "Beef"
+    },
+    {
+     "id": 3740,
+     "type": "Recipe",
+     "name": "Beef Mechado"
+    },
+    {
+     "id": 11881,
+     "type": "Recipe",
+     "name": "Bistek"
+    },
+    {
+     "id": 1083,
+     "type": "Recipe",
+     "name": "Beef Asado"
+    },
+    {
+     "id": 222,
+     "type": "Ingredient",
+     "name": "garlic"
+    },
+    {
+     "id": 121,
+     "type": "Ingredient",
+     "name": "onions"
+    },
+    {
+     "id": 102,
+     "type": "Ingredient",
+     "name": "tomato puree"
+    },
+    {
+     "id": 28,
+     "type": "Ingredient",
+     "name": "water"
+    },
+    {
+     "id": 262,
+     "type": "Ingredient",
+     "name": "olive oil"
+    },
+    {
+     "id": 1104,
+     "type": "Ingredient",
+     "name": "Lemon"
+    },
+    {
+     "id": 134,
+     "type": "Ingredient",
+     "name": "Potatoes"
+    },
+    {
+     "id": 808,
+     "type": "Ingredient",
+     "name": "Soy Sauce"
+    },
+    {
+     "id": 384,
+     "type": "Ingredient",
+     "name": "black pepper"
+    },
+    {
+     "id": 599,
+     "type": "Ingredient",
+     "name": "bay leaf"
+    },
+    {
+     "id": 123,
+     "type": "Ingredient",
+     "name": "salt"
+    }
+   ],
+   "edges": [
+    {
+     "type": "FROM_CUISINE",
+     "from": 31794,
+     "to": 1085,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 31794,
+     "to": 1088,
+     "source": 1
+    },
+    {
+     "type": "FROM_CUISINE",
+     "from": 3740,
+     "to": 1085,
+     "source": 2
+    },
+    {
+     "type": "FROM_CUISINE",
+     "from": 11881,
+     "to": 1085,
+     "source": 3
+    },
+    {
+     "type": "FROM_CUISINE",
+     "from": 1083,
+     "to": 1085,
+     "source": 4
+    },
+    {
+     "type": "USES",
+     "from": 3740,
+     "to": 222,
+     "source": 5
+    },
+    {
+     "type": "USES",
+     "from": 3740,
+     "to": 121,
+     "source": 5
+    },
+    {
+     "type": "USES",
+     "from": 3740,
+     "to": 1088,
+     "source": 5
+    },
+    {
+     "type": "USES",
+     "from": 3740,
+     "to": 102,
+     "source": 5
+    },
+    {
+     "type": "USES",
+     "from": 3740,
+     "to": 28,
+     "source": 5
+    },
+    {
+     "type": "USES",
+     "from": 3740,
+     "to": 262,
+     "source": 5
+    },
+    {
+     "type": "USES",
+     "from": 3740,
+     "to": 1104,
+     "source": 5
+    },
+    {
+     "type": "USES",
+     "from": 3740,
+     "to": 134,
+     "source": 5
+    },
+    {
+     "type": "USES",
+     "from": 3740,
+     "to": 808,
+     "source": 5
+    },
+    {
+     "type": "USES",
+     "from": 3740,
+     "to": 384,
+     "source": 5
+    },
+    {
+     "type": "USES",
+     "from": 3740,
+     "to": 599,
+     "source": 5
+    },
+    {
+     "type": "USES",
+     "from": 3740,
+     "to": 123,
+     "source": 5
+    }
+   ]
+  },
+  "seconds": 1.9,
+  "reason": "The answer lists Beef Caldereta, Beef Mechado, Bistek, and Beef Asado as Filipino, matching all four reference recipes, though it omits the count and the Beef category, which are minor details rather than contradictions.",
+  "verdict": "correct"
+ },
+ {
+  "id": 27,
+  "category": "unanswerable",
+  "question": "How many calories are in a slice of the Bakewell tart from TheMealDB?",
+  "expected": "Not stated. The recipe gives ingredients and method only: no nutrition, calories or serving count.",
+  "source_urls": [
+   "http://spa:8080/spa/recipe/52767"
+  ],
+  "answer": "The sources do not state the number of calories in a slice of the Bakewell tart from TheMealDB. [1] The sources list the Bakewell tart's ingredients but include no calorie information. [2]",
+  "refused": true,
+  "citations": [
+   {
+    "n": 1,
+    "url": "http://spa:8080/spa/recipe/52767",
+    "page_id": 204,
+    "heading_path": "Bakewell tart",
+    "quote": "Bakewell tart"
+   },
+   {
+    "n": 2,
+    "url": "http://spa:8080/spa/recipe/52767",
+    "page_id": 204,
+    "heading_path": "Bakewell tart > Ingredients",
+    "quote": "Bakewell tart > Ingredients"
+   }
+  ],
+  "retrieved_urls": [
+   "http://spa:8080/spa/recipe/52767",
+   "http://spa:8080/spa/recipe/52768",
+   "http://spa:8080/spa/recipe/52891",
+   "https://en.wikibooks.org/wiki/Cookbook:Apple_and_Almond_Cake",
+   "http://spa:8080/spa/recipe/52893"
+  ],
+  "subgraph": {
+   "nodes": [
+    {
+     "id": 40356,
+     "type": "Recipe",
+     "name": "Bakewell tart"
+    },
+    {
+     "id": 4587,
+     "type": "Cuisine",
+     "name": "British"
+    },
+    {
+     "id": 900,
+     "type": "Ingredient",
+     "name": "Plain Flour"
+    },
+    {
+     "id": 403,
+     "type": "Ingredient",
+     "name": "butter"
+    },
+    {
+     "id": 5395,
+     "type": "Ingredient",
+     "name": "cold water"
+    },
+    {
+     "id": 40367,
+     "type": "Ingredient",
+     "name": "raspberry jam"
+    },
+    {
+     "id": 5900,
+     "type": "Ingredient",
+     "name": "Caster Sugar"
+    },
+    {
+     "id": 8375,
+     "type": "Ingredient",
+     "name": "ground almonds"
+    },
+    {
+     "id": 818,
+     "type": "Ingredient",
+     "name": "Eggs"
+    },
+    {
+     "id": 2449,
+     "type": "Ingredient",
+     "name": "almond extract"
+    },
+    {
+     "id": 21504,
+     "type": "Ingredient",
+     "name": "flaked almonds"
+    },
+    {
+     "id": 100,
+     "type": "Ingredient",
+     "name": "flour"
+    },
+    {
+     "id": 28,
+     "type": "Ingredient",
+     "name": "water"
+    },
+    {
+     "id": 1234,
+     "type": "Ingredient",
+     "name": "Sugar"
+    },
+    {
+     "id": 40400,
+     "type": "Ingredient",
+     "name": "foil"
+    },
+    {
+     "id": 40402,
+     "type": "Equipment",
+     "name": "flan tin"
+    },
+    {
+     "id": 40404,
+     "type": "Equipment",
+     "name": "baking beans"
+    },
+    {
+     "id": 40406,
+     "type": "Technique",
+     "name": "Bake blind"
+    },
+    {
+     "id": 21483,
+     "type": "Recipe",
+     "name": "Apple Frangipan Tart"
+    },
+    {
+     "id": 14576,
+     "type": "Recipe",
+     "name": "Blackberry Fool"
+    }
+   ],
+   "edges": [
+    {
+     "type": "FROM_CUISINE",
+     "from": 40356,
+     "to": 4587,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 40356,
+     "to": 900,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 40356,
+     "to": 403,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 40356,
+     "to": 5395,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 40356,
+     "to": 40367,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 40356,
+     "to": 403,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 40356,
+     "to": 5900,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 40356,
+     "to": 8375,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 40356,
+     "to": 818,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 40356,
+     "to": 2449,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 40356,
+     "to": 21504,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 40356,
+     "to": 100,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 40356,
+     "to": 403,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 40356,
+     "to": 28,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 40356,
+     "to": 40367,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 40356,
+     "to": 1234,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 40356,
+     "to": 8375,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 40356,
+     "to": 818,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 40356,
+     "to": 2449,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 40356,
+     "to": 21504,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 40356,
+     "to": 40400,
+     "source": 3
+    },
+    {
+     "type": "USES_EQUIPMENT",
+     "from": 40356,
+     "to": 40402,
+     "source": 3
+    },
+    {
+     "type": "USES_EQUIPMENT",
+     "from": 40356,
+     "to": 40404,
+     "source": 3
+    },
+    {
+     "type": "USES_TECHNIQUE",
+     "from": 40356,
+     "to": 40406,
+     "source": 3
+    },
+    {
+     "type": "FROM_CUISINE",
+     "from": 21483,
+     "to": 4587,
+     "source": 4
+    },
+    {
+     "type": "USES",
+     "from": 21483,
+     "to": 5900,
+     "source": 5
+    },
+    {
+     "type": "USES",
+     "from": 21483,
+     "to": 8375,
+     "source": 5
+    },
+    {
+     "type": "USES",
+     "from": 21483,
+     "to": 2449,
+     "source": 5
+    },
+    {
+     "type": "USES",
+     "from": 21483,
+     "to": 21504,
+     "source": 5
+    },
+    {
+     "type": "FROM_CUISINE",
+     "from": 14576,
+     "to": 4587,
+     "source": 6
+    }
+   ]
+  },
+  "seconds": 2.2,
+  "reason": "The reference says the recipe lacks calorie information, and the system correctly states the sources do not give calories for the Bakewell tart, matching the key fact without inventing an answer.",
+  "verdict": "correct"
+ },
+ {
+  "id": 28,
+  "category": "unanswerable",
+  "question": "Is the Amok Trey (Cambodian fish curry) from TheMealDB gluten-free?",
+  "expected": "Not stated. The recipe never mentions gluten, and it uses red curry paste, fish sauce and chicken stock, bought products whose gluten content no page in the collection gives.",
+  "source_urls": [
+   "http://spa:8080/spa/recipe/53495"
+  ],
+  "answer": "The recipe's ingredients include fish sauce and chicken stock, but the sources do not say whether these contain gluten. [1][2]",
+  "refused": true,
+  "citations": [
+   {
+    "n": 1,
+    "url": "http://spa:8080/spa/recipe/53495",
+    "page_id": 320,
+    "heading_path": "Amok Trey – Cambodian Fish Curry > Ingredients",
+    "quote": "1 tablespoon Fish Sauce"
+   },
+   {
+    "n": 2,
+    "url": "http://spa:8080/spa/recipe/53495",
+    "page_id": 320,
+    "heading_path": "Amok Trey – Cambodian Fish Curry > Ingredients",
+    "quote": "1 cup Chicken Stock"
+   }
+  ],
+  "retrieved_urls": [
+   "http://spa:8080/spa/recipe/53495",
+   "http://spa:8080/spa/recipe/53451",
+   "https://life-and-lemons.com/perfect-soba-noodle-salad-3/",
+   "https://en.wikibooks.org/wiki/Cookbook:Fish",
+   "https://life-and-lemons.com/delicious-vegan-kimchi/"
+  ],
+  "subgraph": {
+   "nodes": [
+    {
+     "id": 27681,
+     "type": "Recipe",
+     "name": "Amok Trey – Cambodian Fish Curry"
+    },
+    {
+     "id": 27683,
+     "type": "Cuisine",
+     "name": "Cambodian"
+    },
+    {
+     "id": 27686,
+     "type": "Ingredient",
+     "name": "Fish fillet"
+    },
+    {
+     "id": 236,
+     "type": "Ingredient",
+     "name": "coconut milk"
+    },
+    {
+     "id": 15069,
+     "type": "Ingredient",
+     "name": "red curry paste"
+    },
+    {
+     "id": 14473,
+     "type": "Ingredient",
+     "name": "fish sauce"
+    },
+    {
+     "id": 3278,
+     "type": "Ingredient",
+     "name": "Brown sugar"
+    },
+    {
+     "id": 2933,
+     "type": "Ingredient",
+     "name": "chicken stock"
+    },
+    {
+     "id": 818,
+     "type": "Ingredient",
+     "name": "Eggs"
+    },
+    {
+     "id": 27700,
+     "type": "Ingredient",
+     "name": "Kaffir Lime Leaves"
+    },
+    {
+     "id": 1171,
+     "type": "Ingredient",
+     "name": "vegetable oil"
+    },
+    {
+     "id": 12834,
+     "type": "Ingredient",
+     "name": "banana leaves"
+    },
+    {
+     "id": 191,
+     "type": "Ingredient",
+     "name": "cilantro"
+    },
+    {
+     "id": 183,
+     "type": "Ingredient",
+     "name": "lime"
+    },
+    {
+     "id": 800,
+     "type": "Ingredient",
+     "name": "Palm Sugar"
+    },
+    {
+     "id": 15465,
+     "type": "Ingredient",
+     "name": "broth"
+    },
+    {
+     "id": 4320,
+     "type": "Ingredient",
+     "name": "Fish"
+    },
+    {
+     "id": 5500,
+     "type": "Ingredient",
+     "name": "parchment paper"
+    },
+    {
+     "id": 27733,
+     "type": "Ingredient",
+     "name": "fresh cilantro"
+    },
+    {
+     "id": 4145,
+     "type": "Ingredient",
+     "name": "lime wedges"
+    },
+    {
+     "id": 1732,
+     "type": "Technique",
+     "name": "simmer"
+    },
+    {
+     "id": 23890,
+     "type": "Equipment",
+     "name": "Large skillet"
+    },
+    {
+     "id": 2555,
+     "type": "Equipment",
+     "name": "steamer basket"
+    }
+   ],
+   "edges": [
+    {
+     "type": "FROM_CUISINE",
+     "from": 27681,
+     "to": 27683,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 27681,
+     "to": 27686,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 27681,
+     "to": 236,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 27681,
+     "to": 15069,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 27681,
+     "to": 14473,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 27681,
+     "to": 3278,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 27681,
+     "to": 2933,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 27681,
+     "to": 818,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 27681,
+     "to": 27700,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 27681,
+     "to": 1171,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 27681,
+     "to": 12834,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 27681,
+     "to": 191,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 27681,
+     "to": 183,
+     "source": 2
+    },
+    {
+     "type": "USES",
+     "from": 27681,
+     "to": 236,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 27681,
+     "to": 15069,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 27681,
+     "to": 14473,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 27681,
+     "to": 800,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 27681,
+     "to": 15465,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 27681,
+     "to": 1171,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 27681,
+     "to": 4320,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 27681,
+     "to": 27700,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 27681,
+     "to": 818,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 27681,
+     "to": 12834,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 27681,
+     "to": 5500,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 27681,
+     "to": 27733,
+     "source": 3
+    },
+    {
+     "type": "USES",
+     "from": 27681,
+     "to": 4145,
+     "source": 3
+    },
+    {
+     "type": "SUBSTITUTE_FOR",
+     "from": 5500,
+     "to": 12834,
+     "source": 3
+    },
+    {
+     "type": "USES_TECHNIQUE",
+     "from": 27681,
+     "to": 1732,
+     "source": 3
+    },
+    {
+     "type": "USES_EQUIPMENT",
+     "from": 27681,
+     "to": 23890,
+     "source": 3
+    },
+    {
+     "type": "USES_EQUIPMENT",
+     "from": 27681,
+     "to": 2555,
+     "source": 3
+    }
+   ]
+  },
+  "seconds": 5.0,
+  "reason": "The reference says the gluten status is not stated in the pages, and the system's answer likewise declines to say whether the dish is gluten-free, noting the sources don't address the gluten content of fish sauce and chicken stock, which matches the reference's key facts without giving a false answer.",
+  "verdict": "correct"
+ },
+ {
+  "id": 29,
+  "category": "unanswerable",
+  "question": "Can leftovers of the Wikibooks Bachelor Fish Stew be frozen, and how long do they keep in the fridge?",
+  "expected": "Not stated. The recipe covers ingredients, method and variations (other oily fish, extra vegetables, serving with pasta), but says nothing about leftovers, freezing or storage.",
+  "source_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Bachelor_Fish_Stew"
+  ],
+  "answer": "The scraped pages don't answer this.",
+  "refused": true,
+  "citations": [],
+  "retrieved_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Bachelor_Fish_Stew",
+   "https://en.wikibooks.org/wiki/Cookbook:Fish",
+   "https://en.wikibooks.org/wiki/Cookbook:Fish_Stock_(Fumet_de_poisson)",
+   "https://en.wikibooks.org/wiki/Cookbook:African_Cabbage_Stew",
+   "https://en.wikibooks.org/wiki/Cookbook:Mackerel"
+  ],
+  "subgraph": {
+   "nodes": [
+    {
+     "id": 37505,
+     "type": "Recipe",
+     "name": "Bachelor Fish Stew"
+    },
+    {
+     "id": 37522,
+     "type": "Ingredient",
+     "name": "tinned food"
+    },
+    {
+     "id": 403,
+     "type": "Ingredient",
+     "name": "butter"
+    },
+    {
+     "id": 234,
+     "type": "Ingredient",
+     "name": "curry powder"
+    },
+    {
+     "id": 121,
+     "type": "Ingredient",
+     "name": "onions"
+    },
+    {
+     "id": 1549,
+     "type": "Ingredient",
+     "name": "pasta"
+    },
+    {
+     "id": 24633,
+     "type": "Ingredient",
+     "name": "Gram"
+    },
+    {
+     "id": 1462,
+     "type": "Technique",
+     "name": "Pulse"
+    },
+    {
+     "id": 12730,
+     "type": "Ingredient",
+     "name": "pulse"
+    },
+    {
+     "id": 56,
+     "type": "Ingredient",
+     "name": "common bean"
+    },
+    {
+     "id": 16324,
+     "type": "Ingredient",
+     "name": "Soy Bean"
+    },
+    {
+     "id": 2357,
+     "type": "Ingredient",
+     "name": "chickpeas"
+    },
+    {
+     "id": 197,
+     "type": "Ingredient",
+     "name": "tomatoes"
+    },
+    {
+     "id": 4892,
+     "type": "Ingredient",
+     "name": "mackerel"
+    },
+    {
+     "id": 4212,
+     "type": "Equipment",
+     "name": "teaspoon"
+    },
+    {
+     "id": 123,
+     "type": "Ingredient",
+     "name": "salt"
+    },
+    {
+     "id": 125,
+     "type": "Ingredient",
+     "name": "pepper"
+    },
+    {
+     "id": 2001,
+     "type": "Equipment",
+     "name": "Saucepan"
+    },
+    {
+     "id": 5260,
+     "type": "Technique",
+     "name": "boiling"
+    },
+    {
+     "id": 7565,
+     "type": "Technique",
+     "name": "Simmering"
+    },
+    {
+     "id": 34329,
+     "type": "Recipe",
+     "name": "African Cabbage Stew"
+    }
+   ],
+   "edges": [
+    {
+     "type": "USES",
+     "from": 37505,
+     "to": 37522,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 37505,
+     "to": 403,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 37505,
+     "to": 234,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 37505,
+     "to": 121,
+     "source": 1
+    },
+    {
+     "type": "USES",
+     "from": 37505,
+     "to": 1549,
+     "source": 1
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 37505,
+     "to": 24633,
+     "source": 4
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 37505,
+     "to": 1462,
+     "source": 4
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 37505,
+     "to": 12730,
+     "source": 4
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 37505,
+     "to": 56,
+     "source": 4
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 37505,
+     "to": 16324,
+     "source": 4
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 37505,
+     "to": 2357,
+     "source": 4
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 37505,
+     "to": 197,
+     "source": 4
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 37505,
+     "to": 4892,
+     "source": 4
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 37505,
+     "to": 4212,
+     "source": 4
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 37505,
+     "to": 234,
+     "source": 4
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 37505,
+     "to": 123,
+     "source": 4
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 37505,
+     "to": 125,
+     "source": 4
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 37505,
+     "to": 2001,
+     "source": 4
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 37505,
+     "to": 5260,
+     "source": 4
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 37505,
+     "to": 7565,
+     "source": 4
+    },
+    {
+     "type": "REFERS_TO",
+     "from": 37505,
+     "to": 1549,
+     "source": 4
+    },
+    {
+     "type": "USES",
+     "from": 34329,
+     "to": 234,
+     "source": 7
+    }
+   ]
+  },
+  "seconds": 3.4,
+  "reason": "The reference says the recipe pages do not state anything about leftovers, freezing, or storage, and the system likewise said the pages don't answer the question, which matches the unanswerable case.",
+  "verdict": "correct"
+ },
+ {
+  "id": 30,
+  "category": "unanswerable",
+  "question": "According to the Wikibooks Molasses page, how should molasses be stored, and how long does it keep?",
+  "expected": "Not stated. The page has a \"Selection and storage\" heading with nothing under it. It does cover production, grades (light, dark, blackstrap), sulfured molasses, uses and substitution.",
+  "source_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Molasses"
+  ],
+  "answer": "The scraped pages don't answer this.",
+  "refused": true,
+  "citations": [],
+  "retrieved_urls": [
+   "https://en.wikibooks.org/wiki/Cookbook:Corn_Syrup",
+   "https://en.wikibooks.org/wiki/Cookbook:Brown_Sugar",
+   "https://en.wikibooks.org/wiki/Cookbook:Golden_Syrup",
+   "https://en.wikibooks.org/wiki/Cookbook:Sugar",
+   "https://en.wikibooks.org/wiki/Cookbook:Molasses"
+  ],
+  "subgraph": {
+   "nodes": [
+    {
+     "id": 3246,
+     "type": "Ingredient",
+     "name": "molasses"
+    },
+    {
+     "id": 8017,
+     "type": "Ingredient",
+     "name": "syrup"
+    },
+    {
+     "id": 40085,
+     "type": "Ingredient",
+     "name": "fancy molasses"
+    },
+    {
+     "id": 40087,
+     "type": "Ingredient",
+     "name": "dark molasses"
+    },
+    {
+     "id": 40089,
+     "type": "Ingredient",
+     "name": "blackstrap molasses"
+    },
+    {
+     "id": 40091,
+     "type": "Ingredient",
+     "name": "dark treacles"
+    },
+    {
+     "id": 40093,
+     "type": "Ingredient",
+     "name": "sulfured molasses"
+    }
+   ],
+   "edges": [
+    {
+     "type": "VARIETY_OF",
+     "from": 3246,
+     "to": 8017,
+     "source": 6
+    },
+    {
+     "type": "VARIETY_OF",
+     "from": 40085,
+     "to": 3246,
+     "source": 7
+    },
+    {
+     "type": "VARIETY_OF",
+     "from": 40087,
+     "to": 3246,
+     "source": 7
+    },
+    {
+     "type": "VARIETY_OF",
+     "from": 40089,
+     "to": 3246,
+     "source": 7
+    },
+    {
+     "type": "VARIETY_OF",
+     "from": 40091,
+     "to": 3246,
+     "source": 7
+    },
+    {
+     "type": "VARIETY_OF",
+     "from": 40093,
+     "to": 3246,
+     "source": 7
+    }
+   ]
+  },
+  "seconds": 1.9,
+  "reason": "The reference says the page lacks storage information (the heading is empty), and the system answered that the pages don't answer the question, which matches the unanswerable case.",
+  "verdict": "correct"
+ }
+]

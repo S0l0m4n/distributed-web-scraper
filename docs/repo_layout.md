@@ -43,11 +43,12 @@ distributed-web-scraper/
 │   ├── questions.json      # the 30 test questions: category, question, expected answer, source URLs (as in
 │   │                       # pages.url), related_urls (Recall@5 ignores them), depends_on for link-only hops
 │   ├── run.py              # asks each question through POST /ask, has an LLM judge grade the answer
-│   │                       # (prompts/judge.md); writes results/<mode>_<setting>.json
+│   │                       # (prompts/judge.md); writes results/<mode>_<setting>.json, or <name>.json with --name
 │   ├── report.py           # per-category tables (Recall@5, judge score, refusals, time) from the results;
 │   │                       # writes hand_check.csv and prints your agreement with the judge
-│   └── results/            # one JSON per run: answers, citations, retrieved URLs, verdicts;
-│                           # rag_<setting>.json final, *_before*.json the runs before the fixes
+│   ├── links.py            # graph mode's page finding with and without the link edges (no model calls)
+│   └── results/            # one JSON per run: answers, citations, retrieved URLs, verdicts; compare_*.json RAG
+│                           # against graph, rag_<setting>.json the chunk sizes, *_before*.json before the fixes
 ├── graph/
 │   ├── ontology.md         # the knowledge graph's 5 node and 9 edge types, entity resolution, provenance
 │   └── merge_check.csv     # 20 resolutions (rules 2 and 3) marked by hand: same thing or not

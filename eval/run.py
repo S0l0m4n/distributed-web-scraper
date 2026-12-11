@@ -10,12 +10,14 @@ A question whose reference answer starts with Yes or No needs an answer that sta
 the same word: one that gives only the facts the yes or no follows from is at most partial,
 whatever the judge says (yes_no_checked). Checked in code, as a fixed rule.
 
-Results go to eval/results/<mode>_<setting>.json, rewritten after each question. Graph
-mode always uses the large chunks, the graph's own: its results are graph_large.json.
+Results go to eval/results/<mode>_<setting>.json, rewritten after each question, or to
+eval/results/<name>.json with --name, so a repeated run doesn't replace an earlier one.
+Graph mode always uses the large chunks, the graph's own: its results are graph_large.json.
 eval/report.py turns them into tables, at no cost.
 
 Needs the API and workers running, and VIEWER_PASSWORD in .env.
 Run from the repo root: python -m eval.run [--mode graph] [--setting small] [--limit 3]
+                                           [--name compare_graph_a]
 """
 import argparse
 import json
@@ -105,6 +107,7 @@ def main():
     parser.add_argument("--mode", default="rag", choices=["rag", "graph"])
     parser.add_argument("--setting", default="small", choices=["small", "large"])
     parser.add_argument("--limit", type=int, help="only the first N questions (a trial)")
+    parser.add_argument("--name", help="results file name, without .json")
     args = parser.parse_args()
     if args.mode == "graph":
         args.setting = "large"  # the chunks the graph was built from
@@ -112,7 +115,7 @@ def main():
     load_dotenv()
     questions = json.loads(QUESTIONS.read_text())[:args.limit]
     token = login("viewer", os.environ["VIEWER_PASSWORD"])
-    out = RESULTS / f"{args.mode}_{args.setting}.json"
+    out = RESULTS / f"{args.name or f'{args.mode}_{args.setting}'}.json"
     RESULTS.mkdir(exist_ok=True)
     results = []
     with connect() as conn:
