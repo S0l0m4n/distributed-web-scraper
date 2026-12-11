@@ -150,7 +150,7 @@ distributed-web-scraper/
 │   ├── fmt.py              # times in local time, minutes, safe Markdown links
 │   ├── graph.py            # a graph node by name, its direct neighbours drawn (st-link-analysis); click an edge
 │   │                       # for its sources, a node to open it
-│   ├── header.py           # each page's title, level with blue buttons: Ask, Search, Graph (dashboard) or Back
+│   ├── header.py           # each page's title, level with blue buttons: Ask, Graph, Search (dashboard) or Back
 │   ├── login.py            # login screen (user dropdown), log out, expired token back to login; login cookie
 │   ├── requirements.txt    # streamlit, requests, beautifulsoup4, st-link-analysis (the UI image only)
 │   ├── safe.py             # scraped text as plain Markdown; fetched pages without scripts (policy allows only

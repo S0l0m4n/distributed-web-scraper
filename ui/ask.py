@@ -27,24 +27,16 @@ EXAMPLE = ("How is the aubergine charred in the Life & Lemons baba ganoush and i
 ANSWER_SIZE = "1.5rem"  # the answer's text: the page's normal size, not a heading
 # Ask is red like Search's Open buttons, but taller, so it stands out; the citations' Open
 # buttons are Search's exactly. The answer's citation numbers are small grey superscripts,
-# as on Wikipedia. Site's help icon sits right after its label, as Mode's does (a select
-# box otherwise pushes it to the far right). The ? icons' tooltips are slightly see-through
-# (90% opaque, as tooltips usually are); !important, or the fade-in animation's end value
-# would win.
+# as on Wikipedia.
 STYLE = """<style>
 .st-key-ask-button button { background: ACCENT; border-color: ACCENT; border-radius: 0.5rem;
                             min-height: 3.6rem; }
 .st-key-ask-button button p { color: white; font-size: 1.25rem; font-weight: 600; }
-.st-key-ask_site [data-testid="stWidgetLabel"] { justify-content: flex-start; }
-.st-key-ask_site [data-testid="stWidgetLabel"] > * { flex: none; }
-.st-key-ask_site [data-testid="stTooltipIcon"] { margin-left: 0.25rem !important;
-                                                 position: static !important; }
 .st-key-citations [class*="st-key-open-"] a { background: ACCENT; border-radius: 0.5rem;
                                               justify-content: center; }
 .st-key-citations [class*="st-key-open-"] p { color: white; font-size: 1rem; }
 .st-key-answer p { font-size: ANSWER_SIZE; font-weight: 400; }
 .st-key-answer sup { color: grey; font-size: 0.7em; margin-left: 0.1em; }
-div:has(> [data-testid="stTooltipContent"]) { opacity: 0.9 !important; }
 </style>""".replace("ACCENT", ACCENT).replace("ANSWER_SIZE", ANSWER_SIZE)
 
 # A citation number in the answer after md(): " \[2\]" (Markdown-escaped).

@@ -52,7 +52,7 @@ def show(api, role):
         typed = words_col.text_input("Words", key="search_words",
                                      placeholder='lemon pasta, "red cabbage", soup -tomato')
         chosen = site_col.selectbox("Site", sites, key="search_site")
-        submitted = button_col.form_submit_button("Search")
+        submitted = button_col.form_submit_button("Search", type="primary", width="stretch")
     if submitted:
         new = {}  # no words: list every document (of the chosen site)
         if typed.strip():
