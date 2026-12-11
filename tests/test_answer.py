@@ -173,6 +173,24 @@ def test_one_named_site_is_searched_alone_and_a_site_filter_overrides_names(conn
         "life-and-lemons", "mealdb", "wikibooks"}  # no site named: every site
 
 
+def test_the_last_2_of_8_sources_go_to_pages_not_already_sent(conn):
+    # Page 0 has the 8 nearest chunks; pages 1 and 2 are further away.
+    for page, count in enumerate([8, 2, 1]):
+        add_version(conn, f"https://x.org/{page}",
+                    [(f"Page {page} part {i}", vec(d0=1, d1=page + i / 10)) for i in range(count)])
+    cache(conn, "Which page?", vec(d0=1), "query")
+    assert [c["text"] for c in sources(conn, "Which page?")[0]] == [
+        *(f"Page 0 part {i}" for i in range(6)), "Page 1 part 0", "Page 2 part 0"]
+
+
+def test_with_one_page_all_8_sources_come_from_it(conn):
+    add_version(conn, "https://x.org/0",
+                [(f"Page 0 part {i}", vec(d0=1, d1=i / 10)) for i in range(10)])
+    cache(conn, "Which page?", vec(d0=1), "query")
+    assert [c["text"] for c in sources(conn, "Which page?")[0]] == [
+        f"Page 0 part {i}" for i in range(8)]
+
+
 def test_with_nothing_retrieved_the_answer_is_a_refusal_without_asking_the_llm(conn, claude):
     cache(conn, "What meat is in the stew?", vec(d0=1), "query")  # and no pages at all
     job_id = queue_answer(conn, "What meat is in the stew?")

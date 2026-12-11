@@ -39,8 +39,14 @@ distributed-web-scraper/
 │   └── repo_layout.md      # this file
 ├── dump/                   # SQL database backup files
 ├── eval/                   # the evaluation (Part B)
-│   └── questions.json      # the 30 test questions: category, question, expected answer, source URLs (as in
-│                           # pages.url), related_urls (Recall@5 ignores them), depends_on for link-only hops
+│   ├── questions.json      # the 30 test questions: category, question, expected answer, source URLs (as in
+│   │                       # pages.url), related_urls (Recall@5 ignores them), depends_on for link-only hops
+│   ├── run.py              # asks each question through POST /ask, has an LLM judge grade the answer
+│   │                       # (prompts/judge.md); writes results/<mode>_<setting>.json
+│   ├── report.py           # per-category tables (Recall@5, judge score, refusals, time) from the results;
+│   │                       # writes hand_check.csv and prints your agreement with the judge
+│   └── results/            # one JSON per run: answers, citations, retrieved URLs, verdicts;
+│                           # rag_<setting>.json final, *_before*.json the runs before the fixes
 ├── scraper/                # our Python package; run modules from the repo root with `python -m scraper.<module>`
 │   ├── __init__.py         # empty; marks scraper/ as a package
 │   ├── answer.py           # cited answers: ask() runs the embed_query job, then the answer job (top 8 chunks to the
@@ -96,7 +102,8 @@ distributed-web-scraper/
 │                           # Failures: retry or dead. Heartbeat every 5 s in the workers table. SIGTERM: finish
 │                           # the job, then exit. Loads the LLM client at start (warm_up)
 ├── prompts/                # the LLM prompt templates (the brief asks for them in the repo)
-│   └── answer.md           # answer from numbered sources only, in claims citing quotes; refuse when not stated
+│   ├── answer.md           # answer from numbered sources only, in claims citing quotes; refuse when not stated
+│   └── judge.md            # grade an answer against the reference: correct, partial or wrong, with a reason
 ├── specs/                  # Prompts for Claude to make substantial code changes (currently not tracked)
 ├── testserver/             # our own test site (Compose service testserver, port 8080), never a real site
 │   ├── __init__.py         # empty; marks testserver/ as a package

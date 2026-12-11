@@ -9,3 +9,5 @@ dump/
 .vscode/
 export/
 specs/
+eval/results/*.bak
+eval/results/*run*

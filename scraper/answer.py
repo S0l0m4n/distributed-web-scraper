@@ -43,6 +43,7 @@ from scraper.retrieve import (
 HOST = "anthropic:interactive"  # not anthropic:bulk: answers never wait behind extraction
 PRIORITY = 10  # claimed before bulk jobs
 CONTEXT_CHUNKS = 8  # sources sent to the LLM: ~1,600 tokens of small chunks
+OTHER_PAGES = 2  # of those, kept for pages the best-ranked ones don't cover (see context)
 ANSWER_WAIT = 60  # seconds to wait for a worker to answer
 PROMPT = Path(__file__).resolve().parent.parent / "prompts" / "answer.md"
 REFUSAL = "The scraped pages don't answer this."
@@ -160,15 +161,34 @@ def interleave(lists):
     return out
 
 
+def context(ranked):
+    """The CONTEXT_CHUNKS chunks to send, in rank order. The first slots go by rank; the
+    last OTHER_PAGES go to the best chunk of each next page not yet sent, so one page's
+    many sections can't crowd out a second page the question also needs (a multi-hop
+    question's next step). Slots left over, as when only one page matches, go by rank."""
+    chosen = set(range(min(CONTEXT_CHUNKS - OTHER_PAGES, len(ranked))))
+    pages = {ranked[i]["source_url"] for i in chosen}
+    for i in range(len(chosen), len(ranked)):  # the best chunk of each page not yet sent
+        if len(chosen) == CONTEXT_CHUNKS:
+            break
+        if ranked[i]["source_url"] not in pages:
+            chosen.add(i)
+            pages.add(ranked[i]["source_url"])
+    rest = [i for i in range(len(ranked)) if i not in chosen]  # too few other pages
+    chosen.update(rest[:CONTEXT_CHUNKS - len(chosen)])
+    return [ranked[i] for i in sorted(chosen)]
+
+
 def sources(conn, question, site=None, setting="small"):
     """The chunks to send (at most CONTEXT_CHUNKS) and the first URLS distinct source URLs.
     A given site is searched alone. Otherwise the sites the question names decide: one is
-    searched alone; two or more take turns, so each gets an equal share of the sources."""
+    searched alone; two or more take turns, so each gets an equal share of the sources.
+    The last sources go to pages the first ones don't cover (context)."""
     names = [site] if site else named_sites(question)
     found = [hybrid(conn, question, site=s, setting=setting)[0] for s in names or [None]]
     ranked = interleave(found)
     urls = list(dict.fromkeys(c["source_url"] for c in ranked))[:URLS]
-    return ranked[:CONTEXT_CHUNKS], urls
+    return context(ranked), urls
 
 
 def answer(conn, question, site=None, setting="small", job_id=None):

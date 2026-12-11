@@ -42,8 +42,8 @@
   {
     "id": 5,
     "category": "single_fact",
-    "question": "What does the hollandaise sauce page suggest serving it with?",
-    "answer": "Asparagus. (\"Germans have a very long tradition of eating asparagus. Predominantly the white kind. And we do eat it with either melted butter or a Sauce Hollandaise.\")",
+    "question": "Which vegetable does the hollandaise sauce page say is eaten with the sauce?",
+    "answer": "Asparagus, the white kind, as eaten in Germany. (\"Germans have a very long tradition of eating asparagus. Predominantly the white kind. And we do eat it with either melted butter or a Sauce Hollandaise.\")",
     "source_urls": [
       "https://life-and-lemons.com/easy-sauce-hollandaise/"
     ],

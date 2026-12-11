@@ -180,3 +180,50 @@ The large setting averages well under its 600-token limit because sections are n
 
 The Streamlit UI gets an Ask page: a question, a site filter, a RAG/GraphRAG choice (GraphRAG disabled until graph mode exists), the answer, and each citation with its quote, a link to our document page and the source address. Streamlit re-runs the whole page script after every click, so answers are kept in the session by question, site and mode: only a new question calls `/ask` (a paid model call). The question lives in the URL, as Search's words do, so the browser's back button works. A document opened from a citation carries `from=ask` in its URL, and its back link returns to the answer instead of the search: the URL rather than a note in the session, because the browser's own back button and a new tab would leave a session note stale. The dashboard's Search and Ask are text buttons: no icon reads as "ask a question" the way a magnifying glass reads as search.
 
+## Evaluation: the script and the LLM judge
+
+`eval/run.py` sends each of the 30 questions through `POST /ask`, as a user would, so a run measures the whole system (API, queue, workers, retrieval, answer prompt). An LLM judge (`prompts/judge.md`, Claude Haiku) then grades each answer against the question's reference answer: correct (1), partial (1/2) or wrong (0), giving its reason before its verdict so the verdict follows from it. The judge is evaluation tooling, not part of the system: it's the one model call made outside the queue, still logged in `model_calls` (kind `judge`). `eval/report.py` makes the per-category tables from the stored results at no cost: Recall@5 (any expected source URL among the top 5 retrieved; `related_urls` not counted), judge score, refusals, median seconds, and mean words per answer, since the judge grades facts and would not show verbosity. Results are shown as counts (7.5/10), not percentages: with 2 listing questions, one answer moves a percentage by 50 points.
+
+The 3-question trial caught the judge being lenient. Asked whether the beetroot recipe needs cooking, the system listed a prep time and "pre-cooked beetroot" but never said "no"; the judge marked it correct, its reason saying the answer matched "the key fact that no cooking is needed", a conclusion the judge drew itself. System and judge are the same model and fill the same gap. Telling the judge that the answer must state the reference's answer itself wasn't enough: on the re-run the system answered "does not state a cooking time" and the judge accepted it as meaning "no". So the rule is now checked in code (`yes_no_checked` in `eval/run.py`): when the reference starts with Yes or No (Q2, Q3), the answer must start with the same word, or a "correct" verdict becomes "partial". A fixed rule like this is cheaper and more reliable in code than in a prompt; the judge keeps the judgements code can't make. This is what the hand check of 10 answers is for.
+
+## Answer prompt tuning
+
+The first trial answers were right but padded (about 24 words against 2–8-word references): every citable fact near the topic was stated, yes/no questions got the facts without the yes or no, and claims said "according to the source". Asked whether the beetroot hummus includes a cooking time for the beetroot, the model even refused: it over-applied the rule that an unstated fact is unknown, though "pre-cooked beetroot" is stated and settles it. The prompt now says: answer in the first claim, starting with Yes or No for a yes/no question; give only what was asked; don't refer to the sources in the text; and a stated fact that settles the question does answer it. Its examples are deliberately not from the evaluation questions (an earlier example quoted Q1's "Total Time: 25 min" word for word), so the prompt can't hand the model an answer it is then scored on.
+
+## Context selection: two slots for other pages
+
+The first small run refused 7 of 8 multi-hop questions, though both pages they need were often retrieved. The 8 chunks sent to the model went by rank, and one page's sections took nearly all of them: for Q19, 7 of 8 were sections of Cooking Sugar, and the Acid Drops page (which says which sugar stage it uses) wasn't sent; for Q21, 7 of 8 were Ají de Gallina, and Aji Amarillo, the 3rd page by rank, got none. A cap of 3 chunks per page was considered and rejected: a question about one page whose answer spans 4 or more sections would lose them to weaker chunks from other pages. Instead the first 6 slots still go by rank and the last 2 go to the best chunk of each next page not yet sent (`context()` in `scraper/answer.py`); with only one page matching, they go by rank, so 8 chunks are still sent. Q19 and Q21 now send every page they need. Q22–24 don't: their third page (Mirin, Agar Jelly, Barbecue Rub) ranks nowhere near the top, because the question never names it; this is the case for graph traversal.
+
+## Evaluation: one question reworded, one fault kept
+
+Q5 asked what the hollandaise sauce page "suggests serving it with". The page's only suggestion is "enjoy it with whatever you like"; asparagus comes up as a German tradition, not a suggestion, so a careful reader could answer otherwise and be right. The question now asks which vegetable the page says is eaten with the sauce. The test for changing a question after seeing results: is the reference the only reasonable answer to the question as written? Q9 passed it and stays as it is: the system quoted "Babi panggang is an Indonesian term" and still said the sources don't state the language, an over-literal refusal, the same fault behind Q2's refusal and the answers that flip between runs. That was fixed in the answer prompt instead, with an example from outside the questions (a fact stated in other words is stated). The two small runs before these changes differed in 3 of 30 verdicts (1.5 points of judge score): the noise any comparison here has to beat.
+
+## Evaluation: results and the chunk-size comparison
+
+Final runs, after the prompt fixes, the two reserved context slots and the Q5 rewording (`eval/results/rag_small.json`, `rag_large.json`). Judge score: correct 1, partial 1/2, wrong 0.
+
+| Category | n | Small: judge | Large: judge | Small: refused | Large: refused | Small: All@5 | Large: All@5 |
+|---|---|---|---|---|---|---|---|
+| single_fact | 10 | 10 | 10 | 0 | 0 | 10 | 10 |
+| multi_source | 6 | 3 | 3.5 | 0 | 0 | 6 | 6 |
+| multi_hop | 8 | 2 | 2 | 4 | 6 | 6 | 4 |
+| listing | 2 | 1 | 0.5 | 1 | 1 | 0 | 0 |
+| unanswerable | 4 | 4 | 4 | 4 | 4 | 4 | 4 |
+| **all** | 30 | **20** | **20** | 9 | 11 | 26 | 24 |
+
+Median time per question: 3.4 s small, 3.0 s large. Mean answer length: 23.5 and 27.1 words. Cost per answer: $0.00046 small, $0.00050 large (2,483 against 2,845 input tokens: a "large" chunk is often a whole short page, so large sends only 15% more, not the 3 times its nominal size suggests).
+
+**Noise.** Two runs of small with nothing changed (`rag_small_before_a.json`, `rag_small_before_b.json`) differed in 3 of 30 verdicts and scored 18.5 and 17. All three changes were partial to wrong on questions at the refusal boundary, where the model wavers between answering in part and refusing. So a difference under about 3 verdicts (1.5 points) isn't evidence of anything.
+
+**Before and after.** Before the fixes: small 18.5 and 17, large 17.5 (`rag_large_before.json`). After: 20 and 20. Single-fact rose from 8–8.5 to 10 in both settings, beyond the noise: Q5 (reworded) and Q9 (the "stated in other words" rule) are now correct. Multi-hop rose from 1–1.5 to 2, and small's refusals there fell from 6–7 of 8 to 4; Q19 became correct once the reserved slots sent the Acid Drops page next to Cooking Sugar. The three changes went into one run, so their effects can't be separated; with this noise, telling them apart would take several runs each.
+
+**Chunk size: no winner; small kept.** Small and large tie at 20/30, and before the fixes they differed by 1 point, inside the noise. Cost and speed differences are negligible. Small stays the default because its citations point at a narrower passage (a reader who opens the source lands nearer the fact), and because it is already the default throughout API, UI and tests. Graph extraction uses large chunks either way (one call covers more text, and an edge needs both ends in one chunk).
+
+**Q21: a fact only a link holds.** The Ají de Gallina recipe asks for "3 hot yellow South American chilis", and only the hyperlink on those words says they are Aji Amarillo. The Aji Amarillo chunk is now sent, but no text links it to the recipe, so the system refuses, which is right for a text-only system. `questions.json` marks Q21 (and Q17) `depends_on: "link_edges"`; the link-table bonus is what would answer it.
+
+**Still weak:** multi-source (3–3.5 of 6), where the answer often covers one site and leaves out the other, and multi-hop with three pages (Q22–24), whose third page ranks nowhere near the top because the question never names it.
+
+**Caveat on Recall@5 and All@5.** Both are taken from the top 5 distinct URLs of the whole ranked list, not only from the 8 chunks sent to the model, so they overstate what the model saw: a page can count as retrieved without any of its chunks being sent. Small and large are measured the same way, so the comparison holds; the judge score and refusals reflect what the model could actually use.
+
+**Judge agreement: 10/10.** I graded 10 answers of the final small run by hand (`eval/hand_check.csv`): the first two questions of each category by id, so every category is covered, and the sample held 5 correct, 3 partial and 2 wrong verdicts. My marks matched the judge's on all 10. This is after the yes/no fix: the earlier judge had passed an answer that never said "no" (see "the script and the LLM judge"), so the agreement holds for the judge as it now is, not as it started.
+
