@@ -47,6 +47,8 @@ distributed-web-scraper/
 │   │                       # writes hand_check.csv and prints your agreement with the judge
 │   └── results/            # one JSON per run: answers, citations, retrieved URLs, verdicts;
 │                           # rag_<setting>.json final, *_before*.json the runs before the fixes
+├── graph/
+│   └── ontology.md         # the knowledge graph's 5 node and 8 edge types, identity rules, provenance
 ├── scraper/                # our Python package; run modules from the repo root with `python -m scraper.<module>`
 │   ├── __init__.py         # empty; marks scraper/ as a package
 │   ├── answer.py           # cited answers: ask() runs the embed_query job, then the answer job (top 8 chunks to the

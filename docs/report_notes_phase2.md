@@ -34,7 +34,7 @@ Question 26 needs a Cuisine node type and a FROM_CUISINE edge (Recipe → Cuisin
 
 ## Known gap: TheMealDB category and cuisine fields are empty
 
-The Phase 1 extractor leaves the structured `category` and `cuisine` fields empty for TheMealDB (and Wikibooks), although TheMealDB's JSON has them and each page shows them as text. Filling them would let cuisine edges be built straight from the fields, with no LLM. We left it: LLM extraction covers it, and the fix would change tested Phase 1 code. Revisit if extraction misses the cuisine line on some pages.
+The Phase 1 extractor leaves the structured `category` and `cuisine` fields empty for TheMealDB (and Wikibooks), although TheMealDB's JSON has them and each page shows them as text. Filling them would let cuisine edges be built straight from the fields, with no LLM. We left it: LLM extraction covers it, and the fix would change tested Phase 1 code. Revisit if extraction misses the cuisine line on some pages. Checked when writing the ontology: the field is filled only for Life & Lemons, and there it holds diet labels ("High protein breakfast", "gluten-free baking"), not cuisines. So FROM_CUISINE comes from the LLM on every site, and the field isn't used.
 
 ## Evaluation: how the unanswerable questions were chosen
 
@@ -226,4 +226,8 @@ Median time per question: 3.4 s small, 3.0 s large. Mean answer length: 23.5 and
 **Caveat on Recall@5 and All@5.** Both are taken from the top 5 distinct URLs of the whole ranked list, not only from the 8 chunks sent to the model, so they overstate what the model saw: a page can count as retrieved without any of its chunks being sent. Small and large are measured the same way, so the comparison holds; the judge score and refusals reflect what the model could actually use.
 
 **Judge agreement: 10/10.** I graded 10 answers of the final small run by hand (`eval/hand_check.csv`): the first two questions of each category by id, so every category is covered, and the sample held 5 correct, 3 partial and 2 wrong verdicts. My marks matched the judge's on all 10. This is after the yes/no fix: the earlier judge had passed an answer that never said "no" (see "the script and the LLM judge"), so the agreement holds for the judge as it now is, not as it started.
+
+## Ontology
+
+`graph/ontology.md` fixes 5 node types (Recipe, Ingredient, Technique, Equipment, Cuisine) and 8 edge types (USES, HAS_COMPONENT, SUBSTITUTE_FOR, MADE_FROM, VARIETY_OF, USES_TECHNIQUE, USES_EQUIPMENT, FROM_CUISINE), each there because a multi-hop or listing question needs it for a hop. Identity: a recipe with its own page by its URL; a sub-recipe without one by site and normalised title; every other type by normalised name (lower case, accents stripped, singular, quantities and parenthesised notes removed), with the original names kept as aliases. Recipe nodes and a reference page's own node come from Phase 1 fields; all edges come from the LLM, per chunk, each with a supporting span that must be found in its chunk. Detail goes into properties, not new types: the amount a recipe uses is a property of USES, as the brief's "recommended" is a property of REQUIRES. Category, tags and nutrition were left out: filters or rarely stated, not hops. A method such as Q22's mirin substitute (sugar dissolved in sake) isn't an edge: graph retrieval reaches the Mirin node, and the method comes from the chunks behind it.
 
