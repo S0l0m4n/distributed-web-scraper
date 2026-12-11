@@ -20,6 +20,7 @@ st.set_page_config(page_title="Recipe scraper", layout="wide")
 PAGES = [st.Page("dashboard.py", title="Dashboard", url_path="dashboard", default=True),
          st.Page("search.py", title="Search", url_path="search"),
          st.Page("ask.py", title="Ask", url_path="ask"),
+         st.Page("graph.py", title="Graph", url_path="graph"),
          st.Page("document.py", title="Document", url_path="document")]
 
 if "token" not in st.session_state:

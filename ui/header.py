@@ -1,5 +1,5 @@
 """The top of every page: the title, with blue buttons level with it on the right. On the
-dashboard they're Ask and Search; elsewhere Back."""
+dashboard they're Ask, Search and Graph; elsewhere Back."""
 import streamlit as st
 
 from ui import login
@@ -13,8 +13,8 @@ STYLE = """<style>
 
 
 def header(title, back=None, big=False):
-    """back: (where to, page file, query params) for the Back button; None: the Ask and
-    Search buttons. big: the title as st.title (a recipe's name) rather than st.header."""
+    """back: (where to, page file, query params) for the Back button; None: the Ask,
+    Search and Graph buttons. big: the title as st.title (a recipe's name) rather than st.header."""
     st.markdown(STYLE, unsafe_allow_html=True)
     title_col, corner_col = st.columns([9, 3], vertical_alignment="center")
     (title_col.title if big else title_col.header)(title)
@@ -28,3 +28,5 @@ def header(title, back=None, big=False):
                 st.page_link("ask.py", label="Ask", help="Ask a question, answered with "
                                                          "citations")
                 st.page_link("search.py", label="Search", help="Find pages by their words")
+                st.page_link("graph.py", label="Graph", help="See how recipes and "
+                                                             "ingredients connect")

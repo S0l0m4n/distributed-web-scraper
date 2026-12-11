@@ -115,6 +115,12 @@ class Api:
     def raw_page(self, page_id, scrape_id=None):
         return self.get(f"/pages/{page_id}/raw", scrape_id=scrape_id)
 
+    def graph_nodes(self, q):
+        return self.get("/graph/nodes", q=q)
+
+    def graph_neighbors(self, node_id, limit=None):
+        return self.get(f"/graph/nodes/{node_id}/neighbors", limit=limit)
+
     def ask(self, question, site=None, mode="rag"):
         body = {"question": question, "mode": mode} | ({"site": site} if site else {})
         return request("POST", "/ask", self.token, timeout=ASK_TIMEOUT, json=body)

@@ -23,6 +23,7 @@ from api.auth import check_login, make_token, require_admin, require_viewer, see
 from scraper.answer import ANSWER_WAIT, NotAnswered, ask
 from scraper.config import load_sites
 from scraper.db import connect, create_tables
+from scraper.graph_view import find_nodes, neighborhood
 from scraper.queue import requeue_dead
 from scraper.retrieve import QueryNotEmbedded, hybrid
 from scraper.schema import Block, Recipe
@@ -590,6 +591,70 @@ def ask_question(body: Question, conn=Depends(get_conn), user=Depends(require_vi
         return ask(conn, body.question, body.site, body.setting, mode=body.mode)
     except NotAnswered as e:
         raise HTTPException(status.HTTP_504_GATEWAY_TIMEOUT, str(e)) from e
+
+
+# --- knowledge graph ---
+
+class GraphNode(BaseModel):
+    id: int
+    type: str = Field(description="Recipe, Ingredient, Technique, Equipment or Cuisine")
+    name: str
+    site: str | None = Field(description="a recipe's site; other nodes are shared by all sites")
+    url: str | None = Field(description="the node's own page, if it has one")
+
+
+class FoundNode(GraphNode):
+    edges: int = Field(description="edges that start or end at it")
+
+
+class NearNode(GraphNode):
+    hop: int = Field(description="steps from the start node; 0 is the start itself")
+
+
+class EdgeEvidence(BaseModel):
+    url: str
+    page_id: int = Field(description="GET /documents/{page_id}")
+    span: str = Field(description="the page's words that state the edge")
+
+
+class GraphEdge(BaseModel):
+    id: int
+    type: str = Field(description="e.g. USES, REFERS_TO")
+    from_: int = Field(alias="from", serialization_alias="from", description="a node's id")
+    to: int
+    amount: str | None = Field(description="USES only, if the page gives one")
+    evidence: list[EdgeEvidence]
+
+
+class Neighborhood(BaseModel):
+    total: int = Field(description="neighbours within depth, also those past limit")
+    nodes: list[NearNode] = Field(description="the start node first, then the nearest")
+    edges: list[GraphEdge]
+
+
+@app.get("/graph/nodes", summary="Find graph nodes by name", response_model=list[FoundNode],
+         tags=["graph"])
+def graph_nodes(q: str = Query(min_length=1, description="part of a name, e.g. teriyaki"),
+                limit: int = Query(20, ge=1, le=100), conn=Depends(get_conn),
+                user=Depends(require_viewer)):
+    """Nodes of the knowledge graph with these words in their name, or in a name a page used
+    for them. A node with exactly that name comes first, then the best connected."""
+    return find_nodes(conn, q, limit)
+
+
+@app.get("/graph/nodes/{node_id}/neighbors", summary="The subgraph around a node",
+         response_model=Neighborhood, tags=["graph"])
+def graph_neighbors(node_id: int, depth: int = Query(1, ge=1, le=2),
+                    limit: int | None = Query(None, ge=1, description="at most this many "
+                                              "neighbours, nearest first; default: all"),
+                    conn=Depends(get_conn), user=Depends(require_viewer)):
+    """The nodes within depth steps of a node, following edges both ways, and the edges
+    between them, each with the pages and words that state it. Nodes very many pages point at
+    (salt) are shown but not walked through, unless one is the start."""
+    found = neighborhood(conn, node_id, depth, limit)
+    if found is None:
+        raise not_found("Node")
+    return found
 
 
 # --- dead-letter queue ---

@@ -14,7 +14,8 @@ distributed-web-scraper/
 │   ├── auth.py             # bcrypt passwords, users from .env, JWT login tokens, admin/viewer role checks
 │   └── main.py             # endpoints: login, health, workers, sites, scrapes, raw pages, documents and versions,
 │                           # full-text search with highlighted snippets, hybrid search over chunks (waits for the
-│                           # question's embed_query job), cited answers (POST /ask), dead-letter queue
+│                           # question's embed_query job), cited answers (POST /ask), graph nodes and their
+│                           # neighbours, dead-letter queue
 ├── autoscaler/             # optional container (Compose profile autoscale): as many workers as the queue needs
 │   ├── Dockerfile          # its own image: python:3.12-slim + autoscaler/requirements.txt + scraper/db.py
 │   ├── __init__.py         # empty; marks autoscaler/ as a package
@@ -85,6 +86,7 @@ distributed-web-scraper/
 │   │                       # cache, then resolves entities
 │   ├── graph_retrieve.py   # graph mode's retrieval: question words matched to nodes, a 2-hop walk that doesn't
 │   │                       # cross hubs, evidence chunks ranked by distance + hops; facts for the prompt
+│   ├── graph_view.py       # graph nodes by name, and the subgraph around one with each edge's sources (API, UI)
 │   ├── kg_resolve.py       # entity resolution: rule 2 links pages to the pages they link (REFERS_TO edges), rule 3
 │   │                       # merges word-order variants; `--check` on the rebuild writes graph/merge_check.csv
 │   ├── links.py            # extract_links() from HTML; link_kind(): content, pagination or skip; is_document()
@@ -145,9 +147,11 @@ distributed-web-scraper/
 │   ├── document.py         # tabs: recipe summary, full cleaned page, original page (full height), HTML source;
 │   │                       # versions; id and version in the URL; back to the search, or to the answer (from=ask)
 │   ├── fmt.py              # times in local time, minutes, safe Markdown links
-│   ├── header.py           # each page's title, level with blue buttons: Ask and Search (dashboard) or Back
+│   ├── graph.py            # a graph node by name, its direct neighbours drawn (st-link-analysis); click an edge
+│   │                       # for its sources, a node to open it
+│   ├── header.py           # each page's title, level with blue buttons: Ask, Search, Graph (dashboard) or Back
 │   ├── login.py            # login screen (user dropdown), log out, expired token back to login; login cookie
-│   ├── requirements.txt    # streamlit, requests, beautifulsoup4 (the UI image only)
+│   ├── requirements.txt    # streamlit, requests, beautifulsoup4, st-link-analysis (the UI image only)
 │   ├── safe.py             # scraped text as plain Markdown; fetched pages without scripts (policy allows only
 │   │                       # Streamlit's height script, by hash), live site on/off
 │   └── search.py           # keywords, site filter, highlighted snippets, pages of 10; no words: all documents;

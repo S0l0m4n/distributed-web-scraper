@@ -77,7 +77,8 @@ def entities(conn, question):
 
 # Every node within HOPS of the seeds, at its fewest hops, and every edge walked, at the
 # hop of the node it led to. A seed may start past hop 0 (ranked as further out); it still
-# walks HOPS. A hub is reached, but no edge leads on from it.
+# walks HOPS. A hub is reached, but no edge leads on from it; a seed is always walked, hub or
+# not (entities() has already left hubs out of a question's seeds).
 WALK = """
 WITH RECURSIVE incoming AS (
     SELECT dst_id AS id, count(*) AS n FROM kg_edge GROUP BY dst_id
@@ -94,7 +95,7 @@ walk (node_id, hop, edge_id, start) AS (
     SELECT s.there, w.hop + 1, s.edge_id, w.start
     FROM walk w JOIN step s ON s.here = w.node_id
     LEFT JOIN incoming i ON i.id = w.node_id
-    WHERE w.hop < w.start + %(hops)s AND coalesce(i.n, 0) <= %(hub)s
+    WHERE w.hop < w.start + %(hops)s AND (w.edge_id IS NULL OR coalesce(i.n, 0) <= %(hub)s)
 )
 SELECT node_id, hop, edge_id FROM walk
 """

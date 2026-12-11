@@ -1,5 +1,6 @@
 # The UI image only: Streamlit; requests for the API calls; BeautifulSoup to make fetched
-# pages safe to show.
+# pages safe to show; st-link-analysis to draw the knowledge graph.
 streamlit==1.67.0
 requests==2.32.3
 beautifulsoup4==4.13.4
+st-link-analysis==0.4.0

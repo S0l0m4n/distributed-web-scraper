@@ -149,6 +149,24 @@ class FakeApi:
             raise FakeApi.ask_reply
         return FakeApi.ask_reply
 
+    def graph_nodes(self, q):
+        FakeApi.calls.append(("graph_nodes", q))
+        return [{"id": 5, "type": "Recipe", "name": "Teriyaki Sauce", "site": "wikibooks",
+                 "url": "https://example.com/teriyaki/", "edges": 32},
+                {"id": 6, "type": "Ingredient", "name": "teriyaki glaze", "site": None,
+                 "url": None, "edges": 1}]
+
+    def graph_neighbors(self, node_id, limit=None):
+        FakeApi.calls.append(("graph_neighbors", node_id))
+        return {"total": 1, "nodes": [
+            {"id": 6, "type": "Ingredient", "name": "teriyaki glaze", "site": None, "url": None,
+             "hop": 0},
+            {"id": 8, "type": "Recipe", "name": "Scallops", "site": "wikibooks", "url": None,
+             "hop": 1}], "edges": [
+            {"id": 1, "type": "USES", "from": 8, "to": 6, "amount": "1 cup", "evidence": [
+                {"url": "https://example.com/scallops/", "page_id": 7,
+                 "span": "1 cup teriyaki glaze"}]}]}
+
     def raw_page(self, page_id, scrape_id=None):
         FakeApi.calls.append(("raw_page", page_id, scrape_id))
         return {"page_id": page_id, "url": "https://example.com/lemon-pasta/", "site": "demo",
@@ -480,3 +498,17 @@ def test_no_answer_in_time_says_what_to_check(monkeypatch):
     assert error.startswith("No answer within a minute: are the workers running?")
     assert "answer job 12 not done after 60 s" in error
 
+
+# --- graph ---
+
+def test_choosing_a_match_opens_that_nodes_neighbours_and_puts_it_in_the_url():
+    at = run("viewer", view="graph.py")
+    at.text_input[0].input("teriyaki")
+    labelled(at.button, "Find").click().run()
+    assert ("graph_nodes", "teriyaki") in FakeApi.calls
+    labelled(at.button, "teriyaki glaze").click().run()
+    at.run()  # what a click on an edge does: the neighbours are kept, not asked for again
+    assert not at.exception
+    assert [c for c in FakeApi.calls if c[0] == "graph_neighbors"] == [("graph_neighbors", 6)]
+    assert at.query_params["id"] == "6"
+    assert texts(at.subheader) == ["teriyaki glaze"]

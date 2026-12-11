@@ -20,9 +20,11 @@ from api.main import app, get_conn, get_conn_or_none
 from scraper import models
 from scraper.config import load_sites
 from scraper.extract import make_document
+from scraper.graph_retrieve import HUB
 from scraper.queue import claim
 from scraper.store import save_fetch, save_version
 from scraper.worker import WORKER_ID, run_job
+from tests.test_graph_retrieve import chunk, edge, hub, node
 from tests.test_models import FakeClaude
 from tests.test_retrieve import add_version, cache, vec
 
@@ -125,7 +127,7 @@ def test_swagger_labels_match_the_role_each_endpoint_needs(client):
             else:  # viewer: no label
                 assert not summary.endswith(tuple(labels.values())), (method, route.path, summary)
             roles[role] = roles.get(role, 0) + 1
-    assert roles == {"public": 2, "viewer": 11, "admin": 3}
+    assert roles == {"public": 2, "viewer": 13, "admin": 3}
 
 
 def test_viewers_cannot_use_admin_endpoints_but_admins_can_use_viewer_ones(client, viewer, admin):
@@ -453,3 +455,62 @@ def test_ask_rejects_an_unknown_site_and_swagger_offers_the_question_alone(clien
     assert schema["examples"] == [
         {"question": "What is the total time for cinnamon banana French toast?"}]
 
+
+
+# --- knowledge graph ---
+
+@pytest.fixture
+def teriyaki(conn):
+    """Scallops -> Teriyaki Sauce -> mirin and salt (a hub). Returns the ids by name."""
+    page = chunk(conn, "https://x.org/teriyaki", "¼ cup mirin", vec(d0=1))
+    ids = {"sauce": node(conn, "Recipe", "wikibooks:teriyaki sauce", "Teriyaki Sauce",
+                         "https://x.org/teriyaki"),
+           "scallops": node(conn, "Recipe", "wikibooks:scallops", "Scallops"),
+           "mirin": node(conn, "Ingredient", "mirin", "mirin"), "salt": hub(conn, "salt")}
+    conn.execute("INSERT INTO kg_alias (node_id, alias) VALUES (%s, 'sweet rice wine')",
+                 (ids["mirin"],))
+    edge(conn, "REFERS_TO", ids["scallops"], ids["sauce"])
+    edge(conn, "USES", ids["sauce"], ids["mirin"], page, "¼ cup mirin", amount="¼ cup")
+    edge(conn, "USES", ids["sauce"], ids["salt"])
+    return ids
+
+
+def neighbors(client, headers, node_id, **params):
+    return client.get(f"/graph/nodes/{node_id}/neighbors", params=params, headers=headers)
+
+
+def test_graph_nodes_are_found_by_part_of_a_name_or_by_an_alias(client, viewer, teriyaki):
+    def found(q):
+        return [(n["id"], n["site"])
+                for n in client.get("/graph/nodes", params={"q": q}, headers=viewer).json()]
+    assert found("TERI") == [(teriyaki["sauce"], "wikibooks")]
+    assert found("rice wine") == [(teriyaki["mirin"], None)]
+    assert found("wikibooks") == []  # the site in a recipe's key isn't part of its name
+    assert found("%") == []
+
+
+def test_graph_neighbors_come_with_the_sources_of_each_edge(client, viewer, teriyaki):
+    body = neighbors(client, viewer, teriyaki["sauce"]).json()
+    assert body["nodes"][0]["name"] == "Teriyaki Sauce"
+    assert {n["name"]: n["hop"] for n in body["nodes"]} == {
+        "Teriyaki Sauce": 0, "Scallops": 1, "mirin": 1, "salt": 1}
+    [mirin] = [e for e in body["edges"] if e["to"] == teriyaki["mirin"]]
+    assert (mirin["type"], mirin["from"], mirin["amount"]) == ("USES", teriyaki["sauce"], "¼ cup")
+    assert [(e["url"], e["span"]) for e in mirin["evidence"]] == [
+        ("https://x.org/teriyaki", "¼ cup mirin")]
+    assert neighbors(client, viewer, 0).status_code == 404
+
+
+def test_graph_depth_2_does_not_cross_a_hub_unless_it_is_the_start(client, viewer, teriyaki):
+    two = neighbors(client, viewer, teriyaki["scallops"], depth=2).json()
+    assert {n["name"]: n["hop"] for n in two["nodes"]} == {
+        "Scallops": 0, "Teriyaki Sauce": 1, "mirin": 2, "salt": 2}  # none of salt's dishes
+    assert neighbors(client, viewer, teriyaki["salt"]).json()["total"] > HUB
+
+
+def test_graph_limit_keeps_facts_before_links_and_says_how_many_there_are(
+        client, viewer, teriyaki):
+    body = neighbors(client, viewer, teriyaki["sauce"], limit=2).json()
+    assert body["total"] == 3
+    assert {n["name"] for n in body["nodes"]} == {"Teriyaki Sauce", "mirin", "salt"}
+    assert {e["type"] for e in body["edges"]} == {"USES"}  # no edge to a node left out

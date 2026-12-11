@@ -288,6 +288,8 @@ The last row was reached in steps, each fixing a miss seen in the data: a named 
 
 **Deviations from the plan.** No pg_trgm: exact matching found every question's entities, and fuzzy matching adds seeds, which is where the noise comes from. Hybrid chunks' nodes aren't used as seeds: hybrid's chunks fill empty slots instead. 2 hops, not 3. Graph mode always uses the large chunks, the ones the graph was built from.
 
+**Considered and left out: LLM summaries of nodes.** Microsoft's GraphRAG has the LLM write descriptions of entities and summaries of communities (clusters of nodes), which helps with broad questions about a whole collection. Our nodes hold only names, Phase 1 fields and evidence copied from the pages; the LLM gets the original chunks behind a node, and fact lines put together by code from the edges. Four reasons: the questions need exact facts joined across pages, which the source chunk states better than a summary; a summary is the model's own text, so it can't be cited, and an error in it is hard to spot; a changed page would need every node it touches summarised again, where now its evidence rows are just replaced; and it could add about 4,700 LLM calls, one per node. The cost is on overview questions ("what kinds of sauces are there?"), where summaries could help.
+
 ## Updates
 
 **A new page version replaces its graph rows** (`kg_extract.drop_old_evidence`, called by the chunk job). In the transaction that stores the new version's chunks and queues their extract jobs, the page's evidence from older versions is deleted, then the edges left with no evidence, then the nodes left with no evidence and no edges. Evidence works as a reference count: an edge another page also states (`USES onion`) keeps that page's evidence and stays, and a shared node (Beef) stays while any recipe uses it. Unchanged text is re-extracted from the cache at no cost. Only rows the page had a hand in are looked at, never the whole graph.
@@ -307,3 +309,13 @@ The last row was reached in steps, each fixing a miss seen in the data: a named 
 | v6 (lamb), after the edit and another scrape | lamb, onions, stock | v6 |
 
 After each scrape only the newest version held evidence (12 rows: nodes and edges), and the Beef node, which 86 edges from other pages still reach, stayed while the stew's edge to it came and went. v5's beef text cost 3 extraction calls, its first time under the current prompt; v6's lamb text, word for word v4's, came from the cache with no call. Asked in graph mode with `site=testfaults` ("What meat goes in the test stew?"), the answer was "Lamb goes in the test stew. [1]", citing the stew page.
+
+## Graph view
+
+**Endpoints.** `GET /graph/nodes/{id}/neighbors?depth=` (1 or 2) returns the subgraph around a node, each edge with its source URLs and spans, reusing graph mode's walk: a hub is shown but not walked through, unless it is the start. `GET /graph/nodes?q=` finds nodes by part of a name or alias; it isn't in the brief, but the page needs it, since people type names and not ids.
+
+**The page draws direct neighbours only** (a deviation from our plan's depth 1–2; the brief asks for "its neighborhood"). At two hops Teriyaki Sauce has 187 neighbours, Beef 729 and salt 2,500, which no drawing makes readable. Clicking a node opens its own neighbours instead, so a chain is followed one node at a time (Bacon-Wrapped Scallops, Teriyaki Sauce, mirin) and the browser's Back returns along it. At one hop the median recipe has 20 neighbours and 95% have at most 38, so the page's cap of 40 cuts only the largest nodes, and it says so ("40 of 65 neighbours shown"). Neighbours joined by a fact come before those joined only by a link.
+
+**Parallel edges are one line.** Several edges from one node to another (USES without an amount, USES with one, REFERS_TO) are drawn as one line, "USES, REFERS_TO"; clicking it lists every edge with its sources.
+
+**Library:** `st-link-analysis` (Cytoscape.js as a Streamlit widget). Its automatic layouts ran lines behind unrelated nodes and hid all names at 40 neighbours, so the page gives the positions itself: the open node in the middle, the others around it at two alternating distances. Its side panel writes values into the page as HTML, so `<` and `>` in names, which come from scraped pages, are replaced first.
