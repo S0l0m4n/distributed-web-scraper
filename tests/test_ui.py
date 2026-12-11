@@ -436,7 +436,7 @@ def test_ask_sends_the_question_and_site_and_shows_the_answer_with_its_citations
     assert (at.query_params["q"], at.query_params["site"]) == (
         "What is the total time?", "wikibooks")  # in the URL
     shown = texts(at.markdown)
-    assert r"#### The total time is 25 minutes\. \[1\]" in shown
+    assert any("The total time is 25 minutes" in m and "[1]" in m for m in shown)
     assert "> Total time: 25 min" in shown
     assert any("https://example.com/lemon-pasta/" in c for c in texts(at.caption))  # the source
     [open_link] = [link for link in at.get("page_link") if link.proto.label == "Open"]
@@ -459,7 +459,7 @@ def test_a_rerun_shows_the_kept_answer_without_asking_again():
     at.run()  # what any click on the page does, e.g. opening "Searched pages"
     at.run()
     assert len(asked()) == 1
-    assert r"#### The total time is 25 minutes\. \[1\]" in texts(at.markdown)
+    assert any("The total time is 25 minutes" in m and "[1]" in m for m in texts(at.markdown))
 
 
 def test_no_answer_in_time_says_what_to_check(monkeypatch):

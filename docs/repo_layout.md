@@ -123,7 +123,7 @@ distributed-web-scraper/
 │   ├── document.py         # tabs: recipe summary, full cleaned page, original page (full height), HTML source;
 │   │                       # versions; id and version in the URL; back to the search, or to the answer (from=ask)
 │   ├── fmt.py              # times in local time, minutes, safe Markdown links
-│   ├── header.py           # each page's title, level with blue buttons: Search and Ask (dashboard) or back
+│   ├── header.py           # each page's title, level with blue buttons: Ask and Search (dashboard) or Back
 │   ├── login.py            # login screen (user dropdown), log out, expired token back to login; login cookie
 │   ├── requirements.txt    # streamlit, requests, beautifulsoup4 (the UI image only)
 │   ├── safe.py             # scraped text as plain Markdown; fetched pages without scripts (policy allows only

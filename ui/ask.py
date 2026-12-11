@@ -1,11 +1,16 @@
 """Ask: a question answered from the scraped pages, with numbered citations.
 
 The question lives in the URL (/ask?q=...&site=...), so the browser's back button, and the
-document page's "Back to the answer", return to it. Streamlit re-runs this script after
-every click, so answers are kept in st.session_state (by question, site and mode): only
-asking something new calls the API, which makes a paid model call. A browser refresh
-clears them, and the question in the URL is then asked again.
+document page's Back, return to it. Streamlit re-runs this script after every click, so
+answers are kept in st.session_state (by question, site and mode): only asking something
+new calls the API, which makes a paid model call. A browser refresh clears them, and the
+question in the URL is then asked again.
+
+With no question in the URL, the box holds the last question asked, or an example ready
+to run.
 """
+import re
+
 import streamlit as st
 
 from ui.client import ApiError
@@ -13,33 +18,60 @@ from ui.fmt import link
 from ui.header import header
 from ui.login import run_page
 from ui.safe import md
+from ui.search import ACCENT
 
 ALL_SITES = "All sites"
 MODE = "rag"  # GraphRAG is offered once graph mode exists
+EXAMPLE = ("How is the aubergine charred in the Life & Lemons baba ganoush and in "
+           "TheMealDB's baba ghanoush, and for how long?")
+ANSWER_SIZE = "1.5rem"  # the answer's text: the page's normal size, not a heading
+# Ask is red like Search's Open buttons, but taller, so it stands out; the citations' Open
+# buttons are Search's exactly. The answer's citation numbers are small grey superscripts,
+# as on Wikipedia. Site's help icon sits right after its label, as Mode's does (a select
+# box otherwise pushes it to the far right).
+STYLE = """<style>
+.st-key-ask-button button { background: ACCENT; border-color: ACCENT; border-radius: 0.5rem;
+                            min-height: 3.6rem; }
+.st-key-ask-button button p { color: white; font-size: 1.25rem; font-weight: 600; }
+.st-key-ask_site [data-testid="stWidgetLabel"] { justify-content: flex-start; }
+.st-key-ask_site [data-testid="stWidgetLabel"] > * { flex: none; }
+.st-key-ask_site [data-testid="stTooltipIcon"] { margin-left: 0.25rem !important;
+                                                 position: static !important; }
+.st-key-citations [class*="st-key-open-"] a { background: ACCENT; border-radius: 0.5rem;
+                                              justify-content: center; }
+.st-key-citations [class*="st-key-open-"] p { color: white; font-size: 1rem; }
+.st-key-answer p { font-size: ANSWER_SIZE; font-weight: 400; }
+.st-key-answer sup { color: grey; font-size: 0.7em; margin-left: 0.1em; }
+</style>""".replace("ACCENT", ACCENT).replace("ANSWER_SIZE", ANSWER_SIZE)
+
+# A citation number in the answer after md(): " \[2\]" (Markdown-escaped).
+CITATION = re.compile(r" ?\\\[(\d+)\\\]")
 
 
 def show(api, role):
     header("Ask", back=("Back to the dashboard", "dashboard.py", None))
+    st.markdown(STYLE, unsafe_allow_html=True)
     params = st.query_params
     q, site = params.get("q", ""), params.get("site")
     sites = [ALL_SITES, *api.sites()]
     # As on the Search page: the boxes have fixed keys, filled from the URL only when it
     # changes, so a rerun doesn't throw away what was just typed.
     state = st.session_state
+    last = state.get("last_ask", {})
     if state.get("ask_url") != (q, site) or "ask_question" not in state:
-        state.ask_question = q
-        state.ask_site = site if site in sites else ALL_SITES
+        state.ask_question = q or last.get("q") or EXAMPLE
+        shown_site = site if q else last.get("site")
+        state.ask_site = shown_site if shown_site in sites else ALL_SITES
         state.ask_url = (q, site)
     with st.form("ask_form"):
-        typed = st.text_area("Question", key="ask_question", height=90, placeholder=(
-            "How is the aubergine charred in the Life & Lemons baba ganoush and in "
-            "TheMealDB's baba ghanoush?"))
-        site_col, mode_col, button_col = st.columns([2, 2, 1], vertical_alignment="bottom")
+        typed = st.text_area("Question", key="ask_question", height=90)
+        site_col, mode_col, button_col = st.columns([3, 3, 1], vertical_alignment="bottom")
         chosen = site_col.selectbox("Site", sites, key="ask_site",
                                     help="All sites: sites named in the question are searched")
         mode_col.radio("Mode", ["RAG", "GraphRAG"], horizontal=True, disabled=True,
                        help="GraphRAG (answers from the knowledge graph) comes later")
-        submitted = button_col.form_submit_button("Ask", type="primary")
+        with button_col.container(key="ask-button"):
+            submitted = st.form_submit_button("Ask", type="primary", width="stretch")
     if submitted and typed.strip():
         new = {"q": " ".join(typed.split())}
         if chosen != ALL_SITES:
@@ -47,12 +79,12 @@ def show(api, role):
         st.query_params.from_dict(new)  # a new URL: a new entry in the browser's history
         q, site = new["q"], new.get("site")
         state.ask_url = (q, site)
-    # For the document page's "Back to the answer": this question, as its URL says.
-    state.last_ask = {k: v for k, v in (("q", q), ("site", site)) if v}
     if not q:
         st.caption("Answers come only from the scraped pages, and every sentence cites the "
                    "words it rests on. If the pages don't say, the answer says so.")
         return
+    # For the document page's Back, and the box next time: this question.
+    state.last_ask = {k: v for k, v in (("q", q), ("site", site)) if v}
 
     answers = state.setdefault("answers", {})
     key = (q, site, MODE)
@@ -69,20 +101,32 @@ def show(api, role):
     answer(answers[key])
 
 
+def with_superscripts(text):
+    """The answer as Markdown, its [n] citation numbers as small superscripts. md() has
+    escaped the text (HTML and Markdown) first, so the only HTML in it is ours."""
+    return CITATION.sub(r"<sup>[\1]</sup>", md(text))
+
+
 def answer(result):
     """The answer, then its citations in number order, then the pages searched."""
-    if result["refused"]:
+    if result["refused"] and not result["citations"]:
         st.info(md(result["answer"]), icon=":material/help:")
     else:
-        st.markdown(f"#### {md(result['answer'])}")
-    for cite in result["citations"]:
-        with st.container(border=True):
-            text_col, open_col = st.columns([6, 1], vertical_alignment="center")
-            text_col.markdown(f"**[{cite['n']}]** {md(cite['heading_path'])}")
-            text_col.markdown(f"> {md(cite['quote'])}")
-            text_col.caption(link(cite["url"]))
-            open_col.page_link("document.py", label="Open", width="stretch",
-                               query_params={"id": str(cite["page_id"]), "from": "ask"})
+        if result["refused"]:  # a refusal that says what the pages do state
+            st.info(md("The scraped pages don't answer this directly. What they do say:"),
+                    icon=":material/help:")
+        with st.container(key="answer"):
+            st.markdown(with_superscripts(result["answer"]), unsafe_allow_html=True)
+    with st.container(key="citations"):
+        for cite in result["citations"]:
+            with st.container(border=True):
+                text_col, open_col = st.columns([6, 1], vertical_alignment="center")
+                text_col.markdown(f"**[{cite['n']}]** {md(cite['heading_path'])}")
+                text_col.markdown(f"> {md(cite['quote'])}")
+                text_col.caption(link(cite["url"]))
+                with open_col.container(key=f"open-{cite['n']}"):
+                    st.page_link("document.py", label="Open", width="stretch",
+                                 query_params={"id": str(cite["page_id"]), "from": "ask"})
     with st.expander("Searched pages"):
         for url in result["retrieved_urls"]:
             st.markdown(f"- {link(url)}")
